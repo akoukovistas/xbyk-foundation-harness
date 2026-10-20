@@ -1,0 +1,35 @@
+[
+  {
+    "id": "success",
+    "summary": "Dry-run manifest (every content gate advisory): step 01, seven stub work packages in three groups, gates, static judge, checkpoint, stage-02-green.",
+    "args": ["-DryRun", "-SkipIngest", "-BuildResourcesPath", "fixtures/demo-3page", "-ProjectName", "Demo", "-ManifestPath", "scripts/stubs/stages.dryrun.psd1", "-SkipNpmInstall"],
+    "expectExit": 0
+  },
+  {
+    "id": "blocking",
+    "summary": "Real stage manifest: the content gates block (e2e-lint on missing spec files), one fix pass, the stage stays red.",
+    "args": ["-DryRun", "-SkipIngest", "-BuildResourcesPath", "fixtures/demo-3page", "-ProjectName", "Demo", "-Stage", "02", "-MaxFixAttempts", "1", "-SkipNpmInstall"],
+    "expectExit": 1
+  },
+  {
+    "id": "ratelimit",
+    "summary": "Every fresh session hits a rate limit and succeeds on resume: each work package retries once, the run passes.",
+    "args": ["-DryRun", "-SkipIngest", "-BuildResourcesPath", "fixtures/demo-3page", "-ProjectName", "Demo", "-ManifestPath", "scripts/stubs/stages.dryrun.psd1", "-SkipNpmInstall"],
+    "env": { "CLAUDE_STUB_MODE": "ratelimit" },
+    "expectExit": 0
+  },
+  {
+    "id": "budget",
+    "summary": "Every session exceeds its budget cap (simulated cost above every work package cap).",
+    "args": ["-DryRun", "-SkipIngest", "-BuildResourcesPath", "fixtures/demo-3page", "-ProjectName", "Demo", "-ManifestPath", "scripts/stubs/stages.dryrun.psd1", "-SkipNpmInstall"],
+    "env": { "CLAUDE_STUB_COST": "9.99" },
+    "expectExit": 1
+  },
+  {
+    "id": "error",
+    "summary": "Every session ends in an API error.",
+    "args": ["-DryRun", "-SkipIngest", "-BuildResourcesPath", "fixtures/demo-3page", "-ProjectName", "Demo", "-ManifestPath", "scripts/stubs/stages.dryrun.psd1", "-SkipNpmInstall"],
+    "env": { "CLAUDE_STUB_MODE": "error" },
+    "expectExit": 1
+  }
+]
