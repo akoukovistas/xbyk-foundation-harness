@@ -1,0 +1,81 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channel `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}}; the instance serves
+{{LANGUAGES}}. Search scope `{{SEARCH_SCOPE}}`; the smoke gate will query {{SEED_TERMS}}.
+
+Read `CLAUDE.md` and **`.harness/reference/05-integrations/lucene-pattern.md`** before writing a line.
+That file records the five landmines in this integration; every one of them fails silently.
+You are one of two concurrent code sessions. Do this package only.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the search page's design:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy.
+
+## Rules that outlive this stage
+
+1. **Configuration is not content.** Index names, analyzers, boosts, page size defaults and the rebuild
+   policy are application configuration. There is no search-settings content type.
+2. **Query output is not content.** Facet counts, snippets, result order and paging are computed; an
+   editor cannot pin a hit.
+3. **Nothing is done until `pwsh -File scripts/verify.ps1` is green** and a real query returns a real hit.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run **only** through `pwsh -File tools/Restart-Site.ps1`. **This package owns the build** for its
+  group; the map package writes files beside you and never builds.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **The package and the registration in one change.** Add the Lucene package reference *and* the
+   `AddKenticoLucene(...)` call together. The package self-registers a module whose installer is
+   resolved at start-up, so a reference without the call makes the application unbootable with
+   `No service for type ... LuceneModuleInstaller`.
+2. **`SetAnalyzerLuceneVersion(LuceneVersion.LUCENE_48)`** inside that call. The library leaves the
+   version at its default, which is 3.0, and several language analyzers do not tokenize under it.
+3. **Names are `const`s.** The strategy name and every analyzer name are persisted on the index rows —
+   they are data, not code. Declare them once as constants and reference those constants from both the
+   registration and the index definitions. A rename that misses one side detaches the index and the
+   library falls back to its default strategy without a word.
+4. **Code-declared index definitions + a first-run provisioner.** One index per channel x language, each
+   with exactly one language and one channel, and the analyzer that language needs. Index definitions
+   live in database rows, so the definitions are declared in code and written by a hosted service that
+   runs after the platform's own initialisation. The provisioner:
+   - tests existence with the configuration storage service's existing-index-name list, **never with
+     `GetIndex(`** (which caches a miss for ten minutes and then fails the next rebuild);
+   - stores a `definitionHash` of the declared definition and, when the hash differs, **recreates** the
+     index rather than editing it — an index whose content-type list has drifted out of step returns
+     nothing and throws a bare `IndexOutOfRangeException`;
+   - is idempotent and logs what it created.
+5. **The indexing strategy.** One document per published page item, excluding `/search` itself,
+   structural containers, unpublished variants and any page marked no-index. Fields: route key, canonical
+   URL, channel, language, page type, title, teaser summary, teaser image, body text, taxonomy terms and
+   date. Resolve the URL yourself — the default URL field is the platform's tilde form and anything
+   composing it produces `https://host~/about`. Call the indexed-page-item model's constructor with
+   **named arguments**; two adjacent `int` parameters are documented in the wrong order everywhere.
+6. **The `/search` page per channel and language**: query box, type facets (and tag facets when the
+   model has a listing family), paging, highlighted snippets, a zero-result state and a recoverable
+   error state — never a mocked result set. Labels come from `.resx`, never literals.
+   Two markers the gates and the e2e suite read, so that counting results never means parsing your
+   markup: the results container carries `data-search-results="<total hits>"` (`"0"` on the zero-result
+   state) and each rendered result carries `data-search-result`.
+7. **Reindex on the events the package does not cover**: a page moved in the tree and a taxonomy term
+   renamed or deleted both leave the index describing something that no longer exists.
+8. **xunit tests** that assert the constant names, the one-language-one-channel shape of each definition
+   and the exclusion rules; plus a real query and a nonsense negative control before you finish.
+9. **Write `docs/integrations.md`'s search half**: index topology, the document contract, the exclusion
+   rules, the facet sources, and the recreate-never-edit rule.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

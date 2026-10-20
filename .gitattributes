@@ -1,0 +1,17 @@
+# Normalise line endings so a Windows/macOS/Linux handover produces no diff noise.
+* text=auto eol=lf
+
+# Windows-native tooling
+*.ps1     text eol=crlf
+*.psm1    text eol=crlf
+*.psd1    text eol=crlf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+
+# Binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff2 binary

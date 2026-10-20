@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About AMC — Averon Motor Company</title>
+<meta name="description" content="AMC started as a battery maker in 2009 and built its first car in 2016. The battery is still the point.">
+<link rel="icon" href="../assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/amc.css?v=1">
+<script src="js/amc.js" defer></script>
+
+<!-- GTM container hook — see home.html -->
+
+<!-- JSON-LD for the standard content page type (inner variant) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://averonmotor.com/en/about#webpage",
+  "url": "https://averonmotor.com/en/about",
+  "name": "About AMC",
+  "description": "AMC started as a battery maker in 2009 and built its first car in 2016.",
+  "isPartOf": { "@id": "https://averonmotor.com/en/#website" },
+  "about": { "@id": "https://averonmotor.com/en/#organization" },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://averonmotor.com/en/" },
+      { "@type": "ListItem", "position": 2, "name": "About" }
+    ]
+  }
+}
+</script>
+</head>
+<body>
+
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<header class="header">
+  <div class="header__inner">
+    <a class="header__logo" href="home.html">
+      <img src="../assets/logo/amc-wordmark.svg" alt="AMC — Averon Motor Company">
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul class="nav__list">
+        <li class="nav__item">
+          <button class="nav__link" type="button" data-panel="panel-models" aria-expanded="false" aria-controls="panel-models">Models</button>
+          <div class="megapanel" id="panel-models" hidden>
+            <div class="megapanel__inner">
+              <div>
+                <h3>Horizon Series — electric</h3>
+                <ul>
+                  <li><a href="model-aurora.html">AMC Aurora EV</a></li>
+                  <li><a href="model-zenith.html">AMC Zenith EV</a></li>
+                  <li><a href="model-vega.html">AMC Vega EV</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Meridian Series — super hybrid</h3>
+                <ul>
+                  <li><a href="model-verge.html">AMC Verge HX-i</a></li>
+                  <li><a href="model-solstice.html">AMC Solstice HX-i</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Browse</h3>
+                <ul>
+                  <li><a href="home.html#models">All models</a></li>
+                </ul>
+              </div>
+              <div class="megapanel__promo">
+                <img class="ph ph--16x9" src="../assets/models/zenith-studio-rear.webp" alt="AMC Zenith EV, three-quarter rear, studio white" loading="lazy" decoding="async" width="800" height="450">
+                <a class="link-arrow" href="model-zenith.html">New Zenith EV</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav__item">
+          <button class="nav__link" type="button" data-panel="panel-technology" aria-expanded="false" aria-controls="panel-technology">Technology</button>
+          <div class="megapanel" id="panel-technology" hidden>
+            <div class="megapanel__inner">
+              <div>
+                <h3>Battery</h3>
+                <ul>
+                  <li><a href="technology-bladecore.html">AMC BladeCore</a></li>
+                  <li><a href="technology-charging.html">Charging</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Powertrain</h3>
+                <ul>
+                  <li><a href="technology-superhx.html">AMC SuperHX</a></li>
+                  <li><a href="technology-eframe-3.html">AMC e-Frame 3</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>More</h3>
+                <ul>
+                  <li><a href="about.html#leadership">The people behind it</a></li>
+                </ul>
+              </div>
+              <div class="megapanel__promo">
+                <img class="ph ph--16x9" src="../assets/tech/bladecore-exploded.webp" alt="BladeCore battery pack, exploded view" loading="lazy" decoding="async" width="800" height="450">
+                <a class="link-arrow" href="technology-bladecore.html">AMC BladeCore</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav__item"><a class="nav__link" href="about.html">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <div class="header__utility">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">◐</button>
+      </div>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ==========================================================
+       WIDGET 1 — Hero banner · variant (c) split 50/50 image + text
+       ========================================================== -->
+  <section class="hero hero--split">
+    <div class="hero__grid">
+      <div class="hero__media">
+        <img class="ph ph--fill" src="../assets/hero/about-assembly-hall.webp" alt="Workers on the line in the AMC Detroit assembly hall" decoding="async">
+      </div>
+      <div class="hero__copy">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="home.html">Home</a></li>
+            <li>About</li>
+          </ol>
+        </nav>
+        <span class="eyebrow">About AMC</span>
+        <h1 class="hero__title">We made batteries first</h1>
+        <p class="hero__lede">Seven years of cells before the first car. That order still shows in everything we build.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="prose">
+        <h2>From cells to cars</h2>
+        <p>Averon Motor Company was founded in Detroit in 2009. For the first seven years we made lithium iron phosphate cells for other people's products. In 2016 we built our own car around one of our own packs, and the company has not looked back.</p>
+        <p>That history is why our cars lead with the battery. <a href="technology-bladecore.html">BladeCore</a> is not a component we buy — it is the reason the company exists.</p>
+
+        <h2>What we build</h2>
+        <p>Two series, five cars, one platform. The Horizon Series is full electric. The Meridian Series is super hybrid, for markets where charging is still thin. Both use the same cells, the same 800-volt architecture, and the same six-year warranty.</p>
+        <ul>
+          <li>Five models across two series</li>
+          <li>One platform — AMC e-Frame 3</li>
+          <li>Six-year, 200,000 km battery warranty</li>
+        </ul>
+
+        <h2>Where we are going</h2>
+        <p>Averon is a name we chose for where the cars are going, not where the company has been. It is the working target: a car that goes further than the one before it, every generation, without asking the driver to plan around it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Company numbers — spec strip, light variant -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="specs specs--3 specs--light">
+        <div class="spec">
+          <span class="spec__value">2009</span>
+          <span class="spec__label">Founded, Detroit</span>
+        </div>
+        <div class="spec">
+          <span class="spec__value">5</span>
+          <span class="spec__label">Models in production</span>
+        </div>
+        <div class="spec">
+          <span class="spec__value">42 k</span>
+          <span class="spec__label">People employed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       WIDGET 2 — Card grid · variant (d) person cards
+       ========================================================== -->
+  <section class="section section--wash" id="leadership">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Leadership</span>
+        <h2>Who runs AMC</h2>
+      </div>
+
+      <div class="grid grid--4">
+        <article class="card card--person">
+          <img class="ph ph--1x1 card__media" src="../assets/people/lin-wei.webp" alt="Aiko Tanaka, head and shoulders" loading="lazy" decoding="async" width="600" height="600">
+          <div class="card__body">
+            <h3 class="card__title"><a href="person-lin-wei.html">Aiko Tanaka</a></h3>
+            <p class="card__role">Chief Executive Officer</p>
+            <div class="card__foot"><a class="link-arrow" href="person-lin-wei.html">Profile</a></div>
+          </div>
+        </article>
+
+        <article class="card card--person">
+          <img class="ph ph--1x1 card__media" src="../assets/people/anna-kovac.webp" alt="Anna Kovač, head and shoulders" loading="lazy" decoding="async" width="600" height="600">
+          <div class="card__body">
+            <h3 class="card__title"><a href="person-anna-kovac.html">Anna Kovač</a></h3>
+            <p class="card__role">Chief Technology Officer</p>
+            <div class="card__foot"><a class="link-arrow" href="person-anna-kovac.html">Profile</a></div>
+          </div>
+        </article>
+
+        <article class="card card--person">
+          <img class="ph ph--1x1 card__media" src="../assets/people/chen-hao.webp" alt="Haruto Sato, head and shoulders" loading="lazy" decoding="async" width="600" height="600">
+          <div class="card__body">
+            <h3 class="card__title"><a href="person.html">Haruto Sato</a></h3>
+            <p class="card__role">Head of Battery Engineering</p>
+            <div class="card__foot"><a class="link-arrow" href="person.html">Profile</a></div>
+          </div>
+        </article>
+
+        <article class="card card--person">
+          <img class="ph ph--1x1 card__media" src="../assets/people/marta-reyes.webp" alt="Marta Reyes, head and shoulders" loading="lazy" decoding="async" width="600" height="600">
+          <div class="card__body">
+            <h3 class="card__title"><a href="person-marta-reyes.html">Marta Reyes</a></h3>
+            <p class="card__role">Director, Europe</p>
+            <div class="card__foot"><a class="link-arrow" href="person-marta-reyes.html">Profile</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__brand">
+      <img class="footer__wordmark" src="../assets/logo/amc-wordmark.svg" alt="AMC">
+      <p class="footer__tagline">Averon Motor Company</p>
+    </div>
+
+    <div class="footer__cols">
+      <div>
+        <h2>Models</h2>
+        <ul>
+          <li><a href="model-aurora.html">AMC Aurora EV</a></li>
+          <li><a href="model-zenith.html">AMC Zenith EV</a></li>
+          <li><a href="model-vega.html">AMC Vega EV</a></li>
+          <li><a href="model-verge.html">AMC Verge HX-i</a></li>
+          <li><a href="model-solstice.html">AMC Solstice HX-i</a></li>
+          <li><a href="home.html#models">All models</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Technology</h2>
+        <ul>
+          <li><a href="technology-bladecore.html">AMC BladeCore</a></li>
+          <li><a href="technology-charging.html">Charging</a></li>
+          <li><a href="technology-superhx.html">AMC SuperHX</a></li>
+          <li><a href="technology-eframe-3.html">AMC e-Frame 3</a></li>
+          <li><a href="about.html#leadership">The people behind it</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Company</h2>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="about.html#leadership">People</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <img class="footer__ai-label" src="../assets/logo/eu-ai-generated-label.svg" alt="Fully AI-generated content" width="107" height="34"><span class="copy">© 2026 Averon Motor Company · Detroit, Michigan, United States</span>
+    </div>
+  </div>
+</footer>
+
+<div class="cookie" data-cookie role="dialog" aria-label="Cookie consent" hidden>
+  <div class="cookie__inner">
+    <p class="cookie__text">We use cookies to run the site and to measure how it is used. Non-essential cookies stay off until you accept them.</p>
+    <div class="btn-pair">
+      <button class="btn btn--primary btn--small" type="button" data-consent="all">Accept all</button>
+      <button class="btn btn--ghost btn--small" type="button" data-consent="essential">Reject non-essential</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

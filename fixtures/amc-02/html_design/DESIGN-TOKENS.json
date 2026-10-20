@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "kind": "design-tokens",
+  "note": "Hand-written for the golden fixture from the benchmark's own design-conventions skill and css/amc.css. Ingest generates this file from computed styles plus the captured stylesheets; this copy pins the shape the design gate's token bar reads out of build_resources/html_design/.",
+  "evidence": {
+    "pages": 4,
+    "stylesheets": [{ "label": "design/css/amc.css", "bytes": 107514 }],
+    "elementsScanned": 0
+  },
+  "roles": {
+    "ink": { "value": "#111827", "confidence": "high", "cssVar": "--ink", "source": "design/css/amc.css --ink" },
+    "surface": { "value": "#ffffff", "confidence": "high", "cssVar": "--white", "source": "design/css/amc.css --white" },
+    "surfaceAlt": { "value": "#f6f7f9", "confidence": "medium", "cssVar": "--wash", "source": "design/css/amc.css --wash" },
+    "surfaceInverse": { "value": "#14243a", "confidence": "medium", "cssVar": "--amc-deep", "source": "design/css/amc.css --amc-deep" },
+    "primary": { "value": "#b63a16", "confidence": "high", "cssVar": "--amc-copper", "source": "design/css/amc.css --amc-copper" },
+    "accent": { "value": "#f2a83a", "confidence": "medium", "cssVar": "--amc-gold", "source": "design/css/amc.css --amc-gold" }
+  },
+  "palette": [
+    { "hex": "#111827", "occurrences": 0, "pages": 4, "neutral": true, "cssVar": "--ink", "source": "design/css/amc.css --ink" },
+    { "hex": "#566170", "occurrences": 0, "pages": 4, "neutral": true, "cssVar": "--slate", "source": "design/css/amc.css --slate" },
+    { "hex": "#e7eaf0", "occurrences": 0, "pages": 4, "neutral": true, "cssVar": "--mist", "source": "design/css/amc.css --mist" },
+    { "hex": "#f6f7f9", "occurrences": 0, "pages": 4, "neutral": true, "cssVar": "--wash", "source": "design/css/amc.css --wash" },
+    { "hex": "#ffffff", "occurrences": 0, "pages": 4, "neutral": true, "cssVar": "--white", "source": "design/css/amc.css --white" },
+    { "hex": "#b63a16", "occurrences": 0, "pages": 4, "neutral": false, "cssVar": "--amc-copper", "source": "design/css/amc.css --amc-copper" },
+    { "hex": "#8c2d11", "occurrences": 0, "pages": 4, "neutral": false, "cssVar": "--copper-press", "source": "design/css/amc.css --copper-press" },
+    { "hex": "#f2a83a", "occurrences": 0, "pages": 4, "neutral": false, "cssVar": "--amc-gold", "source": "design/css/amc.css --amc-gold" },
+    { "hex": "#14243a", "occurrences": 0, "pages": 4, "neutral": true, "cssVar": "--amc-deep", "source": "design/css/amc.css --amc-deep" }
+  ],
+  "fontFamilies": [
+    {
+      "family": "Manrope",
+      "stack": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
+      "role": "display+body",
+      "verified": true,
+      "hasFontFace": true,
+      "weights": "400 700",
+      "source": "design/css/amc.css font-family + @font-face"
+    }
+  ],
+  "fontFaces": [{ "family": "Manrope", "weight": "400 700", "verified": true, "source": "design/css/amc.css" }],
+  "typeScale": [
+    { "value": "12px", "px": 12, "source": "design/css/amc.css --fs-12" },
+    { "value": "16px", "px": 16, "source": "design/css/amc.css body" },
+    { "value": "18px", "px": 18, "source": "design/css/amc.css body >=1024px" },
+    { "value": "32px", "px": 32, "source": "design/css/amc.css h2" },
+    { "value": "44px", "px": 44, "source": "design/css/amc.css h1" },
+    { "value": "64px", "px": 64, "source": "design/css/amc.css h1 >=1024px" },
+    { "value": "88px", "px": 88, "source": "design/css/amc.css --fs-88" }
+  ],
+  "fontWeights": [
+    { "value": "400", "source": "design/css/amc.css body" },
+    { "value": "600", "source": "design/css/amc.css eyebrow" },
+    { "value": "650", "source": "design/css/amc.css headings" },
+    { "value": "700", "source": "design/css/amc.css" }
+  ],
+  "radii": [
+    { "value": "6px", "cssVar": "--radius-input", "source": "design/css/amc.css inputs" },
+    { "value": "16px", "cssVar": "--radius-media", "source": "design/css/amc.css media and cards" },
+    { "value": "999px", "cssVar": "--radius-pill", "source": "design/css/amc.css pills" }
+  ],
+  "layout": {
+    "container": { "px": 1440, "cssVar": "--container", "source": "design/css/amc.css max-width on .container" },
+    "breakpoints": [
+      { "kind": "max", "px": 480, "source": "design/css/amc.css" },
+      { "kind": "max", "px": 640, "source": "design/css/amc.css" },
+      { "kind": "max", "px": 768, "source": "design/css/amc.css" },
+      { "kind": "max", "px": 900, "source": "design/css/amc.css" },
+      { "kind": "max", "px": 1024, "source": "design/css/amc.css" },
+      { "kind": "max", "px": 1280, "source": "design/css/amc.css" }
+    ],
+    "viewport": { "width": 1440, "height": 1000 }
+  },
+  "cssVariables": [
+    { "name": "--amc-copper", "value": "#B63A16", "role": "primary", "source": "design/css/amc.css" },
+    { "name": "--amc-deep", "value": "#14243A", "role": "surfaceInverse", "source": "design/css/amc.css" },
+    { "name": "--amc-gold", "value": "#F2A83A", "role": "accent", "source": "design/css/amc.css" },
+    { "name": "--copper-press", "value": "#8C2D11", "source": "design/css/amc.css" },
+    { "name": "--ink", "value": "#111827", "role": "ink", "source": "design/css/amc.css" },
+    { "name": "--mist", "value": "#E7EAF0", "source": "design/css/amc.css" },
+    { "name": "--slate", "value": "#566170", "source": "design/css/amc.css" },
+    { "name": "--wash", "value": "#F6F7F9", "role": "surfaceAlt", "source": "design/css/amc.css" },
+    { "name": "--white", "value": "#FFFFFF", "role": "surface", "source": "design/css/amc.css" }
+  ],
+  "contrast": [
+    { "pair": "ink on surface", "ratio": 16.1, "passesBodyText": true, "passesLargeText": true, "source": "computed from roles.ink and roles.surface" },
+    { "pair": "surface on primary", "ratio": 4.6, "passesBodyText": true, "passesLargeText": true, "source": "computed from roles.surface and roles.primary" }
+  ],
+  "warnings": []
+}

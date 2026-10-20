@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.webpagescope>
+  <WebPageScopeGUID>0000001a-0000-4000-8000-00000000001a</WebPageScopeGUID>
+  <WebPageScopeIncludeChildren>True</WebPageScopeIncludeChildren>
+  <WebPageScopeWebsiteChannelID>
+    <GUID>000007d2-0000-4000-8000-0000000007d2</GUID>
+    <ObjectType>cms.websitechannel</ObjectType>
+    <Parent>
+      <CodeName>AcmeWeb</CodeName>
+      <GUID>000007d1-0000-4000-8000-0000000007d1</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </WebPageScopeWebsiteChannelID>
+</cms.webpagescope>

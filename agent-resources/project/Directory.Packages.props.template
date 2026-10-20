@@ -1,0 +1,28 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <NoWarn>$(NoWarn);NU1507</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Label="Xperience by Kentico">
+    <PackageVersion Include="kentico.xperience.admin" Version="{{XPERIENCE_VERSION}}" />
+    <PackageVersion Include="kentico.xperience.azurestorage" Version="{{XPERIENCE_VERSION}}" />
+    <PackageVersion Include="kentico.xperience.cloud" Version="{{XPERIENCE_VERSION}}" />
+    <PackageVersion Include="kentico.xperience.imageprocessing" Version="{{XPERIENCE_VERSION}}" />
+    <PackageVersion Include="kentico.xperience.webapp" Version="{{XPERIENCE_VERSION}}" />
+    <PackageVersion Include="Kentico.Xperience.ManagementApi" Version="{{XPERIENCE_VERSION}}" />
+  </ItemGroup>
+  <ItemGroup Label="Search (referenced from the stage that adds site search)">
+    <!-- Referencing Kentico.Xperience.Lucene without calling AddKenticoLucene() in the same change
+         makes the application unbootable: its CMS module is discovered automatically and resolves
+         its installer from the container during InitKentico(). -->
+    <PackageVersion Include="Kentico.Xperience.Lucene" Version="15.0.5" />
+    <PackageVersion Include="Lucene.Net.Highlighter" Version="4.8.0-beta00017" />
+    <!-- Add Lucene.Net.Analysis.Kuromoji 4.8.0-beta00017 only when a CJK language is in scope. -->
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>

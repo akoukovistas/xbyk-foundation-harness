@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.acme.standardcontentpage>
+  <Lede>
+    <![CDATA[About Acme]]>
+  </Lede>
+  <ContentItemDataCommonDataID>
+    <GUID>0000003b-0000-4000-8000-00000000003b</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>About-b2</CodeName>
+      <GUID>0000001c-0000-4000-8000-00000000001c</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>00000043-0000-4000-8000-000000000043</ContentItemDataGUID>
+</contentitemdata.acme.standardcontentpage>

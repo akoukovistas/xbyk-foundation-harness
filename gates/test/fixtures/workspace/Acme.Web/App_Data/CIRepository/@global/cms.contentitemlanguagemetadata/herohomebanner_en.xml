@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemlanguagemetadata>
+  <ContentItemLanguageMetadataContentItemID>
+    <CodeName>HeroHomeBanner</CodeName>
+    <GUID>00000bba-0000-4000-8000-000000000bba</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemLanguageMetadataContentItemID>
+  <ContentItemLanguageMetadataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>000003e9-0000-4000-8000-0000000003e9</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemLanguageMetadataContentLanguageID>
+  <ContentItemLanguageMetadataDisplayName>HeroHomeBanner</ContentItemLanguageMetadataDisplayName>
+  <ContentItemLanguageMetadataGUID>00000016-0000-4000-8000-000000000016</ContentItemLanguageMetadataGUID>
+  <ContentItemLanguageMetadataLatestVersionStatus>2</ContentItemLanguageMetadataLatestVersionStatus>
+</cms.contentitemlanguagemetadata>

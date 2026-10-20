@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.acme.standardcontentpage>
+  <Lede>
+    <![CDATA[Contact Acme]]>
+  </Lede>
+  <ContentItemDataCommonDataID>
+    <GUID>00000086-0000-4000-8000-000000000086</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>Contact-e5</CodeName>
+      <GUID>0000001f-0000-4000-8000-00000000001f</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>0000008e-0000-4000-8000-00000000008e</ContentItemDataGUID>
+</contentitemdata.acme.standardcontentpage>

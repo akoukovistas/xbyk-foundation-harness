@@ -1,0 +1,27 @@
+{
+  "name": "xperience-community-foundation-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KentiCopilot foundation tool: builds an Xperience by Kentico foundation project from a design, a content model and custom instructions, autonomously, with deterministic gates and judges.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "kfb": "bin/kfb.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\" \"gates/test/*.test.mjs\"",
+    "test:unit": "node --test \"test/**/*.test.ts\"",
+    "test:gates": "node --test \"gates/test/*.test.mjs\"",
+    "test:design-validation": "npm --prefix vendor/design-validation test",
+    "typecheck": "tsc -p tsconfig.json",
+    "check:provenance": "node tools/provenance.ts check",
+    "kfb": "node bin/kfb.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.1.0",
+    "typescript": "6.0.3"
+  }
+}

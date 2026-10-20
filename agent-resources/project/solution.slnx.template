@@ -1,0 +1,3 @@
+<Solution>
+  <Project Path="{{PROJECT_NAME}}.Web/{{PROJECT_NAME}}.Web.csproj" />
+</Solution>

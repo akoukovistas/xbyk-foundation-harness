@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contenttype>
+  <ClassContentTypeType>Reusable</ClassContentTypeType>
+  <ClassDisplayName>Article</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ArticleTitle" columnsize="800" columntype="longtext" enabled="true" guid="00000006-0000-4000-8000-000000000006" visible="true">
+        <properties>
+          <fieldcaption>ArticleTitle</fieldcaption>
+        </properties>
+      </field>
+      <field column="ArticleBody" columnsize="800" columntype="longtext" enabled="true" guid="00000007-0000-4000-8000-000000000007" visible="true">
+        <properties>
+          <fieldcaption>ArticleBody</fieldcaption>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>00000008-0000-4000-8000-000000000008</ClassGUID>
+  <ClassName>Acme.Article</ClassName>
+  <ClassTableName>Acme_Article</ClassTableName>
+  <ClassType>Content</ClassType>
+</cms.contenttype>

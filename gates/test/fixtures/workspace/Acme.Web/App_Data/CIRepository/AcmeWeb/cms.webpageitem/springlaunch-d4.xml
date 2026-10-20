@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.webpageitem>
+  <WebPageItemContentItemID>
+    <CodeName>SpringLaunch-d4</CodeName>
+    <GUID>0000001e-0000-4000-8000-00000000001e</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </WebPageItemContentItemID>
+  <WebPageItemGUID>0000006b-0000-4000-8000-00000000006b</WebPageItemGUID>
+  <WebPageItemName>SpringLaunch-d4</WebPageItemName>
+  <WebPageItemOrder>1</WebPageItemOrder>
+  <WebPageItemParentID>
+    <CodeName>News-c3</CodeName>
+    <GUID>0000001d-0000-4000-8000-00000000001d</GUID>
+    <ObjectType>cms.webpageitem</ObjectType>
+  </WebPageItemParentID>
+  <WebPageItemTreePath>/Home/News/Spring_Launch</WebPageItemTreePath>
+  <WebPageItemWebsiteChannelID>
+    <GUID>000007d2-0000-4000-8000-0000000007d2</GUID>
+    <ObjectType>cms.websitechannel</ObjectType>
+    <Parent>
+      <CodeName>AcmeWeb</CodeName>
+      <GUID>000007d1-0000-4000-8000-0000000007d1</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </WebPageItemWebsiteChannelID>
+</cms.webpageitem>

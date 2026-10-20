@@ -1,0 +1,69 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channels `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}} and
+`{{SECOND_CHANNEL_CODE}}` on {{SECOND_CHANNEL_ORIGIN}}. Primary language {{PRIMARY_LANGUAGE}}; the
+instance serves {{LANGUAGES}}.
+
+Read `CLAUDE.md`, `docs/multi-channel.md` and `.harness/reference/04-multi_channel/second-channel.md`.
+You are one of several sessions; do this package only.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the second channel's archetype
+  representatives:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy for the new market pages.
+
+## Rules that outlive this stage
+
+1. **Structural invariance.** No new content type, reusable field schema, taxonomy, template, section
+   or widget. The second channel differs by composition and channel configuration only.
+2. **Nothing is channel-specific in code that could be channel-specific in data.** A view that branches
+   on a channel code name is a last resort; a widget property or a channel-scoped content item is the
+   first choice. Where a branch is unavoidable, it reads the channel from a configured catalogue, never
+   from a hard-coded string in a view.
+3. **Links are selectors**, and a page selector is channel-scoped: an item holding one belongs to
+   exactly one channel.
+4. Nothing is done until `pwsh -File scripts/verify.ps1` is green.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run **only** through `pwsh -File tools/Restart-Site.ps1`. **This package owns the build** for its
+  group; the content package running beside you never builds and never restarts.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+Code only. The content package is creating the second channel's items right now, in the same database;
+do not write a query that assumes they exist.
+
+1. **A channel catalogue** in `{{PREFIX}}.Web/Infrastructure`: which origin is which channel, which
+   languages each serves, and which of them is primary. Everything channel-shaped resolves through it.
+2. **Navigation per channel.** The second channel's navigation is its own tree in its own order; the
+   first channel's navigation does not change. Both resolve from the page tree, not from a list.
+3. **Channel-aware chrome**: header, footer, language switcher and breadcrumbs (where the design has them) read the catalogue (a crawled
+second property's live header and dropdowns are in `html_design/second-channel/CHROME-REFERENCE.json`, which the
+`chrome` gate checks that channel against); the
+   switcher offers only the languages the *current* channel serves.
+4. **Channel-aware SEO**: canonical URLs and `sitemap.xml` are per channel and per origin; a channel's
+   sitemap lists only its own routes. `robots.txt` per origin names that origin's sitemap.
+5. **Templates and widgets stay shared.** Where the second channel's design shows a different layout,
+   express it as an existing widget's variant property or a different section order — not a new
+   component. Record every such decision in `docs/multi-channel.md`.
+6. **Playwright and xunit**: extend the channel table `tests/e2e/channels.ts` usage so every spec runs
+   per channel; add unit tests for the channel catalogue and for per-channel canonical and sitemap URLs.
+7. **Rebuild the stylesheet** (`npm run css:build`) if any Razor change introduced new utilities.
+
+Finish with `pwsh -File tools/Restart-Site.ps1` and `dotnet test` green, and both origins answering.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

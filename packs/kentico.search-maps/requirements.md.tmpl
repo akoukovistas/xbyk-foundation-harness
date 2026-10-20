@@ -1,0 +1,35 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}} search and map
+
+Every item below is graded exactly once, by whoever the tag in brackets names: a deterministic gate id,
+`judge` (a read-only file judge) or `runtime-judge` (a read-only browser judge). A `blocker` item that
+is unmet fails the stage; a `minor` item is recorded and does not.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- The Lucene package reference and `AddKenticoLucene(` exist in the same change; without the call the
+  application does not boot. `SetAnalyzerLuceneVersion(LuceneVersion.LUCENE_48)` is set whenever more
+  than one analyzer is registered — the default is 3.0 semantics and several analyzers do not tokenize
+  at all under it.
+- Index names, strategy name and analyzer names are `const` values referenced from both the
+  registration and the definitions. They are persisted as data on the index rows; a rename on one side
+  detaches the index silently.
+- Index provisioning does not call `GetIndex(` — that call caches a negative answer for ten minutes and
+  the next rebuild then fails with "index is not registered" after logging that items were queued.
+- One index per channel x language ({{SEARCH_SCOPE}}), each with its own analyzer.
+- `/search?q=<term>` returns at least one hit for every seed term ({{SEED_TERMS}}) on every channel and
+  language; a nonsense query returns the zero-result state, not a 500; no result href contains a `~`.
+  The results container carries `data-search-results="<total>"` and each result carries
+  `data-search-result` — that is how the gates and the e2e suite count hits without parsing markup.
+- No `<script src="http…">` anywhere: Leaflet is vendored under `wwwroot/lib/leaflet/` with a README
+  recording version, source and licence.
+- The locations page lists every record with JavaScript disabled; the marker count equals the record
+  count; the OpenStreetMap attribution is rendered; no request leaves for a geocoding service.
+- {{LOCATION_COUNT}} location records come from `build_resources/locations.json`. A record with null
+  coordinates is a documented empty state, not an invented coordinate.
+- `npm run test:e2e` and `npm run test:a11y` pass on every channel and language.

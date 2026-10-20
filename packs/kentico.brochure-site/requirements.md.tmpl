@@ -1,0 +1,38 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}}
+
+Every item below is graded exactly once, by whoever the tag in brackets names:
+
+- a deterministic gate id (`static`, `build`, `codegen`, `unit`, `ci-store`, `ci-xml`, `boot`,
+  `smoke`, `search`, `e2e`, `a11y`, `design`) — a script decides, and you can run the same script
+  yourself with `pwsh -File scripts/verify.ps1`;
+- `judge` — a read-only file judge that never runs the site;
+- `runtime-judge` — a read-only browser judge that drives the running site and reads computed styles.
+
+A `blocker` item that is unmet fails the stage. A `minor` item that is unmet is recorded and does not.
+Nothing here is satisfied by an intention: a requirement is met when the thing it names exists and the
+gate that grades it passes.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+These were already accepted and must not regress.
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- One website channel, `{{CHANNEL_CODE}}`, serving {{LANGUAGES}}; its root scope allows the page types
+  the content model declares.
+- {{ROUTE_COUNT}} routes over {{ARCHETYPE_COUNT}} archetypes; every route reachable at its path, with a
+  unique non-fallback `<title>`, the right `<html lang>` and a canonical link.
+- `SEORouteKey` populated on every routable page, unique within the channel, identical across channels
+  and languages for the same route.
+- `/robots.txt` names the sitemap; `/sitemap.xml` lists exactly the routes that are in the sitemap.
+- Page Builder composition is content-item-first: no non-layout widget property holds a text literal
+  longer than 120 characters, and no text property holds a hand-typed internal URL.
+- The CI repository round-trips: after `--kxp-ci-store` the working tree under
+  `{{PREFIX}}.Web/App_Data/CIRepository` is clean.
+- `npm run test:e2e` and `npm run test:a11y` pass, in every theme the site has, for every route and language.
+- `node verify/design-validation/compare.ts --fail-on high` reports no high finding for any archetype
+  representative.

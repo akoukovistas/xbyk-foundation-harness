@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>News-c3</CodeName>
+    <GUID>0000001d-0000-4000-8000-00000000001d</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>000003e9-0000-4000-8000-0000000003e9</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataGUID>00000054-0000-4000-8000-000000000054</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemCommonDataVisualBuilderTemplateConfiguration>
+<![CDATA[
+{
+  "identifier": "Acme.Templates.Inner",
+  "properties": null,
+  "fieldIdentifiers": null
+}
+]]>
+  </ContentItemCommonDataVisualBuilderTemplateConfiguration>
+  <ContentItemCommonDataVisualBuilderWidgets>
+<![CDATA[
+{
+  "editableAreas": [
+    {
+      "identifier": "content",
+      "sections": [
+        {
+          "identifier": "00000056-0000-4000-8000-000000000056",
+          "type": "Acme.Sections.Plain",
+          "properties": {},
+          "zones": [
+            {
+              "identifier": "00000057-0000-4000-8000-000000000057",
+              "widgets": [
+                {
+                  "identifier": "00000058-0000-4000-8000-000000000058",
+                  "type": "Acme.Widgets.HeroBanner",
+                  "variants": [
+                    {
+                      "identifier": "00000059-0000-4000-8000-000000000059",
+                      "properties": {
+                        "variant": "split",
+                        "showBreadcrumb": true,
+                        "selectedItem": [
+                          {
+                            "identifier": "00000bba-0000-4000-8000-000000000bba"
+                          }
+                        ],
+                        "eyebrow": "News"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+]]>
+  </ContentItemCommonDataVisualBuilderWidgets>
+  <SEOCanonicalUrl />
+  <SEODescription>News — Acme Ltd</SEODescription>
+  <SEOExcludeFromSitemap>True</SEOExcludeFromSitemap>
+  <SEONoIndex>False</SEONoIndex>
+  <SEORouteKey>
+    <![CDATA[news]]>
+  </SEORouteKey>
+  <SEOTitle>News</SEOTitle>
+</cms.contentitemcommondata>

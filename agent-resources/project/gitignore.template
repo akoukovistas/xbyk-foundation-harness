@@ -1,0 +1,70 @@
+## ─────────────────────────────────────────────────────────────────────────
+## Secrets and credentials — never commit
+## ─────────────────────────────────────────────────────────────────────────
+license.txt
+*.license
+appsettings.Development.json
+appsettings.Production.json
+.mcp.local.json
+.env
+*.pfx
+
+## Local agent artifacts: admin password, management API secret, hash salt,
+## timing ledger, feedback log, scratch. Finished reports are mirrored into
+## docs/ so the evidence is versioned without the secrets.
+claude-local-artifacts/
+
+## ─────────────────────────────────────────────────────────────────────────
+## Xperience by Kentico
+## ─────────────────────────────────────────────────────────────────────────
+## App_Data/CIRepository IS committed on purpose — it is the content model and
+## the site's content, and it is what makes a fresh database reproducible.
+**/App_Data/CIRepository/.lock/
+**/App_Data/LuceneSearch/
+**/App_Data/Persistent/
+**/App_Data/CMSModules/
+**/App_Data/CMSTemp/
+**/assets/managementapiuploads/
+**/assets/contentitems/temp/
+
+## ─────────────────────────────────────────────────────────────────────────
+## Build output
+## ─────────────────────────────────────────────────────────────────────────
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+.vs/
+artifacts/
+*.log
+
+## ─────────────────────────────────────────────────────────────────────────
+## Test output — all regenerable, and large (66MB+)
+## Run `npm test` in tests/browser or tests/a11y, or node tests/demo/demo-flows.mjs
+## ─────────────────────────────────────────────────────────────────────────
+node_modules/
+tests/*/screenshots/
+tests/*/results/
+tests/**/*.tgz
+test-results/
+playwright-report/
+.playwright/
+
+## ─────────────────────────────────────────────────────────────────────────
+## OS
+## ─────────────────────────────────────────────────────────────────────────
+Thumbs.db
+.DS_Store
+
+## Python
+__pycache__/
+*.pyc
+
+## Harness-generated local state (pid files, secrets, backups)
+.harness/
+
+## Read-only stage inputs, mounted as a junction to runs/<runId>/stages/<id>/build_resources
+/build_resources/
+
+## Accessibility run output
+axe-reports/

@@ -1,0 +1,77 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; this stage serves {{LANGUAGES}}.
+
+Read `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.
+You are one of several sessions building this project. Do this work package and nothing else.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim copy of every source page, one file per page. Page
+  text comes from there; never invent, paraphrase or translate copy a file already holds. The asset
+  inventory is `build_resources/html_design/ASSET-MANIFEST.json` — read the manifest, never the binaries.
+
+Where design and content model disagree, follow the content model and record the difference in
+`docs/design-deviations.md` (design file, model rule, one sentence of reasoning).
+
+## Rules that outlive this stage
+
+1. **Canonical item + thin page wrapper.** Every business object is a reusable content item; the page
+   is a wrapper that references it and carries wrapper fields only.
+2. **`SEORouteKey` on every routable page**, set in the call that creates the page, never backfilled.
+3. **Content-item-first.** Anything that repeats or represents a business object is a content item.
+4. **Links are selectors**, never hand-typed URL strings in text properties.
+5. **Never wait for the code package.** Do not serialize content (`--kxp-ci-store`) and do not wait for the site to
+   stop or for page templates to appear: the harness serializes with the site stopped once both packages have ended,
+   and the compose packages assign page templates after the code package registers them. Nothing is done until a
+   readback through the Management API matches `docs/content-inventory.md`.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- **This package never builds and never restarts the site.** A code package is building beside you and
+  owns `tools/Restart-Site.ps1`. If a call fails with connection refused, wait and retry — the site is
+  mid-restart, not broken. Never "fix" it by starting or building the site yourself.
+- Content work goes through the Kentico Management MCP, or through
+  `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path /v1/... -Body @body.json` (same API, bearer
+  read from `.harness/secrets.json`). A subagent can use the wrapper; it cannot use the MCP.
+- Subagents inherit **neither this session's MCP servers nor any plugin skill**.
+
+## What this work package owns
+
+Database content only. You write no `.cs`, `.cshtml` or `.css` file.
+
+1. **Assets first.** Every row of `ASSET-MANIFEST.json` is uploaded through the Management API's asset
+   upload, which takes a **server-local path** under the project's configured upload directory (step 01
+   copied the design assets there) — not multipart, not a `build_resources` path. Copy the upload
+   response object through verbatim as the item's asset field value; a bare GUID is rejected and
+   dropping a key drops what the field stores. Generated gradients, inline SVG or data URIs standing in
+   for a manifest image are a failure, not a shortcut.
+2. **Canonical reusable items**, with their real copy from `content_source` and their real assets.
+   Taxonomy terms are matched on the exact term, never a subtree.
+3. **The page tree** in the order the content model gives, parents before children. Every page:
+   - is created with its `SEORouteKey`, SEO title, SEO description and teaser fields populated, and **without** a
+     Page Builder template (the compose packages assign it);
+   - references its canonical item through a selector field, never by re-typing its copy;
+   - is placed with an explicit order — a newly created page lands **first** among its siblings, so
+     follow the create with a move to the position the tree says.
+4. **Publish every language variant.** A field edited in one language is not edited in another; an
+   unpublished variant serves fallback content with a 200 and fails every check that looks at it.
+5. **Write `docs/content-inventory.md`**: item counts per type, page count, and every place the source
+   copy was adapted rather than reproduced.
+
+Do not compose Page Builder zones — the compose package does that once templates and items both exist.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

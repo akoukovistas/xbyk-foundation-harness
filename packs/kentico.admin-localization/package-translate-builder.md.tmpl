@@ -1,0 +1,68 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}} — {{LANGUAGE}}
+
+Project prefix `{{PREFIX}}`. **This session translates one target in one language: the `Builder`
+localization target into {{LANGUAGE}} ({{LANGUAGE_DISPLAY}}).** The `Client` and `Server` targets are
+being translated right now by sibling sessions into their own files; your files and theirs are disjoint,
+which is why you may run at the same time.
+
+Read `CLAUDE.md`, `docs/admin-localization.md` and
+**`.harness/reference/06-admin_localization/tier-b.md`**, then read `tools/localization/GLOSSARY.md`
+before translating a single string. The glossary is what keeps one word per term across sessions that
+cannot see each other's output.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**; it is where a product term's meaning
+  in this project comes from:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` and `build_resources/content_source` — the site's design and copy. They
+  are the register the translation should match; nothing in this package changes them.
+
+The English baseline is the committed export under `{{PREFIX}}.Admin/Localization/Baseline/`. The
+`Builder` target is read by the Page Builder, Form Builder and Email Builder surfaces.
+
+## Rules that outlive this stage
+
+1. **Translate against `tools/localization/GLOSSARY.md`, and extend it before inventing a term.** If a
+   term is missing, add it to the glossary first, in the same commit, so the sibling sessions inherit it.
+2. **`{0}`-style placeholders are copied exactly**, in the same set, never renamed, never dropped, never
+   reordered into something the format string cannot produce.
+3. **Product names stay in their original form** unless the glossary says otherwise.
+4. **A translated name and every string that refers to it must agree**, declined for its position in the
+   sentence. Renaming an application and then telling the reader to look in its English name sends them
+   to something that does not exist.
+5. **Never touch `{{PREFIX}}.Admin/Localization/Baseline/`.** It is the committed English export the next
+   Xperience upgrade is diffed against; it is regenerated, never edited.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- **This package never builds and never restarts the site.** Sibling sessions are writing other files;
+  the merge package builds.
+- `node tools/localization/verify.mjs` is safe to run at any time and is the gate you are working toward.
+- Subagents inherit neither MCP servers nor plugin skills. If you fan out over batches, hand every
+  subagent the glossary **content** and the batch **content**, never a path to a tool it cannot reach —
+  and give each the same instructions, or the corpus diverges batch by batch.
+
+## What this work package owns
+
+1. **Every `Builder`-target string of the English baseline, translated into {{LANGUAGE}}**, written to
+   `{{PREFIX}}.Admin/Localization/Resources/SystemBuilder.{{LANGUAGE}}.resx`. Work in batches, in
+   baseline order, so a resumed session can tell what is done.
+2. **No neutral `.resx`.** The file is culture-suffixed; a neutral file answers for every culture and
+   hides the gap it is meant to expose.
+3. **Key set identical to the baseline's `Builder` set.** A key you cannot translate is still emitted,
+   with the English text and a note in your report — never omitted.
+4. **Self-check before finishing**: the file parses, has no duplicate key, every key exists in the
+   baseline, and every placeholder set matches. `node tools/localization/verify.mjs` reports it.
+5. **Report** to `docs/admin-localization.md` (append, do not rewrite what siblings wrote): how many
+   strings, which glossary terms you added, and every string you left in English with the reason.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

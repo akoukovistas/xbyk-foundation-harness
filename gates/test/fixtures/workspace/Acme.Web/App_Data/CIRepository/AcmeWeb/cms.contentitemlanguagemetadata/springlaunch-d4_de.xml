@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemlanguagemetadata>
+  <ContentItemLanguageMetadataContentItemID>
+    <CodeName>SpringLaunch-d4</CodeName>
+    <GUID>0000001e-0000-4000-8000-00000000001e</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemLanguageMetadataContentItemID>
+  <ContentItemLanguageMetadataContentLanguageID>
+    <CodeName>de</CodeName>
+    <GUID>000003eb-0000-4000-8000-0000000003eb</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemLanguageMetadataContentLanguageID>
+  <ContentItemLanguageMetadataDisplayName>Frühjahrsstart</ContentItemLanguageMetadataDisplayName>
+  <ContentItemLanguageMetadataGUID>00000083-0000-4000-8000-000000000083</ContentItemLanguageMetadataGUID>
+  <ContentItemLanguageMetadataLatestVersionStatus>2</ContentItemLanguageMetadataLatestVersionStatus>
+</cms.contentitemlanguagemetadata>

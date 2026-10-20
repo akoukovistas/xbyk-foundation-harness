@@ -1,0 +1,82 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channel `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}}; the site serves
+{{LANGUAGES}}. This stage localizes the **administration UI**, which is a different axis from the
+site's content languages: an editor working in a translated admin UI still edits the same content
+language until they switch that too.
+
+Tier B enabled: `{{spec:adminLocalization.tierB.enabled}}` for {{spec:adminLocalization.tierB.languages}}.
+
+Read `CLAUDE.md` and **`.harness/reference/06-admin_localization/tier-a.md`** before starting.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**; it names every content type, field,
+  widget, section and template whose display strings you are about to replace with keys:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for the **site's** appearance; nothing in this package
+  changes it.
+- `build_resources/content_source` — the verbatim source copy; nothing in this package changes it.
+
+## Rules that outlive this stage
+
+1. **Tier A is not optional and does not depend on a language being chosen.** Extracting the project's
+   own admin strings into resources is what makes the product translatable at all.
+2. **Option values are never translated.** An option is a `value;label` pair; the value is a stored code.
+3. **The site's visitor-facing `.resx` files are a different thing** and stay where they are.
+4. Nothing is done until `pwsh -File scripts/verify.ps1` and `node tools/localization/verify.mjs` are green.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run **only** through `pwsh -File tools/Restart-Site.ps1`. This package owns the build.
+- Content-model display metadata lives in the **database**, not in the assembly: change it through the
+  Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`, then store the CI repository.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **The `{{PREFIX}}.Admin` class library**, referenced by `{{PREFIX}}.Web`, containing
+   `AssemblyAttributes.cs` with `using CMS;` and `[assembly: AssemblyDiscoverable]`. A class library does
+   not get that attribute from `AddKentico` the way the web project does, and without it nothing below
+   is ever read.
+2. **Two resource anchors with their own files**: `{{PREFIX}}Builder` (Page Builder, Form Builder and
+   Email Builder strings) and `{{PREFIX}}Server` (everything resolved server-side). Each is an empty
+   sealed class in its own `.cs` file — .NET's localization conventions do not allow two resource
+   classes in one file — carrying its `RegisterLocalizationResource` attributes. The class's full name,
+   not the file name, is the resource's identity.
+3. **English `.resx` for both**, culture-suffixed `…en-US.resx` and never neutral. Xperience has no
+   built-in English for a string this project invented, so without them an English editor reads the raw
+   key.
+4. **Replace every literal with a key.** Widget, section and page-template names and descriptions;
+   every property label and explanation text; every dropdown or radio option's **label**; every content
+   type and field display name and explanation. Key shape:
+   `{{PREFIX}}.pagebuilder.widget.<leaf>.name` / `.description` /
+   `.<property>.label` / `.<property>.explanation` / `.<property>.option.<value>`, the same for
+   `.section.` and `.template.`, plus `{{PREFIX}}.contenttype.<leaf>.name` / `.<field>.caption` and
+   `{{PREFIX}}.schema.<leaf>.…`. `<leaf>` is the identifier with its prefix dropped and the first letter
+   lowercased. A property declared on a shared base class uses `shared` as its leaf, all in lower case.
+5. **`AdminLocalizationOptions` after `AddKentico`** in `Program.cs`, listing `en-US` and every Tier-B
+   culture. Configured before `AddKentico` the supported-culture list is never read.
+6. **`tools/localization/`**: a lossless `.resx` reader/writer, `verify.mjs` (parses every `.resx`,
+   rejects duplicate keys, checks each key against the English baseline and its `{0}` placeholders,
+   and asserts that the set of `{$…$}` expressions the project declares and the set of resource strings
+   it defines are the same set), and an `npm run localization:verify` script. Expressions come from two
+   sources: C# attribute literals under `{{PREFIX}}.Web/Components`, and the content model's stored
+   display metadata — materialise the model rather than guessing at the keys it stores.
+7. **`GLOSSARY.md` in `tools/localization/`** — binding terminology, tone and mechanical rules — written
+   **now**, before any translation batch exists. Translation produced in parallel batches without one
+   reads as two products bolted together.
+8. **An xunit test** that discovers the assembly's own registration attributes and asserts each resolves
+   a non-empty resource set for the culture it names, with parent fallback disabled.
+9. **Write `docs/admin-localization.md`**: the project layout, the `AssemblyDiscoverable` trap, the
+   registration and target split, the key naming table, and the verification commands.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

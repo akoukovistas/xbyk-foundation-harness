@@ -1,0 +1,86 @@
+using System;
+using System.Security.Cryptography;
+using System.Text;
+
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+
+namespace {{PROJECT_NAME}}.Web.Hosting;
+
+/// <summary>
+/// Deployment switches for a hosted demo copy, both off unless configured (e.g. as App Service settings):
+/// <c>SiteAccess:Password</c> (with <c>SiteAccess:User</c>, default "demo") asks every request for a browser
+/// username and password, like an .htaccess password; <c>SiteAccess:NoIndex</c> = true tells search engines not to
+/// index or follow anything and serves a robots.txt that disallows everything.
+/// </summary>
+/// <remarks>Provided by the build harness; keep it registered first in Program.cs so it also covers static files.</remarks>
+public static class SiteAccess
+{
+    private const string HEALTH_PATH = "/_harness/health";
+
+
+    public static IApplicationBuilder UseSiteAccess(this WebApplication app)
+    {
+        var section = app.Configuration.GetSection("SiteAccess");
+        var password = section["Password"];
+        var user = string.IsNullOrWhiteSpace(section["User"]) ? "demo" : section["User"];
+        var noIndex = section.GetValue<bool>("NoIndex");
+
+        if (noIndex)
+        {
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+                if (context.Request.Path.Equals("/robots.txt", StringComparison.OrdinalIgnoreCase))
+                {
+                    context.Response.ContentType = "text/plain; charset=utf-8";
+                    await context.Response.WriteAsync("User-agent: *\nDisallow: /\n");
+                    return;
+                }
+
+                await next();
+            });
+        }
+
+        if (!string.IsNullOrEmpty(password))
+        {
+            var expected = Encoding.UTF8.GetBytes($"{user}:{password}");
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Path.StartsWithSegments(HEALTH_PATH) || IsAuthorized(context.Request, expected))
+                {
+                    await next();
+                    return;
+                }
+
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.Headers.WWWAuthenticate = "Basic realm=\"{{PROJECT_NAME}}\", charset=\"UTF-8\"";
+            });
+        }
+
+        return app;
+    }
+
+
+    private static bool IsAuthorized(HttpRequest request, byte[] expected)
+    {
+        string header = request.Headers.Authorization;
+        if (header is null || !header.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        byte[] supplied;
+        try
+        {
+            supplied = Convert.FromBase64String(header["Basic ".Length..].Trim());
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+
+        return CryptographicOperations.FixedTimeEquals(supplied, expected);
+    }
+}

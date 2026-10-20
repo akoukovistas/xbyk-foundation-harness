@@ -1,0 +1,63 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channel `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}}; the instance serves
+{{LANGUAGES}}. Search scope `{{SEARCH_SCOPE}}`, seed terms {{SEED_TERMS}}, {{LOCATION_COUNT}} locations.
+You are the last work package of this stage: search and map both exist as files, and this session is
+what makes them one site.
+
+Read `CLAUDE.md`, `.harness/reference/05-integrations/lucene-pattern.md` and
+`.harness/reference/05-integrations/map-pattern.md` first.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy.
+- `build_resources/locations.json` — the location records.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- You own the build and the site: `pwsh -File tools/Restart-Site.ps1` is the only way to build or run it.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- After the last content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **Build both halves together** and fix what only shows up when they meet: duplicate service
+   registrations, a search page the navigation does not reach, a locations page missing from the
+   sitemap, a route key neither package set.
+2. **Every channel and every language.** `/search` and the locations page exist in all of them, with
+   localized labels from `.resx` and their own `SEORouteKey`. The search page itself is excluded from
+   the index; the locations page is in it.
+3. **Provision and rebuild the indexes**, then **prove search works**: for every channel and language,
+   each seed term in {{SEED_TERMS}} returns at least one hit, a nonsense term returns the zero-result
+   state rather than a 500 or "everything matched", and no result href contains a `~`. A query in one
+   language never returns a hit from another. Confirm the results container carries
+   `data-search-results="<total>"` and each result `data-search-result`: the gates count hits with them.
+4. **Prove the map works**: the marker count equals the record count, the attribution is rendered, the
+   list is complete with JavaScript off, and no geocoder request is made.
+5. **Navigation, sitemap and robots** include the new routes where they belong and exclude them where
+   they do not.
+6. **Playwright specs**, iterating `tests/e2e/routes.ts`, `channels.ts` and `languages.ts` with
+   `for (const route of routes) { test(...) }` — never a loop inside one test body. This stage requires
+   `search.page.spec.ts` (hits, facets, paging, snippet, zero-result, recoverable error, language
+   isolation, no `~` in hrefs) and `locations.page.spec.ts` (complete list with JS disabled, marker
+   count equals record count, attribution present, `page.route` sees no geocoder request), plus every
+   earlier spec still passing.
+7. **Zero axe violations** on the new pages in both themes, every language, every channel.
+8. **`pwsh -File scripts/verify.ps1` green**, then a final `--kxp-ci-store` with the site stopped, and
+   `docs/integrations.md` finished — search topology and document contract, map configuration boundary
+   and coordinate provenance, and the external services the site now talks to.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

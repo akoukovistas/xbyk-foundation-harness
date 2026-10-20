@@ -1,0 +1,15 @@
+{
+  "name": "xbyk-foundation-gates",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic verification gates for the XbyK foundation build. Node 22 ESM, no runtime dependencies: the CI-repository XML is read by lib/xml.mjs and HTTP goes through the built-in fetch (undici), so a gate runs on a machine that has never seen an npm registry.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,0 +1,59 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channels `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}} and
+`{{SECOND_CHANNEL_CODE}}` on {{SECOND_CHANNEL_ORIGIN}}. Primary language {{PRIMARY_LANGUAGE}}; the
+instance serves {{LANGUAGES}}. You are the last work package of this stage.
+
+Read `CLAUDE.md` and `docs/multi-channel.md` first.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- You own the build and the site: `pwsh -File tools/Restart-Site.ps1` is the only way to build or run it.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- After the last content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **Compose the second channel's pages**, page by page, following its own design. Add the section,
+   read the page-builder configuration response for the `zones[].id` GUID, then add the widget to that
+   zone id. Widget properties carry layout choices and genuinely one-off copy only; everything else is
+   a reference to a content item — including every item the first channel already uses.
+2. **Do not touch the first channel's composition.** Its pages, widgets and order are an accepted
+   invariant; a diff there is a regression.
+3. **Origin isolation.** Confirm by request, not by reasoning: every route of one channel returns 404 on
+   the other channel's origin, and each channel's home page answers at its own root.
+4. **Structural invariance check.** List the content types, schemas, taxonomies, templates, sections and
+   widgets and confirm the sets are exactly what stage {{STAGE_NUMBER}} started with. Anything added is
+   either removed or recorded as an explicit, reasoned deviation in `docs/multi-channel.md`.
+5. **Playwright specs**, iterating `tests/e2e/channels.ts`, `routes.ts` and `languages.ts` with
+   `for (const route of routes) { test(...) }` — never a loop inside one test body. This stage adds:
+   - `channels.page.spec.ts` — origin isolation both ways, a shared content item rendering identically
+     on both origins, per-channel navigation order, per-channel sitemap contents, and the reuse fixture
+     (the routes the plan marks `shared` show the first channel's item text).
+   - and every earlier spec now runs per channel, through the channel projects.
+6. **Zero axe violations on both origins** (`npm run test:a11y`).
+7. **Design comparison** for each second-channel archetype representative against
+   {{SECOND_CHANNEL_ORIGIN}}, and for the first channel against {{CHANNEL_ORIGIN}} to prove nothing
+   regressed.
+8. **`pwsh -File scripts/verify.ps1` green**, then a final `--kxp-ci-store` with the site stopped, and
+   `docs/multi-channel.md` finished: channel table, reuse table with the computed ratio, structural
+   invariance statement, and every deviation.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

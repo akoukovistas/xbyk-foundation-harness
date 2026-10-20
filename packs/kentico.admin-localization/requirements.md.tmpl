@@ -1,0 +1,37 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}} administration UI localization
+
+Every item below is graded exactly once, by whoever the tag in brackets names: a deterministic gate id,
+`judge` (a read-only file judge) or `runtime-judge` (a read-only browser judge). A `blocker` item that
+is unmet fails the stage; a `minor` item is recorded and does not.
+
+Tier A is always in scope. Tier B (translating Xperience's own administration strings) is in scope only
+when `{{spec:adminLocalization.tierB.enabled}}` is true.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- A `{{PREFIX}}.Admin` class library exists, is referenced by the web project, and carries
+  `[assembly: AssemblyDiscoverable]`. Without that attribute everything builds, every `.resx` is valid,
+  and Xperience never reads one of them — with no warning anywhere.
+- Every widget, section, page template, property label, explanation, option **label**, content type and
+  field display name is a `{$…$}` localization expression, not a literal. Option **values** are never
+  translated: the value before the semicolon is a stored code, and translating it unsets every widget
+  and item pointing at it.
+- Every `{$…$}` expression the project declares has a resource string behind it, and every resource
+  string the project declares is referenced. The two sets match exactly.
+- Each `.resx` parses, holds no duplicate key, and every key exists in the English baseline with the
+  same `{0}` placeholders.
+- `AdminLocalizationOptions` is configured **after** `AddKentico` and lists `en-US` explicitly, even
+  though the project ships no English system `.resx`.
+- Resource registration classes live one per file, and each `.resx` is culture-suffixed — a neutral
+  `.resx` answers for every culture and is exactly how a missing translation stops looking like one.
+- `tools/localization/verify.mjs` exits 0, and `dotnet test` includes a registration test that resolves
+  every registered resource for the culture it names with parent fallback disabled.
+- Tier B only: a re-export without `--system-only` produces the project's own files under
+  `en-US/custom/`, and the anonymous public string bundle differs from `en-US` in at least 90% of its
+  entries for each Tier-B culture.

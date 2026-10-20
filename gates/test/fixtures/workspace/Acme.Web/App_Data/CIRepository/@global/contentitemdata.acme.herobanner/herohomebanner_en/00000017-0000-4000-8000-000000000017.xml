@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.acme.herobanner>
+  <HeroHeading>
+    <![CDATA[Engineered simply]]>
+  </HeroHeading>
+  <HeroLede>
+    <![CDATA[Twelve years of one idea: a machine you can open, understand and keep.]]>
+  </HeroLede>
+  <ContentItemDataCommonDataID>
+    <GUID>00000014-0000-4000-8000-000000000014</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>HeroHomeBanner</CodeName>
+      <GUID>00000bba-0000-4000-8000-000000000bba</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>00000018-0000-4000-8000-000000000018</ContentItemDataGUID>
+</contentitemdata.acme.herobanner>

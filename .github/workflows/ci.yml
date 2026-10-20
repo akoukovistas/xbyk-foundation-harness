@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CI: 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            vendor/design-validation/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix vendor/design-validation ci
+          npx --prefix vendor/design-validation playwright install chromium
+
+      - name: Provenance
+        run: npm run check:provenance
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit and gate tests
+        run: npm test
+
+      - name: Design comparer tests
+        run: npm run test:design-validation

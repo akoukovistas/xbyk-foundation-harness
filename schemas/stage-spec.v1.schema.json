@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xbyk-foundation/stage-spec/v1",
+  "title": "stage-spec.json - single source of truth for one build stage",
+  "type": "object",
+  "required": ["schemaVersion", "stageId", "stageNumber", "enabled", "prefix", "brand", "sourceUrl", "primaryLanguage", "languages", "channels", "routes", "acceptance", "contentModelDocs", "designFiles", "expected"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "stageId": { "type": "string", "pattern": "^0[2-6]-[a-z0-9_]+$", "description": "e.g. 02-brochure_site" },
+    "stageNumber": { "type": "string", "enum": ["02", "03", "04", "05", "06"] },
+    "enabled": { "type": "boolean" },
+    "disabledReason": { "type": "string" },
+    "prefix": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]{1,20}$", "description": "Content type namespace and project prefix, e.g. Acme" },
+    "brand": { "type": "string", "minLength": 1 },
+    "sourceUrl": { "type": "string", "format": "uri" },
+    "primaryLanguage": { "$ref": "#/$defs/culture" },
+    "languages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/language" } },
+    "channels": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/channel" } },
+    "reusableSchemas": { "type": "array", "items": { "type": "string" } },
+    "contentTypes": { "type": "array", "items": { "$ref": "#/$defs/contentType" } },
+    "taxonomies": { "type": "array", "items": { "$ref": "#/$defs/taxonomy" } },
+    "routes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/route" } },
+    "pageBuilder": {
+      "type": "object",
+      "properties": {
+        "templates": { "type": "array", "items": { "$ref": "#/$defs/named" } },
+        "sections": { "type": "array", "items": { "$ref": "#/$defs/named" } },
+        "widgets": { "type": "array", "items": { "$ref": "#/$defs/named" } }
+      }
+    },
+    "designFiles": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "Archetype representatives the builder is told to open; paths relative to build_resources/html_design/",
+      "items": {
+        "type": "object",
+        "required": ["archetype", "file"],
+        "properties": {
+          "archetype": { "type": "string" },
+          "file": { "type": "string" },
+          "locale": { "$ref": "#/$defs/culture" }
+        }
+      }
+    },
+    "contentModelDocs": { "type": "array", "items": { "type": "string" }, "description": "File names under build_resources/content_model/ that this stage's builder AND judge receive" },
+    "contentSource": {
+      "type": "object",
+      "properties": {
+        "dir": { "type": "string", "default": "content_source" },
+        "pageCount": { "type": "integer" }
+      }
+    },
+    "localization": {
+      "type": "object",
+      "required": ["enabled", "mode"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["port", "translate", "none"] },
+        "slugPolicy": { "type": "string", "enum": ["containers-only", "all", "none"] },
+        "languages": { "type": "array", "items": { "$ref": "#/$defs/culture" } }
+      }
+    },
+    "secondChannel": {
+      "type": "object",
+      "required": ["kind", "codeName"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["detected", "brief", "regional"] },
+        "codeName": { "type": "string" },
+        "displayName": { "type": "string" },
+        "region": { "type": "string" },
+        "sourceOrigin": { "type": "string", "format": "uri" },
+        "brief": { "type": "string" },
+        "reuse": {
+          "type": "object",
+          "required": ["minSharedRatio", "pages"],
+          "properties": {
+            "targetSharedRatio": { "type": "number" },
+            "minSharedRatio": { "type": "number" },
+            "pages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["routeKey", "source"],
+                "properties": {
+                  "routeKey": { "type": "string" },
+                  "source": { "type": "string", "enum": ["shared", "new"] },
+                  "canonicalItems": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "required": ["enabled", "scope", "seedTerms"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "scope": { "type": "string", "enum": ["all-pages", "listing"] },
+        "listingFamily": { "type": "string" },
+        "seedTerms": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Terms that must return >=1 hit on /search (smoke gate)" }
+      }
+    },
+    "locations": { "type": "array", "items": { "$ref": "#/$defs/location" } },
+    "adminLocalization": {
+      "type": "object",
+      "properties": {
+        "tierA": { "type": "boolean" },
+        "tierB": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "languages": { "type": "array", "items": { "$ref": "#/$defs/culture" } }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": ["pageItemsPerChannel"],
+      "description": "Counts the ci-xml gate asserts. Derived from routes but stated explicitly so a spec author sees what will be checked.",
+      "properties": {
+        "pageItemsPerChannel": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "routesPerChannelLanguage": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "reusableItemsMin": { "type": "integer" },
+        "contentTypeCodeNames": { "type": "array", "items": { "type": "string" } },
+        "taxonomyCodeNames": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "acceptance": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/acceptance" } },
+    "invariantsFromPreviousStages": { "type": "array", "items": { "type": "string" }, "description": "Acceptance ids from earlier stages that must not regress (max 10 shown to the judge)" },
+    "themeToggle": { "type": "boolean", "description": "The source site has a light/dark theme toggle (design mirror behaviour `theme-toggle`). False: the build has no toggle and no dark theme. Absent: decide from the design files." },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "run": {
+      "type": "object",
+      "description": "Runtime-only block written by the harness into stage-spec.resolved.json; never present in ingest output",
+      "properties": {
+        "runId": { "type": "string" },
+        "workspacePath": { "type": "string" },
+        "projectName": { "type": "string" },
+        "database": { "type": "string" },
+        "ports": { "type": "object", "additionalProperties": { "type": "integer" } }
+      }
+    }
+  },
+  "$defs": {
+    "culture": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$", "description": "BCP-47 culture, e.g. en-US, cs-CZ, ja-JP" },
+    "named": {
+      "type": "object",
+      "required": ["codeName"],
+      "properties": {
+        "codeName": { "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "language": {
+      "type": "object",
+      "required": ["culture", "isPrimary", "source"],
+      "properties": {
+        "culture": { "$ref": "#/$defs/culture" },
+        "displayName": { "type": "string" },
+        "isPrimary": { "type": "boolean" },
+        "fallback": { "$ref": "#/$defs/culture" },
+        "source": { "type": "string", "enum": ["primary", "detected", "user"] },
+        "mode": { "type": "string", "enum": ["port", "translate"], "description": "Non-primary only: port real source copy or translate from primary" }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "required": ["codeName", "displayName", "portRole", "primaryLanguage", "languages"],
+      "properties": {
+        "codeName": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+        "displayName": { "type": "string" },
+        "portRole": { "type": "string", "enum": ["primary", "secondary"], "description": "Harness maps portRole -> reserved port; origin is filled into stage-spec.resolved.json" },
+        "origin": { "type": "string", "format": "uri", "description": "Runtime-only; present in stage-spec.resolved.json" },
+        "primaryLanguage": { "$ref": "#/$defs/culture" },
+        "languages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/culture" } },
+        "domainHint": { "type": "string", "description": "Customer's real domain for reporting; never used for binding" }
+      }
+    },
+    "contentType": {
+      "type": "object",
+      "required": ["codeName", "kind"],
+      "properties": {
+        "codeName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*\\.[A-Z][A-Za-z0-9]*$" },
+        "displayName": { "type": "string" },
+        "kind": { "type": "string", "enum": ["page", "reusable", "schema"] },
+        "archetype": { "type": "string" },
+        "expectedItemCount": { "type": "integer" },
+        "pageBuilder": { "type": "boolean" }
+      }
+    },
+    "taxonomy": {
+      "type": "object",
+      "required": ["codeName"],
+      "properties": {
+        "codeName": { "type": "string" },
+        "displayName": { "type": "string" },
+        "terms": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "route": {
+      "type": "object",
+      "required": ["routeKey", "archetype", "channel", "pageType", "inSitemap", "container", "variants"],
+      "properties": {
+        "routeKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/_-]*$", "description": "Stable identity across channels and languages (SEORouteKey)" },
+        "archetype": { "type": "string", "enum": ["home", "inner", "listing", "detail", "person", "article", "event", "location", "search", "container"] },
+        "channel": { "type": "string" },
+        "pageType": { "type": "string", "description": "Page content type code name" },
+        "template": { "type": "string" },
+        "parentRouteKey": { "type": ["string", "null"] },
+        "navOrder": { "type": ["integer", "null"] },
+        "inSitemap": { "type": "boolean" },
+        "container": { "type": "boolean", "description": "Structural node not rendered as a page" },
+        "variants": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["path", "title"],
+            "properties": {
+              "path": { "type": "string", "pattern": "^/" },
+              "title": { "type": "string" },
+              "slug": { "type": "string" },
+              "designFile": { "type": "string", "description": "Relative to build_resources/html_design/" },
+              "sourceUrl": { "type": "string", "format": "uri" },
+              "contentSource": { "type": "string", "description": "Relative to build_resources/content_source/ (no folder prefix)" },
+              "mode": { "type": "string", "enum": ["port", "translate"], "description": "Non-primary variants only: copy ported from the source site, or to be translated from the primary language" }
+            }
+          }
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": ["id", "name", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "lat": { "type": ["number", "null"] },
+        "lng": { "type": ["number", "null"] },
+        "source": { "type": "string", "enum": ["json-ld", "embedded-map", "meta", "data-attr", "nominatim", "footer", "none"] },
+        "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+        "channels": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "required": ["id", "text", "gate", "severity"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^A-0[2-6]-[0-9]{2}$" },
+        "text": { "type": "string", "minLength": 10 },
+        "gate": { "type": "string", "enum": ["static", "build", "codegen", "unit", "e2e-lint", "ci-store", "ci-xml", "boot", "smoke", "e2e", "a11y", "design", "search", "judge", "runtime-judge"] },
+        "check": { "type": "string", "description": "Machine-readable expression for deterministic gates, e.g. pageItemCount(AcmeWeb)==23" },
+        "severity": { "type": "string", "enum": ["blocker", "minor"] }
+      }
+    }
+  }
+}

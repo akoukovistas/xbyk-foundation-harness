@@ -1,0 +1,36 @@
+## Secrets and credentials - never commit
+license.txt
+*.license
+appsettings.Development.json
+appsettings.Production.json
+.mcp.local.json
+.env
+*.pfx
+.harness/
+
+## Per-run evidence and generated workspaces (workspaces live outside the repo)
+runs/
+workspaces/
+*.worktrees/
+
+## Keep-and-revisit local docs (also ignored globally via core.excludesFile)
+claude-local-artifacts/
+
+## Node and .NET build output
+node_modules/
+dist/
+test-results/
+playwright-report/
+.playwright/
+.playwright-mcp/
+[Bb]in/
+!/bin/
+[Oo]bj/
+.vs/
+*.log
+*.trx
+
+## OS / tooling
+Thumbs.db
+.DS_Store
+.claude/settings.local.json

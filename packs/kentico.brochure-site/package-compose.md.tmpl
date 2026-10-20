@@ -1,0 +1,81 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; this stage serves {{LANGUAGES}}.
+
+Read `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.
+You are the last work package of this stage. The code and the content exist, and the compose sessions before you
+have put every page together, each on its own group of pages. This session makes them one site: it makes the code
+changes they asked for, checks every page against its design, and writes the tests.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim copy of every source page; page text comes from there.
+
+Where design and content model disagree, follow the content model and record the difference in
+`docs/design-deviations.md`.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- You own the build and the site: `pwsh -File tools/Restart-Site.ps1` is the only way to build or run.
+- Content work goes through the Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- After the last content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.
+- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.
+
+## What this work package owns
+
+1. **The compose sessions' requests.** Read every `docs/compose-requests/*.md`. Make each code change they ask for
+   (a missing widget or section, a template rendering something the design does not show), loading the
+   KentiCopilot skill that covers it and checking the Xperience APIs in the Docs MCP, then rebuild once
+   (`pwsh -File tools/Restart-Site.ps1`) and finish the composition of the pages that waited for it. Composition rules:
+   Widgets do not go onto a page directly:
+   add the section, then read the page-builder configuration response for the `zones[].id` GUID (the
+   editable-areas response does not carry it), then add the widget to that zone id. A widget property
+   holds a layout choice or a genuinely one-off sentence — every repeated or business-object value is a
+   reference to a content item. No text property holds a hand-typed internal URL.
+2. **Every page as its design, 1:1.** `pwsh -File scripts/verify.ps1 -Gate design > claude-local-artifacts/verify.log 2>&1`
+   runs the likeness check over every page (length, pictures, scroll animation, and content both ways) and names
+   each page that differs. Fix the page, not the design, until it names none. Compare them rendered, not as source: serve `build_resources/html_design` (for example
+   `npx http-server build_resources/html_design`) and open `/design/<file>.html` beside the built page, scrolled to
+   the bottom, at 1440 px. Every section the design shows, with its photos, logos and background images, is on the
+   built page in the same arrangement. The `design` gate's likeness check measures page height, the pictures shown
+   and the scroll animations against the design and leaves both screenshots in `.harness/design-shots/`.
+3. **Playwright specs**, iterating the harness-generated tables in `tests/e2e/routes.ts`,
+   `channels.ts` and `languages.ts`. Write one `test()` per route with
+   `for (const route of routes) { test(..., async ({ page }) => { ... }) }` — **never a loop inside one
+   test body**; a test that navigates a dozen times spends the suite's whole timeout and names the test
+   instead of the route. This stage requires at least:
+   - `routes.page.spec.ts` — every route 200s, has a unique non-fallback `<title>`, the right
+     `<html lang>` and a canonical link;
+   - `chrome.page.spec.ts` — navigation and footer links resolve, skip link works, theme choice
+     persists, and the navigation does not overflow at 360 px;
+   - `seo.page.spec.ts` — meta description, Open Graph, `robots.txt`, and `sitemap.xml` listing exactly
+     the routes that belong in it;
+   - `render.page.spec.ts` — the **ink check**: for every `h1` and `h2`, read
+     `getComputedStyle(el).color` and assert it is neither `transparent` nor `rgba(...,0)`; when
+     `background-clip: text` is used, assert the element has a painted background. Then assert no
+     horizontal overflow at 360, 768 and 1280 px. A page can return 200 with invisible headings.
+   - `accessibility.a11y.spec.ts` — axe over every route, in the light and the dark theme when the site has a
+     theme toggle.
+4. **Zero axe violations** (`npm run test:a11y`). Never suppress a rule; fix the markup.
+5. **`pwsh -File scripts/verify.ps1 -Gate static,build,codegen,unit,e2e-lint,ci-store,ci-xml,boot,smoke` green**, then a
+   final `--kxp-ci-store` with the site stopped. The harness runs e2e, a11y and design itself the moment you finish and
+   starts a fix pass if they fail. Run `npm run test:e2e` and `npm run test:a11y` at most once each, with a bounded
+   timeout (`--timeout` / `timeout` on the command); if a run hangs or exceeds ten minutes, record what you saw in
+   `docs/page-composition.md` and finish - a hung suite is not yours to babysit.
+6. **Write `docs/page-composition.md`** (or extend it) with the composition of every archetype, and
+   `docs/design-deviations.md` with every difference you accepted.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

@@ -1,0 +1,28 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}}, second channel {{SECOND_CHANNEL_CODE}}
+
+Every item below is graded exactly once, by whoever the tag in brackets names: a deterministic gate id,
+`judge` (a read-only file judge) or `runtime-judge` (a read-only browser judge). A `blocker` item that
+is unmet fails the stage; a `minor` item is recorded and does not.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- Two website channels exist. `{{CHANNEL_CODE}}` still answers on {{CHANNEL_ORIGIN}} with exactly the
+  routes it had; `{{SECOND_CHANNEL_CODE}}` answers on {{SECOND_CHANNEL_ORIGIN}} with its own tree.
+- **Origin isolation**: every route of one channel returns 404 on the other channel's origin.
+- **Structural invariance**: the sets of content types, reusable field schemas, taxonomies, page
+  templates, sections and widgets are identical before and after this stage. Only composition, channel
+  configuration and channel-scoped items differ.
+- **Reuse**: the share of second-channel pages that reference at least one content item the first
+  channel also references is at least {{spec:secondChannel.reuse.minSharedRatio}}. The ratio is computed
+  from the page wrappers' reference fields and from the Page Builder widget JSON stored on each page.
+- **No faked reuse**: two items of the same type whose normalised text is more than 85% similar but
+  whose code names differ are a finding, not a coincidence. Reuse means referencing the same item.
+- `SEORouteKey` is the same string for a route in both channels; it is unique within each channel.
+- Page items per channel, tree paths, sibling order and URL-path uniqueness match the spec.
+- `npm run test:e2e` and `npm run test:a11y` pass on both origins.

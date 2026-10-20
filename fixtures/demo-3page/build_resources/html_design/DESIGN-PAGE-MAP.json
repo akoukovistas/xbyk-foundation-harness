@@ -1,0 +1,35 @@
+{
+  "generatedBy": "hand-written fixture (no crawl ran)",
+  "pages": [
+    {
+      "pageId": "home",
+      "designFile": "design/home.html",
+      "routeKeyCandidate": "home",
+      "slugCandidate": "",
+      "sourceUrl": "https://northwind-bikes.example/",
+      "contentSource": "content_source/home.md",
+      "archetype": "home",
+      "locales": { "en-US": "design/home.html" }
+    },
+    {
+      "pageId": "about",
+      "designFile": "design/about.html",
+      "routeKeyCandidate": "about",
+      "slugCandidate": "about",
+      "sourceUrl": "https://northwind-bikes.example/about",
+      "contentSource": "content_source/about.md",
+      "archetype": "inner",
+      "locales": { "en-US": "design/about.html" }
+    },
+    {
+      "pageId": "contact",
+      "designFile": "design/contact.html",
+      "routeKeyCandidate": "contact",
+      "slugCandidate": "contact",
+      "sourceUrl": "https://northwind-bikes.example/contact",
+      "contentSource": "content_source/contact.md",
+      "archetype": "inner",
+      "locales": { "en-US": "design/contact.html" }
+    }
+  ]
+}
