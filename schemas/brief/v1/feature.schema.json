@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/feature.schema.json",
+  "title": "features/<pack>/pack.json - one feature pack's brief section (open: each pack owns the shape of data)",
+  "type": "object",
+  "required": ["schemaVersion", "id", "data"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+    "version": { "type": "string" },
+    "data": { "type": "object" },
+    "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+  }
+}

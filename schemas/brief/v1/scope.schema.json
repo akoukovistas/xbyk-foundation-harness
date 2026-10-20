@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/scope.schema.json",
+  "title": "scope/scope.json - what the owner decided to build",
+  "description": "languages and secondChannel use the values of the POC's inputs/SCOPE-DECISIONS.json. Only kfb confirm writes confirmations[].",
+  "type": "object",
+  "required": ["schemaVersion", "languages", "secondChannel", "contentRights", "placeholderPolicy", "confirmations"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "decidedAt": { "type": "string" },
+    "languages": {
+      "type": "object",
+      "required": ["decision", "requested"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["confirmed", "declined", "none-detected", "unconfirmed"] },
+        "requested": { "type": "array", "items": { "$ref": "provenance.schema.json#/$defs/culture" } },
+        "detected": { "type": "array", "items": { "$ref": "provenance.schema.json#/$defs/culture" } },
+        "unrequested": { "type": "array", "items": { "$ref": "provenance.schema.json#/$defs/culture" } },
+        "decidedBy": { "type": "string" }
+      }
+    },
+    "secondChannel": {
+      "type": "object",
+      "required": ["decision"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["detected", "brief", "regional", "none", "unconfirmed"] },
+        "url": { "type": "string", "format": "uri" },
+        "brief": { "type": "string" },
+        "candidates": { "type": "array", "items": { "type": "string" } },
+        "decidedBy": { "type": "string" }
+      }
+    },
+    "contentRights": {
+      "type": "object",
+      "required": ["decision"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["confirmed", "unconfirmed"] },
+        "note": { "type": "string" },
+        "decidedBy": { "type": "string" }
+      }
+    },
+    "placeholderPolicy": {
+      "type": "string",
+      "enum": ["block", "accept"],
+      "description": "accept: the owner confirmed (kfb confirm --placeholders accept) that placeholder copy may be built; R-07 findings become warnings"
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["codeName"],
+        "properties": {
+          "codeName": { "type": "string" },
+          "displayName": { "type": "string" },
+          "portRole": { "type": "string" },
+          "primaryLanguage": { "$ref": "provenance.schema.json#/$defs/culture" },
+          "languages": { "type": "array", "items": { "$ref": "provenance.schema.json#/$defs/culture" } }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stageId", "enabled"],
+        "properties": {
+          "stageId": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "disabledReason": { "type": "string" }
+        }
+      }
+    },
+    "confirmations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic", "value", "by", "at", "briefHashAtConfirm"],
+        "properties": {
+          "topic": { "type": "string", "enum": ["languages", "secondChannel", "contentRights", "placeholders"] },
+          "value": { "type": "string" },
+          "note": { "type": "string" },
+          "by": { "const": "kfb confirm" },
+          "at": { "type": "string" },
+          "briefHashAtConfirm": { "$ref": "provenance.schema.json#/$defs/sha256" }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

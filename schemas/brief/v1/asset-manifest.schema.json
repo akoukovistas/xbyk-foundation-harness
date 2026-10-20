@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/asset-manifest.schema.json",
+  "title": "design/ASSET-MANIFEST.json - the POC asset manifest with _prov per asset; file is relative to design/assets/",
+  "type": "object",
+  "required": ["assets", "_prov"],
+  "properties": {
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "_prov"],
+        "properties": {
+          "id": { "type": "string" },
+          "file": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "rights": { "type": "string", "description": "unknown, owned, licensed, ... as the source reported it" },
+          "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+        }
+      }
+    },
+    "dropped": { "type": "array" },
+    "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/navigation.schema.json",
+  "title": "sitemap/navigation.json - menus by route key",
+  "type": "object",
+  "required": ["schemaVersion", "menus"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "menus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "items"],
+        "properties": {
+          "id": { "type": "string" },
+          "channel": { "type": "string" },
+          "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+          "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "routeKey": { "type": "string" },
+        "href": { "type": "string" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/item" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/content-front-matter.schema.json",
+  "title": "Front matter of content/pages/<pageKey>/<culture>.md (the body below it is verbatim copy)",
+  "type": "object",
+  "required": ["pageKey", "culture", "_prov"],
+  "properties": {
+    "pageKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+    "culture": { "$ref": "provenance.schema.json#/$defs/culture" },
+    "routeKey": { "type": "string" },
+    "title": { "type": "string" },
+    "sourceUrl": { "type": "string", "format": "uri" },
+    "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+  }
+}

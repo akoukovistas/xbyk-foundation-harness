@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 
 import { loadPackSet, PackError } from '../packs/loader.ts';
+import { compileCommand, confirmCommand, initCommand, prepareCommand, readyCommand } from './commands/brief.ts';
 import { buildCommand } from './commands/build.ts';
 
 export const EXIT = { ok: 0, notGreen: 1, harnessError: 2 } as const;
@@ -46,8 +47,28 @@ async function packsCommand(args: string[]): Promise<number> {
 }
 
 const commands: Record<string, Command> = {
+  init: {
+    summary: 'Start an empty foundation brief (init <dir> --brand <name> --prefix <Prefix> [--source-url <url>])',
+    run: initCommand,
+  },
+  prepare: {
+    summary: 'Import a source into a brief (prepare --brief <dir> --source poc-run:<run> [--mode passthrough|decompose])',
+    run: prepareCommand,
+  },
+  ready: {
+    summary: 'Check a brief is ready to build; writes readiness/READINESS.json + .md (ready --brief <dir>)',
+    run: readyCommand,
+  },
+  confirm: {
+    summary: 'Record the owner\'s scope answer (confirm --brief <dir> --languages|--second-channel|--content-rights ...)',
+    run: confirmCommand,
+  },
+  compile: {
+    summary: 'Turn a ready brief into stage specs and print the stage plan (compile --brief <dir> [--preview])',
+    run: compileCommand,
+  },
   build: {
-    summary: 'Build a foundation project from prepared stage inputs (build --inputs <path> --project <Name>; --help)',
+    summary: 'Build a foundation project from prepared stage inputs or a ready brief (build --inputs <path>|--brief <dir> [--project <Name>]; --help)',
     run: (args) => buildCommand('build', args),
   },
   resume: {

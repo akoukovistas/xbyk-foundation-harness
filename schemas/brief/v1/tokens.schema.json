@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/tokens.schema.json",
+  "title": "design/tokens.json - a superset of the POC DESIGN-TOKENS.json, with _prov on the file and on every list entry",
+  "type": "object",
+  "required": ["kind", "_prov"],
+  "properties": {
+    "kind": { "const": "design-tokens" },
+    "palette": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "fontFamilies": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "fontFaces": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "container": {
+          "type": "object",
+          "properties": { "px": { "type": "number" } }
+        }
+      }
+    },
+    "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "properties": { "_prov": { "$ref": "provenance.schema.json#/$defs/prov" } }
+    }
+  }
+}

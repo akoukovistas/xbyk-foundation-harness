@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/readiness.schema.json",
+  "title": "readiness/READINESS.json - written by kfb ready; the verdict holds only for briefHash",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "verdict", "briefHash", "checkedAt", "mode", "counts", "checks", "findings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "readiness" },
+    "verdict": { "type": "string", "enum": ["ready", "ready-with-warnings", "not-ready"] },
+    "briefHash": { "$ref": "provenance.schema.json#/$defs/sha256" },
+    "checkedAt": { "type": "string" },
+    "mode": { "type": "string", "enum": ["brief", "precompiled"] },
+    "counts": {
+      "type": "object",
+      "required": ["blockers", "warnings", "info"],
+      "properties": { "blockers": { "type": "integer" }, "warnings": { "type": "integer" }, "info": { "type": "integer" } }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["passed", "warnings", "failed", "skipped"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check", "group", "severity", "message"],
+        "properties": {
+          "check": { "type": "string" },
+          "group": { "type": "string", "enum": ["decide", "fix", "fyi"] },
+          "severity": { "type": "string", "enum": ["blocker", "warning", "info"] },
+          "message": { "type": "string" },
+          "where": { "type": "string" },
+          "answer": { "type": "string", "description": "How to resolve it, e.g. the kfb confirm command to run after asking the owner" }
+        }
+      }
+    }
+  }
+}
