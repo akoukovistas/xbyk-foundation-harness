@@ -29,7 +29,7 @@ later without changing the core.
 |---|---|---|---|
 | M0 | Repository bootstrap: carried-over gates, design comparer, templates, agent resources, schema, fixtures; provenance ledger; CI | Gate tests green on Windows and macOS | done on Windows; macOS waits for the remote |
 | M1 | Baseline clone of the POC, stub golden transcripts, `stages.psd1` converted to pack JSON | Normaliser self-test passes | done |
-| M2 | Core libraries: templates, spec, Claude runner and result classification, journal and resume, pack loader | Ported tests green on both OSes | |
+| M2 | Core libraries: templates, spec, Claude runner and result classification, journal and resume, pack loader | Ported tests green on both OSes | pure libraries done (346 tests, Windows); left: Claude process runner, merge the two PowerShell-JSON helper sets (src/claude/result.ts into src/core/json.ts) |
 | M3 | Pipeline, Node Claude stub, judges, fix loop, checkpoint, resume, revise, report | Stub parity with the POC | |
 | M4 | Provisioning (step 01), PowerShell gates ported to Node, SQL adapter, workspace tools | Real $0 dry run on both OSes; gate replay matches | |
 | M5 | Real parity runs on koukovistas | Parity report committed | |
