@@ -51,6 +51,7 @@ npm install                                   # dev dependencies (TypeScript, No
 npm --prefix vendor/design-validation ci      # Playwright for the design comparer and the chrome gate test
 npm test                                      # unit + gate tests
 npm run typecheck
+npm run test:integration                      # real step 01, site, builtin gates, checkpoint; $0, needs XBYK_LICENSE_FILE + LocalDB
 npm run test:design-validation
 npm run check:provenance
 node bin/kfb.mjs help

@@ -146,6 +146,18 @@
       "sha256": "e932c73f13eff113604a310e3294b93f3fafabb6bf34f3e9dfbd39265d9f618d",
       "pinned": true
     },
+    "agent-resources/project/tools/modules/site.psm1": {
+      "source": "poc",
+      "from": "scripts/modules/site.psm1",
+      "sha256": "b2287f393007cc7c7106cc6164972f1be2d80057ee3377cf25d34ccd0d0a4d67",
+      "pinned": true
+    },
+    "agent-resources/project/tools/modules/utils.psm1": {
+      "source": "poc",
+      "from": "scripts/modules/utils.psm1",
+      "sha256": "db0e6f01b7572da1ac96eaf5823a7b83ac3daf925c982b869f3602a7a5794cf0",
+      "pinned": true
+    },
     "agent-resources/project/tools/Restart-Site.ps1": {
       "source": "poc",
       "from": "agent-resources/project/tools/Restart-Site.ps1",

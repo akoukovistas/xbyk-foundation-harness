@@ -106,3 +106,20 @@ test('a timeout kills the whole tree and reports exit code 124', async () => {
   // runNative returns only once the tree is gone.
   assert.ok(await waitFor(() => !isProcessAlive(grandchild), 2_000), 'the grandchild is gone');
 });
+
+test('redacted values never reach the log, the returned command or the returned output', async () => {
+  const logFile = path.join(root, 'logs', 'redact.log');
+  const secret = 's3cr3t-Value!';
+  const result = await runNative('node', node(`console.log('out ' + process.argv[1]); console.error('err ' + process.argv[1])`).concat(secret), {
+    cwd: root,
+    logFile,
+    redact: [secret, '', undefined],
+  });
+  assert.equal(result.exitCode, 0);
+  const log = await readFile(logFile, 'utf8');
+  assert.ok(!log.includes(secret));
+  assert.ok(!result.command.includes(secret) && result.command.endsWith(' ***'));
+  assert.equal(result.stdout.trim(), 'out ***');
+  assert.equal(result.stderr.trim(), 'err ***');
+  assert.match(log, /out \*\*\*[\s\S]*err \*\*\*/);
+});
