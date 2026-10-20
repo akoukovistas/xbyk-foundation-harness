@@ -39,10 +39,14 @@ later without changing the core.
 Deferred: forms, automation and commerce packs (shape reserved), remote builds, a UI, URL crawling in this tool,
 real-run parity for stages 04-06.
 
-## Open owner decisions
-- Remote and visibility (proposed: `akoukovistas/xperience-community-foundation-harness`, private first),
-  license (MIT assumed, like KentiCopilot) and the CODEOWNERS team.
+## Owner decisions (2026-10-20, second round)
+- Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the team.
+- Local git only for now; the GitHub remote comes later. Until then the macOS half of M0's exit criterion is checked
+  on a Mac by hand or waits for the remote.
+- Names `kfb`, `xperience-community-foundation-harness` and `kentico-foundation-builder` stand until marketing weighs in.
+- `sourceUrl` becomes optional in stage-spec v2 (Figma or codebase-only briefs have none).
+- The first real build uses a fresh POC URL ingest run as its input.
+
+## Still open
 - Whether a Kentico license may be stored as a CI secret for a real provisioning job.
-- Names: `kfb`, `xperience-community-foundation-harness`, `kentico-foundation-builder`.
-- Whether `sourceUrl` becomes optional in stage-spec v2 (Figma or codebase-only briefs have none).
 - A sample of the Content Modeling MCP output; the canonical feedback MCP URL.
