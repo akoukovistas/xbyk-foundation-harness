@@ -1,0 +1,185 @@
+{
+  "Stages": [
+    {
+      "RunWhen": "Always",
+      "WorkPackages": [
+        {
+          "Owns": "code",
+          "MaxBudgetUsd": 0.5,
+          "Builds": true,
+          "Group": "A",
+          "Id": "02.1",
+          "Template": "package-model.md.tmpl",
+          "TimeoutMinutes": 5,
+          "Name": "model",
+          "DependsOn": []
+        },
+        {
+          "Owns": "code",
+          "MaxBudgetUsd": 0.5,
+          "Builds": true,
+          "Group": "B",
+          "Id": "02.2",
+          "Template": "package-code.md.tmpl",
+          "TimeoutMinutes": 5,
+          "Name": "code",
+          "DependsOn": [
+            "02.1"
+          ]
+        },
+        {
+          "Owns": "content",
+          "MaxBudgetUsd": 0.5,
+          "Builds": false,
+          "Group": "B",
+          "Id": "02.3",
+          "Template": "package-content.md.tmpl",
+          "TimeoutMinutes": 5,
+          "Name": "content",
+          "DependsOn": [
+            "02.1"
+          ]
+        },
+        {
+          "Owns": "content",
+          "MaxBudgetUsd": 0.5,
+          "Builds": false,
+          "Group": "C",
+          "Id": "02.4",
+          "Template": "package-compose-pages.md.tmpl",
+          "TimeoutMinutes": 5,
+          "Name": "compose-pages",
+          "PageShards": 3,
+          "DependsOn": [
+            "02.2",
+            "02.3"
+          ]
+        },
+        {
+          "Owns": "code",
+          "MaxBudgetUsd": 0.5,
+          "Builds": true,
+          "Group": "D",
+          "Id": "02.5",
+          "Template": "package-compose.md.tmpl",
+          "TimeoutMinutes": 5,
+          "Name": "compose",
+          "CompletedBy": [
+            "02.4"
+          ],
+          "DependsOn": [
+            "02.4"
+          ]
+        }
+      ],
+      "BuilderTimeoutMinutes": 10,
+      "Model": "opus",
+      "MaxFixAttempts": 1,
+      "MaxBudgetUsd": 2,
+      "Judge": {
+        "MaxBudgetUsd": 1,
+        "Model": "opus",
+        "Runtime": false,
+        "TimeoutMinutes": 5,
+        "Static": true,
+        "Effort": "medium"
+      },
+      "Name": "brochure_site",
+      "Gates": [
+        "static",
+        "build",
+        "codegen",
+        "unit",
+        "e2e-lint",
+        "ci-store",
+        "ci-xml",
+        "boot",
+        "smoke",
+        "e2e",
+        "a11y",
+        "design"
+      ],
+      "MinorGates": [
+        "static",
+        "codegen",
+        "e2e-lint",
+        "ci-store",
+        "ci-xml",
+        "smoke",
+        "e2e",
+        "a11y",
+        "design"
+      ],
+      "FixBudgetFraction": [
+        0.4,
+        0.3
+      ],
+      "Effort": "high",
+      "Id": "02",
+      "FixTimeoutMinutes": [
+        5,
+        5
+      ]
+    }
+  ],
+  "MaxRunBudgetUsd": 5,
+  "GateCatalog": {
+    "unit": {
+      "Function": "Invoke-UnitGate",
+      "Kind": "powershell"
+    },
+    "e2e": {
+      "Function": "Invoke-E2eGate",
+      "Kind": "powershell"
+    },
+    "a11y": {
+      "Function": "Invoke-A11yGate",
+      "Kind": "powershell"
+    },
+    "ci-xml": {
+      "Script": "verify/gates/ci-repo.mjs",
+      "Kind": "node"
+    },
+    "ci-store": {
+      "Function": "Invoke-CiStoreGate",
+      "Kind": "powershell"
+    },
+    "boot": {
+      "Function": "Invoke-BootGate",
+      "Kind": "powershell"
+    },
+    "smoke": {
+      "Script": "verify/gates/smoke.mjs",
+      "Kind": "node"
+    },
+    "static": {
+      "Script": "verify/gates/static.mjs",
+      "Kind": "node"
+    },
+    "mcp": {
+      "Function": "Invoke-McpGate",
+      "Kind": "powershell"
+    },
+    "codegen": {
+      "Script": "verify/gates/codegen.mjs",
+      "Kind": "node"
+    },
+    "e2e-lint": {
+      "Script": "verify/gates/e2e-lint.mjs",
+      "Kind": "node"
+    },
+    "build": {
+      "Function": "Invoke-BuildGate",
+      "Kind": "powershell"
+    },
+    "design": {
+      "Script": "verify/gates/design.mjs",
+      "Kind": "node"
+    },
+    "search": {
+      "Script": "verify/gates/search.mjs",
+      "Kind": "node"
+    }
+  },
+  "SchemaVersion": 1
+}
