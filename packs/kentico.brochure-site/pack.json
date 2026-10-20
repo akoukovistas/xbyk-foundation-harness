@@ -1,0 +1,142 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.brochure-site",
+  "version": "1.0.0",
+  "title": "Brochure site",
+  "description": "Stage 02: content model, code, content and composed pages of the primary channel, 1:1 with the design.",
+  "requires": [
+    "kentico.core"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "stages": [
+    {
+      "id": "02",
+      "slug": "brochure_site",
+      "order": 20,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 650,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 240,
+        "fixMinutes": [
+          90,
+          60
+        ]
+      },
+      "maxFixAttempts": 2,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "02.1",
+          "name": "model",
+          "template": "package-model.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 120,
+          "timeoutMinutes": 60
+        },
+        {
+          "id": "02.2",
+          "name": "code",
+          "template": "package-code.md.tmpl",
+          "dependsOn": [
+            "02.1"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 180,
+          "timeoutMinutes": 120
+        },
+        {
+          "id": "02.3",
+          "name": "content",
+          "template": "package-content.md.tmpl",
+          "dependsOn": [
+            "02.1"
+          ],
+          "group": "B",
+          "owns": "content",
+          "builds": false,
+          "budgetUsd": 120,
+          "timeoutMinutes": 90
+        },
+        {
+          "id": "02.4",
+          "name": "compose-pages",
+          "template": "package-compose-pages.md.tmpl",
+          "dependsOn": [
+            "02.2",
+            "02.3"
+          ],
+          "group": "C",
+          "owns": "content",
+          "builds": false,
+          "budgetUsd": 50,
+          "timeoutMinutes": 90,
+          "fanOut": {
+            "kind": "pageShards",
+            "count": 3
+          }
+        },
+        {
+          "id": "02.5",
+          "name": "compose",
+          "template": "package-compose.md.tmpl",
+          "dependsOn": [
+            "02.4"
+          ],
+          "group": "D",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 120,
+          "timeoutMinutes": 120,
+          "completedBy": [
+            "02.4"
+          ]
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "e2e",
+          "a11y",
+          "design",
+          "chrome"
+        ],
+        "minor": []
+      },
+      "judge": {
+        "static": true,
+        "runtime": true,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 80,
+        "timeoutMinutes": 40
+      }
+    }
+  ]
+}

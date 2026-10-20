@@ -1,0 +1,123 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.multi-channel",
+  "version": "1.0.0",
+  "title": "Second channel",
+  "description": "Stage 04: a second website channel that reuses the primary channel content.",
+  "requires": [
+    "kentico.core",
+    "kentico.brochure-site"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "stages": [
+    {
+      "id": "04",
+      "slug": "multi_channel",
+      "order": 40,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 350,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 120,
+        "fixMinutes": [
+          60,
+          45
+        ]
+      },
+      "maxFixAttempts": 2,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "04.1",
+          "name": "channel",
+          "template": "package-channel.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 80,
+          "timeoutMinutes": 35
+        },
+        {
+          "id": "04.2",
+          "name": "code",
+          "template": "package-code.md.tmpl",
+          "dependsOn": [
+            "04.1"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 120,
+          "timeoutMinutes": 50
+        },
+        {
+          "id": "04.3",
+          "name": "content",
+          "template": "package-content.md.tmpl",
+          "dependsOn": [
+            "04.1"
+          ],
+          "group": "B",
+          "owns": "content",
+          "builds": false,
+          "budgetUsd": 90,
+          "timeoutMinutes": 45
+        },
+        {
+          "id": "04.4",
+          "name": "compose",
+          "template": "package-compose.md.tmpl",
+          "dependsOn": [
+            "04.2",
+            "04.3"
+          ],
+          "group": "C",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 60,
+          "timeoutMinutes": 35
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "e2e",
+          "a11y",
+          "design",
+          "chrome"
+        ],
+        "minor": []
+      },
+      "judge": {
+        "static": true,
+        "runtime": true,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 80,
+        "timeoutMinutes": 25
+      }
+    }
+  ]
+}

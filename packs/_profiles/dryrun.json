@@ -1,0 +1,150 @@
+{
+  "$schema": "../../schemas/profile.schema.json",
+  "schemaVersion": 1,
+  "id": "dryrun",
+  "description": "The $0 dry run with the Claude stub (POC scripts/stubs/stages.dryrun.psd1): stage 02 only, tiny budgets and timeouts, every gate a stub cannot satisfy reported as minor.",
+  "run": {
+    "maxBudgetUsd": 5
+  },
+  "only": true,
+  "removeGates": [
+    "chrome"
+  ],
+  "stages": {
+    "02": {
+      "id": "02",
+      "slug": "brochure_site",
+      "order": 20,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 2,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 10,
+        "fixMinutes": [
+          5,
+          5
+        ]
+      },
+      "maxFixAttempts": 1,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "02.1",
+          "name": "model",
+          "template": "package-model.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 0.5,
+          "timeoutMinutes": 5
+        },
+        {
+          "id": "02.2",
+          "name": "code",
+          "template": "package-code.md.tmpl",
+          "dependsOn": [
+            "02.1"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 0.5,
+          "timeoutMinutes": 5
+        },
+        {
+          "id": "02.3",
+          "name": "content",
+          "template": "package-content.md.tmpl",
+          "dependsOn": [
+            "02.1"
+          ],
+          "group": "B",
+          "owns": "content",
+          "builds": false,
+          "budgetUsd": 0.5,
+          "timeoutMinutes": 5
+        },
+        {
+          "id": "02.4",
+          "name": "compose-pages",
+          "template": "package-compose-pages.md.tmpl",
+          "dependsOn": [
+            "02.2",
+            "02.3"
+          ],
+          "group": "C",
+          "owns": "content",
+          "builds": false,
+          "budgetUsd": 0.5,
+          "timeoutMinutes": 5,
+          "fanOut": {
+            "kind": "pageShards",
+            "count": 3
+          }
+        },
+        {
+          "id": "02.5",
+          "name": "compose",
+          "template": "package-compose.md.tmpl",
+          "dependsOn": [
+            "02.4"
+          ],
+          "group": "D",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 0.5,
+          "timeoutMinutes": 5,
+          "completedBy": [
+            "02.4"
+          ]
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "e2e",
+          "a11y",
+          "design"
+        ],
+        "minor": [
+          "static",
+          "codegen",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "smoke",
+          "e2e",
+          "a11y",
+          "design"
+        ]
+      },
+      "judge": {
+        "static": true,
+        "runtime": false,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 1,
+        "timeoutMinutes": 5
+      }
+    }
+  }
+}

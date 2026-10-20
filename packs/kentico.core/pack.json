@@ -1,0 +1,76 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.core",
+  "version": "1.0.0",
+  "title": "Core gates",
+  "description": "The gates every stage uses and the run budget cap.",
+  "modes": [
+    "new-project"
+  ],
+  "run": {
+    "maxBudgetUsd": 1200
+  },
+  "gates": {
+    "a11y": {
+      "runner": "builtin",
+      "builtin": "a11y",
+      "parallel": true
+    },
+    "boot": {
+      "runner": "builtin",
+      "builtin": "boot"
+    },
+    "build": {
+      "runner": "builtin",
+      "builtin": "build"
+    },
+    "chrome": {
+      "runner": "node",
+      "script": "gates/chrome.mjs",
+      "parallel": true
+    },
+    "ci-store": {
+      "runner": "builtin",
+      "builtin": "ci-store"
+    },
+    "ci-xml": {
+      "runner": "node",
+      "script": "gates/ci-repo.mjs"
+    },
+    "codegen": {
+      "runner": "node",
+      "script": "gates/codegen.mjs"
+    },
+    "design": {
+      "runner": "node",
+      "script": "gates/design.mjs",
+      "parallel": true
+    },
+    "e2e": {
+      "runner": "builtin",
+      "builtin": "e2e",
+      "parallel": true
+    },
+    "e2e-lint": {
+      "runner": "node",
+      "script": "gates/e2e-lint.mjs"
+    },
+    "mcp": {
+      "runner": "builtin",
+      "builtin": "mcp"
+    },
+    "smoke": {
+      "runner": "node",
+      "script": "gates/smoke.mjs"
+    },
+    "static": {
+      "runner": "node",
+      "script": "gates/static.mjs"
+    },
+    "unit": {
+      "runner": "builtin",
+      "builtin": "unit"
+    }
+  }
+}

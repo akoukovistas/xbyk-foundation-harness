@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kentico.com/schemas/foundation-tool/pack/v1/profile.schema.json",
+  "title": "Foundation tool run profile",
+  "description": "Replaces whole stages and run settings for a special kind of run, e.g. the $0 dry run with the Claude stub. Stages not listed in `stages` are dropped from the run when `only` is true.",
+  "type": "object",
+  "required": ["schemaVersion", "id"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "description": { "type": "string" },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "maxBudgetUsd": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "only": { "type": "boolean", "default": false },
+    "removeGates": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "stages": {
+      "type": "object",
+      "description": "Stage id -> full replacement stage, same shape as a pack stage.",
+      "additionalProperties": { "$ref": "pack.schema.json#/$defs/stage" }
+    }
+  }
+}

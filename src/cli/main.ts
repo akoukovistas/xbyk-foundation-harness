@@ -1,6 +1,8 @@
 // kfb command dispatcher. Commands are added milestone by milestone (docs/ROADMAP.md); this file only routes.
 import { readFile } from 'node:fs/promises';
 
+import { loadPackSet, PackError } from '../packs/loader.ts';
+
 export const EXIT = { ok: 0, notGreen: 1, harnessError: 2 } as const;
 
 interface Command {
@@ -13,7 +15,40 @@ async function packageVersion(): Promise<string> {
   return (JSON.parse(raw) as { version: string }).version;
 }
 
+async function packsCommand(args: string[]): Promise<number> {
+  const [action = 'list', ...rest] = args;
+  const profileIndex = rest.indexOf('--profile');
+  const profile = profileIndex >= 0 ? rest[profileIndex + 1] : undefined;
+  if (action !== 'list' && action !== 'validate') {
+    console.error('usage: kfb packs list|validate [--profile <id>]');
+    return EXIT.harnessError;
+  }
+  let set;
+  try {
+    set = await loadPackSet({ profile });
+  } catch (error) {
+    if (!(error instanceof PackError)) throw error;
+    console.error(error.message);
+    return EXIT.harnessError;
+  }
+  if (action === 'list') {
+    for (const pack of set.packs) {
+      const stages = set.stages.filter((s) => s.packId === pack.id).map((s) => s.stageId);
+      console.log(`${pack.id}@${pack.version}  ${pack.title}${stages.length ? `  [${stages.join(', ')}]` : ''}`);
+    }
+  }
+  for (const warning of set.warnings) console.warn(`warning: ${warning}`);
+  if (action === 'validate') {
+    console.log(`${set.packs.length} packs, ${set.stages.length} stages, ${Object.keys(set.gates).length} gates: valid`);
+  }
+  return EXIT.ok;
+}
+
 const commands: Record<string, Command> = {
+  packs: {
+    summary: 'List or validate the feature packs (packs list|validate [--profile <id>])',
+    run: packsCommand,
+  },
   version: {
     summary: 'Print the kfb version',
     run: async () => {

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kentico.com/schemas/foundation-tool/pack/v1/pack.schema.json",
+  "title": "Foundation tool feature pack",
+  "description": "A feature pack contributes gates and stages to a build. Data only: templates and gate scripts are referenced by path relative to the pack folder (templates) or the repository root (gate scripts).",
+  "type": "object",
+  "required": ["schemaVersion", "id", "version", "title"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "requires": {
+      "description": "Packs this one builds on. The loader refuses a pack set where a required pack is missing.",
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "modes": {
+      "description": "Where the pack can run: on a project the tool is creating, on an existing project registered with kfb adopt, or to add a channel to one.",
+      "type": "array",
+      "items": { "enum": ["new-project", "existing-project", "add-channel"] },
+      "uniqueItems": true,
+      "default": ["new-project"]
+    },
+    "run": {
+      "description": "Run-wide settings a pack may set; the core pack sets the run budget cap.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "maxBudgetUsd": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "gates": {
+      "description": "Gates this pack contributes, by id. A gate id must be unique across the pack set.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/gate" }
+    },
+    "stages": { "type": "array", "items": { "$ref": "#/$defs/stage" } }
+  },
+  "$defs": {
+    "gate": {
+      "type": "object",
+      "required": ["runner"],
+      "additionalProperties": false,
+      "properties": {
+        "runner": {
+          "description": "node: a script that speaks the gate CLI (--spec --workspace --out --log [--minor]). builtin: implemented inside the harness.",
+          "enum": ["node", "builtin"]
+        },
+        "script": { "type": "string" },
+        "builtin": { "type": "string" },
+        "site": {
+          "description": "What the gate needs from the site: none, stopped (it builds), or running.",
+          "enum": ["none", "stopped", "running"]
+        },
+        "parallel": {
+          "description": "Runs concurrently with the other parallel gates after the sequential ones pass.",
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "runner": { "const": "node" } } }, "then": { "required": ["script"] } },
+        { "if": { "properties": { "runner": { "const": "builtin" } } }, "then": { "required": ["builtin"] } }
+      ]
+    },
+    "condition": {
+      "description": "When a stage runs. A small expression over run facts; never code.",
+      "oneOf": [
+        { "type": "object", "required": ["always"], "additionalProperties": false, "properties": { "always": { "const": true } } },
+        { "type": "object", "required": ["never"], "additionalProperties": false, "properties": { "never": { "const": true } } },
+        {
+          "type": "object",
+          "required": ["fact"],
+          "additionalProperties": false,
+          "properties": {
+            "fact": { "enum": ["run.languages.extra", "run.adminLanguages", "run.secondChannel"] },
+            "nonEmpty": { "type": "boolean" }
+          }
+        },
+        { "type": "object", "required": ["all"], "additionalProperties": false, "properties": { "all": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "minItems": 1 } } },
+        { "type": "object", "required": ["any"], "additionalProperties": false, "properties": { "any": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "minItems": 1 } } },
+        { "type": "object", "required": ["not"], "additionalProperties": false, "properties": { "not": { "$ref": "#/$defs/condition" } } }
+      ]
+    },
+    "workPackage": {
+      "type": "object",
+      "required": ["id", "name", "template", "dependsOn", "group", "owns", "builds", "budgetUsd", "timeoutMinutes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^\\d{2}\\.\\d+[a-z]?$" },
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "template": { "type": "string", "description": "Prompt template, relative to the pack folder." },
+        "dependsOn": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "group": { "type": "string", "pattern": "^[A-Z]$" },
+        "owns": { "enum": ["code", "content"] },
+        "builds": { "type": "boolean", "description": "May build and restart the site. At most one package per group." },
+        "budgetUsd": { "type": "number", "exclusiveMinimum": 0 },
+        "timeoutMinutes": { "type": "integer", "minimum": 1 },
+        "fanOut": {
+          "oneOf": [
+            { "type": "object", "required": ["kind"], "additionalProperties": false, "properties": { "kind": { "const": "perLanguage" } } },
+            { "type": "object", "required": ["kind", "count"], "additionalProperties": false, "properties": { "kind": { "const": "pageShards" }, "count": { "type": "integer", "minimum": 2 } } }
+          ]
+        },
+        "completedBy": {
+          "description": "Packages whose sessions may already have done this one's work (resume shortcut).",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": ["id", "slug", "order", "when", "budget", "timeouts", "maxFixAttempts", "builder", "workPackages", "gates", "judge"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^\\d{2}[a-z]?$" },
+        "slug": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Folder and stageId suffix: <id>-<slug>." },
+        "order": { "type": "integer", "description": "Run order across all packs; ties are an error." },
+        "when": { "$ref": "#/$defs/condition" },
+        "budget": {
+          "type": "object",
+          "required": ["maxUsd", "fixFractions"],
+          "additionalProperties": false,
+          "properties": {
+            "maxUsd": { "type": "number", "exclusiveMinimum": 0 },
+            "perLanguageUsd": { "type": "number", "exclusiveMinimum": 0 },
+            "fixFractions": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 } }
+          }
+        },
+        "timeouts": {
+          "type": "object",
+          "required": ["builderMinutes", "fixMinutes"],
+          "additionalProperties": false,
+          "properties": {
+            "builderMinutes": { "type": "integer", "minimum": 1 },
+            "fixMinutes": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "maxFixAttempts": { "type": "integer", "minimum": 0 },
+        "builder": { "$ref": "#/$defs/modelChoice" },
+        "workPackages": { "type": "array", "items": { "$ref": "#/$defs/workPackage" }, "minItems": 1 },
+        "gates": {
+          "type": "object",
+          "required": ["order", "minor"],
+          "additionalProperties": false,
+          "properties": {
+            "order": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Gate ids, cheapest first." },
+            "minor": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Gates whose findings are reported as minor in this stage." }
+          }
+        },
+        "judge": {
+          "type": "object",
+          "required": ["static", "runtime", "model", "effort", "budgetUsd", "timeoutMinutes"],
+          "additionalProperties": false,
+          "properties": {
+            "static": { "type": "boolean" },
+            "runtime": { "type": "boolean" },
+            "model": { "type": "string" },
+            "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] },
+            "budgetUsd": { "type": "number", "exclusiveMinimum": 0 },
+            "timeoutMinutes": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "modelChoice": {
+      "type": "object",
+      "required": ["model", "effort"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "type": "string" },
+        "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] }
+      }
+    }
+  }
+}
