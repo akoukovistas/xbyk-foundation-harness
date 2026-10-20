@@ -27,13 +27,34 @@ export interface ProvisionOptions {
   skipNpmInstall: boolean;
   /** Dry run: the Claude stub stands in for every session; provisioning itself is still real. */
   dryRun: boolean;
+  /** The first stage's inputs (runs/<runId>/stages/<first>/build_resources), linked at step 01 as the POC did. */
+  buildResourcesPath?: string;
+  /** Content type prefix; defaults to the project name. */
+  prefix?: string;
+  /** Skip `npx playwright install chromium` after npm install. */
+  skipPlaywrightBrowser?: boolean;
+  /** Journal the downgrade events and the step-01 checkpoint into runDir as they happen, as the POC did. Default true. */
+  journal?: boolean;
+  /** Harness repository root (agent-resources/, workspace-info.json's harnessRoot); defaults to this repository. */
+  harnessRoot?: string;
+  /** Progress lines (the POC's `=== <step>` headers); default none. */
+  onProgress?: (line: string) => void;
 }
 
 export interface ProvisionResult {
   workspacePath: string;
   /** Capability downgrades the run must journal (POC `downgrade` events), e.g. a fallback design-conventions skill. */
   downgrades: { capability: string; reason: string; consequence: string }[];
+  /** Whether the downgrades and the step-01 checkpoint were already journaled (options.journal). */
+  journaled?: boolean;
+  databaseName?: string;
 }
+
+// Journaling: New-FoundationWorkspace.ps1 wrote each `downgrade` event (stage 01-foundation, payload number,
+// capability, reason, consequence) as it happened and then `checkpoint` (01-foundation: outcome, workspacePath, tag,
+// downgrades); Save-StageCheckpoint.ps1 wrote `checkpoint` (stageId, stageNumber, commit, tag, backupPath,
+// checkpointAt). An implementation may write them itself (preferred: the order then matches the POC); when it does
+// not, the pipeline writes them from the returned result right after the call (src/pipeline/run.ts, stage.ts).
 
 export type ProvisionWorkspace = (options: ProvisionOptions) => Promise<ProvisionResult>;
 
@@ -45,6 +66,10 @@ export interface SiteStatus {
   pid: number | null;
   url: string | null;
   healthy: boolean;
+  /** The health endpoint probed, when known. */
+  healthUrl?: string | null;
+  /** stopSite only: whether a running site process was stopped. */
+  stopped?: boolean;
 }
 
 export interface SiteControl {
@@ -69,6 +94,8 @@ export interface GateContext {
   /** Report every finding as minor (the stage lists the gate in its minor gates). */
   minor: boolean;
   definition: GateDefinition;
+  /** Variables the gate's child processes need (MANAGEMENT_API_SECRET), for the child only, never logged. */
+  env?: Record<string, string>;
 }
 
 export interface GateFinding {
@@ -105,6 +132,12 @@ export interface CheckpointOptions {
   /** Commit message subject, e.g. `stage 02: 02-brochure_site`. */
   message: string;
   tag: string;
+  /** Licence whose opening characters the secret scan looks for; defaults to workspace-info.json's licenseFile. */
+  licenseFile?: string;
+  /** Skip the database backup (the POC's -SkipDatabaseBackup). */
+  skipDatabaseBackup?: boolean;
+  /** Journal the checkpoint event into runDir, as the POC did. Default true. */
+  journal?: boolean;
 }
 
 export interface CheckpointResult {
@@ -113,6 +146,8 @@ export interface CheckpointResult {
   tag: string | null;
   backupPath: string | null;
   failureReason: string | null;
+  /** Whether the checkpoint event was already journaled (options.journal). */
+  journaled?: boolean;
 }
 
 export type SaveStageCheckpoint = (options: CheckpointOptions) => Promise<CheckpointResult>;

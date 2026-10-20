@@ -1,0 +1,139 @@
+// kfb build and kfb resume: the command-line face of src/pipeline/run.ts (the POC's build.ps1 with -BuildResourcesPath
+// and -Resume).
+import { parseArgs } from 'node:util';
+
+import type { Effort } from '../../packs/types.ts';
+import { runBuild, type BuildOptions } from '../../pipeline/run.ts';
+
+const EFFORTS: readonly Effort[] = ['low', 'medium', 'high', 'xhigh', 'max'];
+
+// Options both commands take.
+const SHARED = {
+  inputs: { type: 'string' },
+  project: { type: 'string' },
+  brand: { type: 'string' },
+  license: { type: 'string' },
+  'workspace-root': { type: 'string' },
+  'sql-server': { type: 'string' },
+  'xperience-version': { type: 'string' },
+  'template-version': { type: 'string' },
+  'primary-language': { type: 'string' },
+  languages: { type: 'string', multiple: true },
+  'admin-language': { type: 'string' },
+  'second-channel': { type: 'string' },
+  stage: { type: 'string', multiple: true },
+  profile: { type: 'string' },
+  'dry-run': { type: 'boolean' },
+  model: { type: 'string' },
+  effort: { type: 'string' },
+  'max-fix-attempts': { type: 'string' },
+  'max-run-budget-usd': { type: 'string' },
+  'idle-timeout-minutes': { type: 'string' },
+  'no-judge': { type: 'boolean' },
+  'use-https': { type: 'boolean' },
+  'skip-npm-install': { type: 'boolean' },
+  'ignore-preflight': { type: 'boolean' },
+  'revise-brief': { type: 'string' },
+  help: { type: 'boolean', short: 'h' },
+} as const;
+
+export const BUILD_USAGE = `Usage:
+  kfb build --inputs <stage inputs> --project <Name> [options]
+  kfb resume <workspace> [--inputs <stage inputs>] [--stage <NN> --revise-brief <file>] [options]
+
+  --inputs <path>              One folder with stage-spec.json, or a folder of them (a POC ingest run's stages)
+  --project <Name>             PascalCase project and content-type prefix (resume: from the workspace)
+  --brand <name>               Customer-facing brand; default the project name
+  --license <file>             Xperience licence file; default XBYK_LICENSE_FILE
+  --workspace-root <dir>       Where workspaces are created (default C:\\xbyk-builds on Windows, ~/xbyk-builds elsewhere)
+  --sql-server <instance>      Default (localdb)\\MSSQLLocalDB
+  --xperience-version <v>      Default 31.8.4
+  --template-version <v>       Kentico.Xperience.Templates version
+  --primary-language <c>       Default en-US
+  --languages <c,c>            Extra content languages the owner confirmed (none: the languages stage is skipped)
+  --admin-language <c>         Administration UI language; default the first extra language
+  --second-channel <v>         Owner-confirmed second channel: a URL, regional or none
+  --stage <NN>                 Run only this stage (repeatable)
+  --profile <id>               Run profile under packs/_profiles (e.g. dryrun)
+  --dry-run                    The Claude stub stands in for every session (0 USD)
+  --model <m>, --effort <e>    Override the stages' builder model and effort
+  --max-fix-attempts <n>       Override each stage's fix attempts (0-10)
+  --max-run-budget-usd <n>     Run spending cap; default the pack set's
+  --idle-timeout-minutes <n>   Kill a session silent this long (default 20)
+  --no-judge                   Gates only
+  --use-https                  Serve the workspace over HTTPS
+  --skip-npm-install           Skip npm install in step 01
+  --ignore-preflight           Report preflight problems instead of stopping
+  --revise-brief <file>        resume only, with one green --stage: the owner's revision brief
+
+Exit codes: 0 every stage green, 1 a stage is not green, 2 harness error.`;
+
+function number(value: string | undefined, name: string, min: number, max: number): number | undefined {
+  if (value === undefined) return undefined;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) throw new Error(`${name} must be a number from ${min} to ${max}, got '${value}'.`);
+  return parsed;
+}
+
+/** Parses kfb build / kfb resume arguments into run options. Throws with a message on invalid input. */
+export function parseBuildArguments(mode: 'build' | 'resume', args: string[]): BuildOptions & { help?: boolean } {
+  const { values, positionals } = parseArgs({ args, options: SHARED, allowPositionals: mode === 'resume', strict: true });
+  if (values.help) return { mode, help: true };
+  if (mode === 'resume' && positionals.length !== 1) throw new Error('kfb resume takes exactly one workspace path.');
+  if (mode === 'build' && values['revise-brief']) throw new Error('--revise-brief works on an existing workspace: use kfb resume.');
+  if (values.effort !== undefined && !EFFORTS.includes(values.effort as Effort)) throw new Error(`--effort must be one of ${EFFORTS.join(', ')}.`);
+  const maxFixAttempts = number(values['max-fix-attempts'], '--max-fix-attempts', 0, 10);
+  if (maxFixAttempts !== undefined && !Number.isInteger(maxFixAttempts)) throw new Error('--max-fix-attempts must be a whole number.');
+  const languages = values.languages?.flatMap((v) => v.split(',')).map((v) => v.trim()).filter(Boolean);
+  return {
+    mode,
+    workspacePath: mode === 'resume' ? positionals[0] : undefined,
+    buildResourcesPath: values.inputs,
+    projectName: values.project,
+    brand: values.brand,
+    licenseFile: values.license,
+    workspaceRoot: values['workspace-root'],
+    sqlServer: values['sql-server'],
+    xperienceVersion: values['xperience-version'],
+    templateVersion: values['template-version'],
+    primaryLanguage: values['primary-language'],
+    languages,
+    adminLanguage: values['admin-language'],
+    secondChannel: values['second-channel'],
+    stages: values.stage,
+    profile: values.profile,
+    dryRun: values['dry-run'] ?? false,
+    model: values.model,
+    effort: values.effort as Effort | undefined,
+    maxFixAttempts,
+    maxRunBudgetUsd: number(values['max-run-budget-usd'], '--max-run-budget-usd', 0, 10000),
+    idleTimeoutMinutes: number(values['idle-timeout-minutes'], '--idle-timeout-minutes', 0, 1440),
+    noJudge: values['no-judge'] ?? false,
+    useHttps: values['use-https'] ?? false,
+    skipNpmInstall: values['skip-npm-install'] ?? false,
+    ignorePreflight: values['ignore-preflight'] ?? false,
+    reviseBriefPath: values['revise-brief'],
+  };
+}
+
+/** kfb build / kfb resume: returns the run's exit code (0 green, 1 not green, 2 harness error). */
+export async function buildCommand(mode: 'build' | 'resume', args: string[]): Promise<number> {
+  let options: BuildOptions & { help?: boolean };
+  try {
+    options = parseBuildArguments(mode, args);
+  } catch (error) {
+    console.error(`kfb ${mode}: ${(error as Error).message}\n\n${BUILD_USAGE}`);
+    return 2;
+  }
+  if (options.help) {
+    console.log(BUILD_USAGE);
+    return 0;
+  }
+  try {
+    return (await runBuild(options)).exitCode;
+  } catch (error) {
+    // Raised before a run folder existed (an invalid option or workspace); the run itself never throws.
+    console.error(`kfb ${mode}: ${(error as Error).message}`);
+    return 2;
+  }
+}

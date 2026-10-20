@@ -1,0 +1,483 @@
+// One stage: resolve its spec, render its prompts, bring the site up and gate the MCP, run the work-package groups,
+// then gates, judges and fix passes until it is green or out of attempts, and checkpoint it. Port of the stage body of
+// scripts/Invoke-StagePipeline.ps1; the events it journals, their payload keys and their order are the POC's.
+import { existsSync, statSync } from 'node:fs';
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { EOL } from 'node:os';
+import path from 'node:path';
+
+import { getJournalEvents, roundTripTimestamp, writeJournalEvent } from '../core/journal.ts';
+import { getPropertyValue, psString, psTruthy, writeJsonFile } from '../core/json.ts';
+import type { ResumePoint } from '../core/resume.ts';
+import { getTruncatedText } from '../core/text.ts';
+import type { PlannedStage } from '../packs/types.ts';
+import { resolveStageSpec } from '../spec/resolve.ts';
+import { expandPromptTemplateFile } from '../template/expand.ts';
+import { formatPageShard } from '../template/shards.ts';
+import { testPromptSymmetry } from '../template/symmetry.ts';
+import { newPromptValueMap, setPromptValue } from '../template/values.ts';
+import { runBuilder, type BuilderRecord } from './builder.ts';
+import type { PipelineContext } from './context.ts';
+import type { GateResult } from './contracts.ts';
+import { copyGateLogToWorkspace, getBlockerFindings, getFixPrompt, getRevisionPrompt, hasStartedFix } from './fix.ts';
+import { gateBlockerCount, gateFindings, gatePassed } from './gate-result.ts';
+import { runGateSet, splitGateOrder } from './gates.ts';
+import { mergeJudgeVerdicts, runJudge, toJudgeSummary, type JudgeRecord } from './judge.ts';
+import { roundHalfEven } from './numbers.ts';
+import { getWorkPackageSessions, nextGroup, planWorkPackages, runWorkPackageGroup, type WorkPackageSession } from './work-packages.ts';
+
+/** The table of workspace commands every builder prompt carries (POC Invoke-StagePipeline.ps1). */
+export const WORKSPACE_TOOLS = [
+  '| Task | Command |',
+  '| --- | --- |',
+  '| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |',
+  '| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |',
+  '| Check your own work | `pwsh -File scripts/verify.ps1` |',
+  "| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |",
+].join('\n');
+
+/** What build-result.json keeps of a stage. */
+export interface StageRecord {
+  id: string;
+  outcome: 'green' | 'failed' | 'blocked' | 'skipped';
+  reason?: string;
+  workPackages?: unknown[];
+  gateResults?: unknown[];
+  judges?: unknown[];
+  fixAttempts?: number;
+  builderSeconds?: number;
+  stageSeconds?: number;
+  costUsd?: number;
+  commit?: string | null;
+  tag?: string | null;
+  evidencePath?: string;
+  resultText?: string;
+}
+
+export interface StageRunOptions {
+  stage: PlannedStage;
+  /** runs/<runId>/stages/<stageId>. */
+  stageInputPath: string;
+  /** Tag of the previous green stage; the judges grade the delta since it. */
+  previousTag: string;
+  resume: boolean;
+  resumePoint: ResumePoint | null;
+  maxFixAttempts: number;
+  maxRunBudgetUsd: number;
+  /** The owner's brief for revising this green stage. */
+  reviseBriefPath?: string;
+}
+
+/** The outcome of runStage: the record, or a stage the spec disables. */
+export interface StageRunResult {
+  record: StageRecord;
+  /** The tag the stage left (`stage-NN-green`), when it went green. */
+  greenTag: string | null;
+}
+
+function isDirectory(dir: string): boolean {
+  return existsSync(dir) && statSync(dir).isDirectory();
+}
+
+// Set-Content -Encoding UTF8: the text and a line break.
+async function setContent(file: string, text: string): Promise<void> {
+  await writeFile(file, `${text}${EOL}`, 'utf8');
+}
+
+const record = (r: BuilderRecord | Record<string, unknown>, name: string, fallback: unknown = null) => getPropertyValue(r, name, fallback);
+
+/** Renders requirements.md, the e2e tables, the reference material and every session's prompt. */
+async function renderStage(ctx: PipelineContext, stage: PlannedStage, stageId: string, spec: Record<string, unknown>, evidencePath: string): Promise<WorkPackageSession[]> {
+  const promptValues = newPromptValueMap(spec, { WORKSPACE_TOOLS });
+
+  const requirementsTemplate = path.join(stage.packDir, 'requirements.md.tmpl');
+  const requirements = existsSync(requirementsTemplate)
+    ? await expandPromptTemplateFile(requirementsTemplate, { values: promptValues, spec })
+    : `# Requirements - ${stageId}\n\n${psString(promptValues.get('REQUIREMENTS'))}`;
+  await setContent(path.join(evidencePath, 'requirements.md'), requirements);
+
+  // The table-driven e2e axes are generated, never hand-authored: a spec file that restated a route or an origin
+  // could disagree with the spec the gates read.
+  const e2eTarget = path.join(ctx.workspacePath, 'tests', 'e2e');
+  await mkdir(e2eTarget, { recursive: true });
+  const tableDir = path.join(ctx.harnessRoot, 'agent-resources', 'project', 'tests', 'e2e');
+  if (isDirectory(tableDir)) {
+    for (const name of (await readdir(tableDir)).filter((n) => n.endsWith('.ts.tmpl')).sort()) {
+      await setContent(path.join(e2eTarget, name.replace(/\.tmpl$/, '')), await expandPromptTemplateFile(path.join(tableDir, name), { values: promptValues, spec }));
+    }
+  }
+
+  // Reference material the prompts point at, copied where a session can read it.
+  const referenceRoot = path.join(ctx.workspacePath, '.harness', 'reference');
+  await mkdir(referenceRoot, { recursive: true });
+  const sharedReference = path.join(ctx.harnessRoot, 'packs', '_shared', 'reference');
+  if (isDirectory(sharedReference)) await cp(sharedReference, referenceRoot, { recursive: true, force: true });
+  const stageReference = path.join(stage.packDir, 'reference');
+  if (isDirectory(stageReference)) await cp(stageReference, path.join(referenceRoot, stageId), { recursive: true, force: true });
+
+  const promptDirectory = path.join(ctx.workspacePath, '.harness', 'prompts');
+  await mkdir(promptDirectory, { recursive: true });
+  const symmetryProblems: string[] = [];
+  const sessions: WorkPackageSession[] = [];
+  for (const wp of stage.workPackages) {
+    const templatePath = path.join(stage.packDir, wp.template);
+    for (const session of getWorkPackageSessions(wp, stage, spec, ctx.log.warn)) {
+      sessions.push(session);
+      // A copy, so one package's slots never leak into the next.
+      const values = new Map(promptValues);
+      setPromptValue(values, 'WP_ID', wp.id);
+      setPromptValue(values, 'WP_NAME', wp.name);
+      setPromptValue(values, 'WORK_PACKAGE_ID', wp.id);
+      setPromptValue(values, 'WORK_PACKAGE_NAME', wp.name);
+      setPromptValue(values, 'WORK_PACKAGE_OWNS', wp.owns);
+      if (session.language) {
+        setPromptValue(values, 'LANGUAGE', session.language);
+        setPromptValue(values, 'LANGUAGE_DISPLAY', session.languageDisplay);
+      }
+      if (session.pageShard) {
+        // D-02: the POC's rendering, kept while parity is proven.
+        setPromptValue(values, 'PAGE_SHARD', formatPageShard(session.pageShard));
+        setPromptValue(values, 'PAGE_SHARD_LABEL', session.pageShardLabel);
+        setPromptValue(values, 'SESSION_KEY', session.sessionKey);
+      }
+      const rendered = await expandPromptTemplateFile(templatePath, { values, spec });
+      await setContent(path.join(evidencePath, `prompt-${session.sessionKey}.md`), rendered);
+      await setContent(path.join(promptDirectory, `${session.sessionKey}.md`), rendered);
+      symmetryProblems.push(...testPromptSymmetry(rendered, spec, `prompt-${session.sessionKey}.md`));
+    }
+  }
+  if (symmetryProblems.length > 0) {
+    throw new Error(`Rendered prompts do not point at the stage inputs they were given:\n${symmetryProblems.join('\n')}`);
+  }
+  return sessions;
+}
+
+/** Runs one enabled stage to its end. Throws on a harness error (the build records the run as an error). */
+export async function runStage(ctx: PipelineContext, options: StageRunOptions): Promise<StageRunResult> {
+  const { stage, stageInputPath } = options;
+  const stageNumber = stage.id;
+  const stageId = stage.stageId;
+  const started = performance.now();
+  const evidencePath = path.join(ctx.runDir, 'evidence', stageId);
+  await mkdir(evidencePath, { recursive: true });
+  // A stage that failed because a package timed out is re-entered the same way as one that was interrupted.
+  const point = options.resumePoint;
+  const isResumeEntry = options.resume && point !== null && (point.inProgressStageIds.includes(stageId) || point.failedStageIds.includes(stageId));
+
+  writeJournalEvent(ctx.runDir, 'stage-start', { stageId, data: { manifest: ctx.manifestLabel, inputs: stageInputPath, resume: isResumeEntry } });
+
+  // ------------------------------------------------------------ resolve spec ---
+  const specPath = path.join(evidencePath, 'stage-spec.resolved.json');
+  const spec = await resolveStageSpec({
+    specPath: path.join(stageInputPath, 'stage-spec.json'),
+    originByPortRole: {
+      primary: psString(getPropertyValue(ctx.workspaceInfo, 'origins.primary')),
+      secondary: psString(getPropertyValue(ctx.workspaceInfo, 'origins.secondary')),
+    },
+    run: {
+      runId: path.basename(ctx.runDir),
+      workspacePath: ctx.workspacePath,
+      projectName: psString(ctx.workspaceInfo.projectName),
+      database: psString(ctx.workspaceInfo.databaseName),
+    },
+    outputPath: specPath,
+  });
+
+  if (!psTruthy(getPropertyValue(spec, 'enabled', true))) {
+    const reason = psString(getPropertyValue(spec, 'disabledReason', 'the spec says enabled:false'));
+    ctx.log.info(`Skipping ${stageId}: ${reason}`);
+    writeJournalEvent(ctx.runDir, 'stage-end', { stageId, data: { outcome: 'skipped', reason } });
+    return { record: { id: stageId, outcome: 'skipped', reason }, greenTag: null };
+  }
+
+  // ------------------------------------------------------------------ render ---
+  const buildResourcesPath = path.join(stageInputPath, 'build_resources');
+  const projectRelativePath = psString(ctx.workspaceInfo.projectPath);
+  if (await ctx.workspaceSide.linkBuildResources({
+    workspacePath: ctx.workspacePath,
+    buildResourcesPath,
+    projectPath: projectRelativePath ? path.join(ctx.workspacePath, projectRelativePath) : undefined,
+  })) {
+    ctx.log.info(`Mounted ${stageId}'s inputs at build_resources`);
+  }
+  const sessions = await renderStage(ctx, stage, stageId, spec, evidencePath);
+
+  // verify.ps1 in the workspace runs these same gates.
+  await writeJsonFile(path.join(ctx.workspacePath, '.harness', 'current-stage.json'), {
+    stageId,
+    stageNumber,
+    specPath,
+    gates: [...stage.gates.order],
+    minorGates: [...stage.gates.minor],
+    evidencePath,
+    harnessRoot: ctx.harnessRoot,
+    runPath: ctx.runDir,
+  });
+
+  // -------------------------------------------------------------- site + mcp ---
+  // The site comes up FIRST: the Management MCP builds its toolset from the running app's OpenAPI document, so an
+  // mcp gate against a stopped site tests nothing - which is exactly what a resumed run hits.
+  ctx.log.info('Starting the site for the builder sessions');
+  await ctx.workspaceSide.site.startSite(ctx.workspacePath, { timeoutSeconds: 300 });
+  const mcpResult = await runGateSet(ctx, { gateIds: ['mcp'], stageId, specPath, evidencePath });
+  if (!gatePassed(mcpResult[0])) {
+    writeJournalEvent(ctx.runDir, 'stage-end', { stageId, data: { outcome: 'failed', reason: 'mcp gate' } });
+    return { record: { id: stageId, outcome: 'failed', reason: 'the mcp gate failed before the builder started', gateResults: mcpResult }, greenTag: null };
+  }
+
+  // ----------------------------------------------------------- work packages ---
+  const plan = await planWorkPackages(ctx, stage, stageId, sessions, isResumeEntry ? point : null);
+  const workPackageRecords: BuilderRecord[] = [...plan.kept];
+  const completed = new Set(plan.completedPackages);
+  let remaining = [...plan.remaining];
+
+  if (options.reviseBriefPath) {
+    // A revision never re-runs the stage's packages: their content exists, and a second run would create it twice.
+    remaining = [];
+    workPackageRecords.push(...(await reviseStage(ctx, stage, stageId, evidencePath, buildResourcesPath, options.reviseBriefPath)));
+  }
+
+  while (remaining.length > 0) {
+    const next = nextGroup(remaining, completed);
+    if (!next) {
+      throw new Error(`Work packages of ${stageId} cannot proceed: a dependsOn cycle or an unmet dependency among ${remaining.map((wp) => wp.id).join(', ')}.`);
+    }
+    const batchIds = new Set(next.batch.map((wp) => wp.id));
+    const batchSessions = sessions.filter((s) => batchIds.has(s.package.id) && !plan.keptSessionKeys.has(s.sessionKey));
+    ctx.log.info(`Work package group '${next.group}': ${batchSessions.map((s) => s.sessionKey).join(', ')}`);
+    const batchRecords = await runWorkPackageGroup(ctx, batchSessions, { stage, stageId, evidencePath, buildResourcesPath, resumeState: plan.resumeState });
+    workPackageRecords.push(...batchRecords);
+    const failures = batchRecords.filter((r) => r.outcome !== 'completed');
+    if (failures.length > 0) {
+      // Later groups assume this group's output exists; running them against a half-built workspace only spends budget.
+      const reason = failures.map((r) => `${r.workPackageId}=${r.terminalStateClass}`).join(', ');
+      const skipped = remaining.filter((wp) => !batchIds.has(wp.id)).map((wp) => wp.id);
+      ctx.log.warn(`Work package group '${next.group}' of ${stageId} did not complete (${reason}); skipping the dependent groups (${skipped.join(', ')}).`);
+      writeJournalEvent(ctx.runDir, 'interrupted', { stageId, data: { reason: `work packages did not complete: ${reason}`, skippedPackages: skipped } });
+      break;
+    }
+    for (const wp of next.batch) completed.add(wp.id);
+    remaining = remaining.filter((wp) => !batchIds.has(wp.id));
+    // A code-owning package may have restarted the site; make sure it is up for the next group.
+    await ctx.workspaceSide.site.startSite(ctx.workspacePath, { timeoutSeconds: 300 });
+  }
+
+  const failedPackages = workPackageRecords.filter((r) => r.outcome !== 'completed');
+  const failedText = () => failedPackages.map((r) => `${r.workPackageId}=${r.terminalStateClass}`).join(', ');
+  if (failedPackages.length > 0) {
+    ctx.log.warn(`${failedPackages.length} work package(s) of ${stageId} did not complete: ${failedText()}. Gates still run, so the report says what was produced.`);
+  }
+
+  // ---------------------------------------------------------- gates + judges ---
+  const { sequential, parallel } = splitGateOrder(stage.gates.order, ctx.packSet.gates);
+  const minorGates = stage.gates.minor;
+  let attemptNumber = 1;
+  let fixAttempts = 0;
+  let stageOutcome: 'green' | 'failed' = 'failed';
+  let gateResults: GateResult[] = [];
+  let judgeResults: JudgeRecord[] = [];
+
+  for (;;) {
+    gateResults = await runGateSet(ctx, { gateIds: sequential, stageId, specPath, evidencePath, minorGates });
+    let gateBlocked = gateResults.some((r) => !gatePassed(r));
+    if (!gateBlocked && parallel.length > 0) {
+      gateResults.push(...(await runGateSet(ctx, { gateIds: parallel, stageId, specPath, evidencePath, minorGates, concurrent: true })));
+      gateBlocked = gateResults.some((r) => !gatePassed(r));
+    }
+
+    judgeResults = [];
+    if (!gateBlocked && !ctx.noJudge && failedPackages.length === 0) {
+      const kinds = [...(stage.judge.static ? ['static' as const] : []), ...(stage.judge.runtime ? ['runtime' as const] : [])];
+      for (const kind of kinds) {
+        judgeResults.push(await runJudge(ctx, {
+          stageId, specPath, stageInputPath, evidencePath, kind,
+          model: stage.judge.model, effort: stage.judge.effort, maxBudgetUsd: stage.judge.budgetUsd, timeoutMinutes: stage.judge.timeoutMinutes,
+          attempt: attemptNumber, previousTag: options.previousTag,
+        }));
+      }
+      for (const judge of judgeResults) ctx.spent.usd += Number(judge.costUsd ?? 0);
+      if (judgeResults.length > 0) {
+        await writeJsonFile(path.join(evidencePath, `judge-merged-${attemptNumber}.json`), mergeJudgeVerdicts(stageId, attemptNumber, judgeResults));
+      }
+    }
+
+    let blockers = getBlockerFindings(gateResults, judgeResults);
+    if (failedPackages.length > 0) {
+      // No judge and no fix is spent on a build whose own packages did not finish (a permission wall or a budget cap
+      // is not something a resumed fix session can talk its way out of).
+      ctx.log.warn(`${stageId} cannot be green: ${failedPackages.length} work package(s) did not complete (${failedText()}).`);
+      stageOutcome = 'failed';
+      break;
+    }
+    if (blockers.length === 0) {
+      stageOutcome = 'green';
+      break;
+    }
+    const gateOnly = blockers.every((b) => !/judge/i.test(b.source));
+    if (fixAttempts >= options.maxFixAttempts) {
+      ctx.log.warn(`${stageId} still has ${blockers.length} blocker(s) and all ${options.maxFixAttempts} fix attempt(s) are used.`);
+      stageOutcome = 'failed';
+      break;
+    }
+    if (options.maxRunBudgetUsd > 0 && ctx.spent.usd >= options.maxRunBudgetUsd) {
+      ctx.log.warn(`${stageId} has blockers but the run budget is spent; stopping.`);
+      stageOutcome = 'failed';
+      break;
+    }
+
+    fixAttempts++;
+    attemptNumber++;
+    blockers = getBlockerFindings(await copyGateLogToWorkspace(gateResults, ctx.workspacePath), judgeResults);
+    const fixBriefPath = path.join(evidencePath, `FIX-BRIEF-${fixAttempts}.md`);
+    await setContent(fixBriefPath, getFixPrompt(blockers, stageId, fixAttempts));
+    writeJournalEvent(ctx.runDir, 'fix', { stageId, data: { attempt: fixAttempts, blockerCount: blockers.length, gateOnly, brief: fixBriefPath } });
+
+    // The last code-owning package is the session that knows the workspace best.
+    const codeRecord = workPackageRecords.filter((r) => stage.workPackages.some((wp) => wp.id === psString(r.workPackageId) && wp.owns === 'code')).at(-1);
+    const fixTimeouts = stage.timeouts.fixMinutes;
+    const fractions = stage.budget.fixFractions.length > 0 ? stage.budget.fixFractions : [0.4, 0.3];
+    const fixTimeout = fixTimeouts[Math.min(fixAttempts - 1, fixTimeouts.length - 1)];
+    const fixBudget = roundHalfEven(stage.budget.maxUsd * fractions[Math.min(fixAttempts - 1, fractions.length - 1)], 2);
+    // Fix 1 resumes the builder session; fix 2 starts fresh from the written brief, because a resumed context is
+    // large and anchored to the approach that already failed. A stage whose earlier run already started a fix also
+    // starts fresh: that conversation still holds the interrupted brief (deltasite 04 finished it instead).
+    const earlierFix = hasStartedFix(ctx.runDir, stageId);
+    const resumeSessionId = fixAttempts === 1 && !earlierFix && codeRecord?.sessionId ? codeRecord.sessionId : null;
+    const fixRecord = await runBuilder(ctx, {
+      stageId,
+      workPackageId: `fix${fixAttempts}`,
+      promptFile: fixBriefPath,
+      evidencePath,
+      buildResourcesPath,
+      model: ctx.model ?? stage.builder.model,
+      effort: ctx.effort ?? stage.builder.effort,
+      maxBudgetUsd: fixBudget,
+      timeoutMinutes: fixTimeout,
+      idleTimeoutMinutes: ctx.idleTimeoutMinutes,
+      attempt: fixAttempts,
+      resumeSessionId,
+    }).catch((error: unknown) => {
+      ctx.log.warn(`Fix ${fixAttempts} of ${stageId} failed in the harness: ${(error as Error).message}`);
+      return null;
+    });
+    if (fixRecord) {
+      ctx.spent.usd += fixRecord.totalCostUsd ?? 0;
+      workPackageRecords.push(fixRecord);
+    }
+    await ctx.workspaceSide.site.startSite(ctx.workspacePath, { timeoutSeconds: 300 });
+  }
+
+  // -------------------------------------------------------------- checkpoint ---
+  let commit: string | null = null;
+  let tag: string | null = null;
+  if (stageOutcome === 'green') {
+    const journaledBefore = getJournalEvents(ctx.runDir, { event: 'checkpoint', stageId }).length;
+    const checkpoint = await ctx.workspaceSide.saveStageCheckpoint({
+      workspacePath: ctx.workspacePath,
+      runDir: ctx.runDir,
+      stageId,
+      stageNumber,
+      message: `stage ${stageNumber}: ${stageId}`,
+      tag: `stage-${stageNumber}-green`,
+      licenseFile: ctx.licenseFile,
+    });
+    // The POC's checkpoint threw; the run then stops as a harness error.
+    if (checkpoint.outcome !== 'green') throw new Error(checkpoint.failureReason ?? `The checkpoint of ${stageId} failed.`);
+    if (getJournalEvents(ctx.runDir, { event: 'checkpoint', stageId }).length === journaledBefore) {
+      // The workspace side left the journal to the pipeline (see contracts.ts).
+      writeJournalEvent(ctx.runDir, 'checkpoint', {
+        stageId,
+        data: { stageId, stageNumber, commit: checkpoint.commit, tag: checkpoint.tag, backupPath: checkpoint.backupPath, checkpointAt: roundTripTimestamp() },
+      });
+    }
+    commit = checkpoint.commit;
+    tag = checkpoint.tag;
+  }
+
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const stageRecord: StageRecord = {
+    id: stageId,
+    outcome: stageOutcome,
+    workPackages: workPackageRecords.map((r) => ({
+      id: record(r, 'workPackageId'),
+      sessionId: record(r, 'sessionId'),
+      outcome: record(r, 'outcome'),
+      terminalStateClass: record(r, 'terminalStateClass'),
+      seconds: record(r, 'wallClockSeconds'),
+      costUsd: record(r, 'totalCostUsd'),
+      usage: record(r, 'usage'),
+    })),
+    gateResults: gateResults.filter(Boolean).map((g) => ({
+      gate: getPropertyValue(g, 'gate'),
+      passed: getPropertyValue(g, 'passed'),
+      // An advisory gate always passes; the report must not read that as evidence.
+      minor: psTruthy(getPropertyValue(g, 'minor', false)),
+      findingCount: gateFindings(g).length,
+      blockerCount: gateBlockerCount(g),
+    })),
+    judges: judgeResults.map(toJudgeSummary),
+    fixAttempts,
+    builderSeconds: roundHalfEven(sum(workPackageRecords.map((r) => Number(r.wallClockSeconds ?? 0))), 1),
+    stageSeconds: roundHalfEven((performance.now() - started) / 1000, 1),
+    costUsd: roundHalfEven(sum(workPackageRecords.map((r) => Number(r.totalCostUsd ?? 0))), 4),
+    commit,
+    tag,
+    evidencePath,
+    resultText: getTruncatedText(workPackageRecords.map((r) => `[${psString(r.workPackageId)}] ${psString(r.resultText ?? '')}`).join('\n\n'), 2000),
+  };
+  writeJournalEvent(ctx.runDir, 'stage-end', {
+    stageId,
+    data: { outcome: stageOutcome, fixAttempts, costUsd: stageRecord.costUsd, commit, tag },
+  });
+  ctx.log.info(`Stage ${stageId}: ${stageOutcome} (fixes ${fixAttempts}, ${stageRecord.costUsd} USD, ${stageRecord.stageSeconds}s)`);
+  return { record: stageRecord, greenTag: stageOutcome === 'green' ? `stage-${stageNumber}-green` : null };
+}
+
+/** A revision of a green stage: one builder pass on the owner's brief, continued once if it was interrupted. */
+async function reviseStage(
+  ctx: PipelineContext,
+  stage: PlannedStage,
+  stageId: string,
+  evidencePath: string,
+  buildResourcesPath: string,
+  reviseBriefPath: string,
+): Promise<BuilderRecord[]> {
+  const briefPath = path.join(evidencePath, 'REVISION-BRIEF.md');
+  await writeFile(briefPath, `${getRevisionPrompt(stageId, (await readFile(reviseBriefPath, 'utf8')).replace(/^﻿/, ''))}${EOL}`, 'utf8');
+  writeJournalEvent(ctx.runDir, 'revise', { stageId, data: { brief: briefPath } });
+  const base = {
+    stageId,
+    workPackageId: 'revise',
+    evidencePath,
+    buildResourcesPath,
+    model: ctx.model ?? stage.builder.model,
+    effort: ctx.effort ?? stage.builder.effort,
+    maxBudgetUsd: roundHalfEven(stage.budget.maxUsd * 0.5, 2),
+    timeoutMinutes: 90,
+    idleTimeoutMinutes: ctx.idleTimeoutMinutes,
+  };
+  const run = (options: { promptFile: string; attempt: number; resumeSessionId?: string | null }) =>
+    runBuilder(ctx, { ...base, ...options }).catch((error: unknown) => {
+      ctx.log.warn(`The revision of ${stageId} failed in the harness: ${(error as Error).message}`);
+      return null;
+    });
+  let revision = await run({ promptFile: briefPath, attempt: 1 });
+  const interruption = revision ? revision.terminalStateClass : '';
+  if (revision && ['timeout', 'idle-timeout', 'rate-limit', 'api-error'].includes(interruption)) {
+    // zetasite 02: a large revision used its whole window, and the timed-out package alone failed the stage.
+    ctx.spent.usd += revision.totalCostUsd ?? 0;
+    const continuation = path.join(evidencePath, 'REVISION-BRIEF-continue.md');
+    const note = `Your previous session on this revision was stopped (${interruption}), not because anything was wrong. Everything you wrote is still in the workspace. Re-read its state (git status, the running site) and finish the remaining work of the brief below without redoing what is done.`;
+    await writeFile(continuation, `${[note, '', (await readFile(briefPath, 'utf8'))].join('\n')}${EOL}`, 'utf8');
+    ctx.log.warn(`The revision of ${stageId} ended with ${interruption}; continuing its session once.`);
+    writeJournalEvent(ctx.runDir, 'wp-retry', { stageId, data: { workPackageId: 'revise', attempt: 2, reason: interruption } });
+    revision = await run({ promptFile: continuation, attempt: 2, resumeSessionId: revision.sessionId });
+  }
+  const records: BuilderRecord[] = [];
+  if (revision) {
+    ctx.spent.usd += revision.totalCostUsd ?? 0;
+    records.push(revision);
+  }
+  await ctx.workspaceSide.site.startSite(ctx.workspacePath, { timeoutSeconds: 300 });
+  return records;
+}
