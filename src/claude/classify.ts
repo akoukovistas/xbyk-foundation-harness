@@ -1,23 +1,15 @@
 // Classifies how a headless Claude Code run ended, so the pipeline can retry, stop or report diagnosably instead of
 // recording a bare 'error'. Port of Get-TerminalStateClass and Get-RecordedTerminalState in the POC's
 // scripts/modules/claude.psm1; every rule and its order are the POC's, including the runs that motivated them.
-import { readFile } from 'node:fs/promises';
-
+import { psArray, psCustomObjectString, psDouble, psEquals, psInt, psTruthy } from '../core/json.ts';
+import { NET_WORD_END, NET_WORD_START, readTextFile } from '../core/text.ts';
 import {
-  NET_WORD_END,
-  NET_WORD_START,
-  asArray,
+  getClaudeProperty,
   getClaudeResult,
   getClaudeResultText,
   getPermissionDenials,
-  getProperty,
   getRepeatedPermissionDenials,
   isFile,
-  psDouble,
-  psEquals,
-  psInt,
-  psString,
-  psTruthy,
   type ReadOptions,
 } from './result.ts';
 
@@ -68,12 +60,12 @@ export function getTerminalStateClass(input: TerminalStateInput = {}): TerminalS
   const maxBudgetUsd = input.maxBudgetUsd ?? 0;
 
   // terminal_reason is the CLI's own verdict and outranks any text matching.
-  const terminalReason = psString(getProperty(claudeResult, 'terminal_reason'));
+  const terminalReason = psCustomObjectString(getClaudeProperty(claudeResult, 'terminal_reason'));
   if (input.idleTimedOut) {
     // A session that wrote a clean result and then sat on a background task it was waiting for (deltasite 02.3:
     // "a background poller will notify me") finished its work; the watchdog only ended a lingering process.
     // A missing is_error counts as an error here, unlike below. The wall-clock flag is not looked at again.
-    const answeredCleanly = psEquals(terminalReason, 'completed') && !psTruthy(getProperty(claudeResult, 'is_error', true));
+    const answeredCleanly = psEquals(terminalReason, 'completed') && !psTruthy(getClaudeProperty(claudeResult, 'is_error', true));
     if (!answeredCleanly) return 'idle-timeout';
     exitCode = 0;
   } else if (input.timedOut) return 'timeout';
@@ -85,9 +77,9 @@ export function getTerminalStateClass(input: TerminalStateInput = {}): TerminalS
   if (/^permission/i.test(terminalReason)) return 'permission';
 
   const resultText = getClaudeResultText(claudeResult);
-  const subtype = psString(getProperty(claudeResult, 'subtype'));
-  const isError = psTruthy(getProperty(claudeResult, 'is_error', false));
-  const totalCost = psDouble(getProperty(claudeResult, 'total_cost_usd', 0));
+  const subtype = psCustomObjectString(getClaudeProperty(claudeResult, 'subtype'));
+  const isError = psTruthy(getClaudeProperty(claudeResult, 'is_error', false));
+  const totalCost = psDouble(getClaudeProperty(claudeResult, 'total_cost_usd', 0));
   const haystack = [subtype, resultText, stdErrText].join('\n');
   // A clean answer about search or maps legitimately says "503" or "connection error"; only a failed run's text is evidence of one.
   const completedCleanly = psEquals(terminalReason, 'completed') && !isError && exitCode === 0;
@@ -105,8 +97,8 @@ export function getTerminalStateClass(input: TerminalStateInput = {}): TerminalS
   const readsAsBlocked = PERMISSION.test(haystack);
   // A long clean session that honestly reports a few refusals it worked around was not blocked (thetasite 02.2:
   // 7 denials in 435 turns, "denied by the permission rules; I used small node scripts instead").
-  const turnCount = psInt(getProperty(claudeResult, 'num_turns', 0));
-  const denialCount = asArray(getProperty(claudeResult, 'permission_denials', [])).length;
+  const turnCount = psInt(getClaudeProperty(claudeResult, 'num_turns', 0));
+  const denialCount = psArray(getClaudeProperty(claudeResult, 'permission_denials', [])).length;
   const workedAround = completedCleanly && turnCount > 0 && denialCount * 10 < turnCount;
   // A session the CLI closed as completed, with a result that reads as done, kept working around its denials.
   if ((input.repeatedPermissionDenialCount ?? 0) > 0 && !workedAround && (readsAsBlocked || !completedCleanly)) return 'permission';
@@ -119,10 +111,6 @@ export function getTerminalStateClass(input: TerminalStateInput = {}): TerminalS
   return 'unknown';
 }
 
-async function readRaw(file: string): Promise<string> {
-  return (await readFile(file, 'utf8')).replace(/^﻿/, '');
-}
-
 /**
  * Get-RecordedTerminalState: classifies an earlier builder session again from its result record (a builder-*.result
  * .json) and kept stdout/stderr, so a resume judges it by the current rules rather than by the label an older
@@ -130,22 +118,22 @@ async function readRaw(file: string): Promise<string> {
  */
 export async function getRecordedTerminalState(resultFile: string, options: ReadOptions = {}): Promise<TerminalStateClass | null> {
   if (!isFile(resultFile)) return null;
-  const record: unknown = JSON.parse(await readRaw(resultFile));
-  const stdout = psString(getProperty(record, 'stdoutFile'));
+  const record: unknown = JSON.parse(await readTextFile(resultFile));
+  const stdout = psCustomObjectString(getClaudeProperty(record, 'stdoutFile'));
   if (!stdout || !isFile(stdout)) return null;
   const claudeResult = await getClaudeResult(stdout, 'stream-json', options);
   if (claudeResult === null) return null;
-  const stderr = psString(getProperty(record, 'stderrFile'));
-  const stdErrText = stderr && isFile(stderr) ? await readRaw(stderr) : '';
+  const stderr = psCustomObjectString(getClaudeProperty(record, 'stderrFile'));
+  const stdErrText = stderr && isFile(stderr) ? await readTextFile(stderr) : '';
   const repeated = getRepeatedPermissionDenials(getPermissionDenials(claudeResult));
   return getTerminalStateClass({
-    exitCode: psInt(getProperty(record, 'exitCode', 0)),
-    timedOut: psTruthy(getProperty(record, 'timedOut', false)),
-    idleTimedOut: psTruthy(getProperty(record, 'idleTimedOut', false)),
+    exitCode: psInt(getClaudeProperty(record, 'exitCode', 0)),
+    timedOut: psTruthy(getClaudeProperty(record, 'timedOut', false)),
+    idleTimedOut: psTruthy(getClaudeProperty(record, 'idleTimedOut', false)),
     claudeResult,
     stdErrText,
-    maxBudgetUsd: psDouble(getProperty(record, 'maxBudgetUsd', 0)),
-    rateLimitEventCount: psInt(getProperty(record, 'rateLimitEvents', 0)),
+    maxBudgetUsd: psDouble(getClaudeProperty(record, 'maxBudgetUsd', 0)),
+    rateLimitEventCount: psInt(getClaudeProperty(record, 'rateLimitEvents', 0)),
     repeatedPermissionDenialCount: repeated.length,
   });
 }

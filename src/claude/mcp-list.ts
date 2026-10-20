@@ -1,5 +1,5 @@
 // Parses `claude mcp list`. Port of ConvertFrom-McpListOutput in the POC's scripts/modules/claude.psm1.
-import { NET_NON_SPACE, NET_SPACE, NET_WORD_START, netTrim } from './result.ts';
+import { dotnetTrim, NET_NON_SPACE, NET_SPACE, NET_WORD_START } from '../core/text.ts';
 
 export type McpState = 'connected' | 'needs-authentication' | 'not-connected';
 
@@ -52,7 +52,7 @@ export function parseMcpListOutput(text: string): McpServerStates {
   for (const line of text.split(/\r?\n/)) {
     const match = SERVER_LINE.exec(line);
     if (!match) continue;
-    const name = netTrim(match.groups?.name ?? '');
+    const name = dotnetTrim(match.groups?.name ?? '');
     if (!name || NOT_A_SERVER.test(name)) continue;
     if (/needs authentication/i.test(line)) states.set(name, 'needs-authentication');
     else if (/connected/i.test(line) && !FAILED.test(line)) states.set(name, 'connected');

@@ -54,13 +54,18 @@ const isWindows = process.platform === 'win32';
 const liveChildren = new Set<number>();
 let exitHookInstalled = false;
 
-function trackChild(pid: number): void {
+/** Registers a child the exit hook kills if the orchestrator exits while it runs; untrackChild once it is gone. */
+export function trackChild(pid: number): void {
   liveChildren.add(pid);
   if (exitHookInstalled) return;
   exitHookInstalled = true;
   process.once('exit', () => {
     for (const childPid of liveChildren) killTreeSync(childPid);
   });
+}
+
+export function untrackChild(pid: number): void {
+  liveChildren.delete(pid);
 }
 
 /** Last-resort synchronous kill for the exit hook: no grace period. */
@@ -124,9 +129,12 @@ export async function killTree(pid: number, options: { graceMs?: number } = {}):
   }
 }
 
-/** process.env with `extra` on top; on Windows a key replaces any differently-cased duplicate (Path vs PATH). */
-function mergeEnv(extra: Record<string, string> | undefined): Record<string, string | undefined> {
-  const env: Record<string, string | undefined> = { ...process.env };
+/** `base` (process.env) with `extra` on top; on Windows a key replaces any differently-cased duplicate (Path vs PATH). */
+export function mergeEnv(
+  extra: Record<string, string> | undefined,
+  base: Record<string, string | undefined> = process.env,
+): Record<string, string | undefined> {
+  const env: Record<string, string | undefined> = { ...base };
   for (const [key, value] of Object.entries(extra ?? {})) {
     if (isWindows) {
       for (const existing of Object.keys(env)) if (existing.toUpperCase() === key.toUpperCase()) delete env[existing];
@@ -194,7 +202,7 @@ export async function runNative(command: string, args: readonly string[], option
     rmSync(stderrFile, { force: true });
     throw error;
   } finally {
-    if (child.pid !== undefined) liveChildren.delete(child.pid);
+    if (child.pid !== undefined) untrackChild(child.pid);
   }
   const seconds = Math.round((performance.now() - started) / 100) / 10;
 

@@ -1,6 +1,6 @@
 // Small text helpers shared by every harness module, ported from the POC's scripts/modules/utils.psm1
 // (ConvertTo-Slug, New-RunId, Get-TruncatedText, Get-TailText, Get-AttemptArtifactFileName), plus the .NET string
-// semantics the ports need: whitespace, culture-aware ordering and Sort-Object -Unique.
+// semantics the ports need: whitespace, word boundaries, culture-aware ordering and Sort-Object -Unique.
 import { existsSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
@@ -8,9 +8,23 @@ import { readFile } from 'node:fs/promises';
 export const DOTNET_WHITESPACE = '\\t-\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000';
 const TRIM = new RegExp(`^[${DOTNET_WHITESPACE}]+|[${DOTNET_WHITESPACE}]+$`, 'g');
 
+// Regex pieces for porting a .NET pattern: NET_SPACE for \s, NET_NON_SPACE for \S.
+export const NET_SPACE = `[${DOTNET_WHITESPACE}]`;
+export const NET_NON_SPACE = `[^${DOTNET_WHITESPACE}]`;
+// .NET's \b is Unicode-aware (word = letters, Mn, Nd, Pc, plus ZWJ/ZWNJ); JS \b only knows [A-Za-z0-9_], so "é429"
+// would be a 429 to JS and not to the POC. Use these lookarounds, with the u flag, in place of \b.
+const NET_WORD = '[\\p{L}\\p{Mn}\\p{Nd}\\p{Pc}\\u200C\\u200D]';
+export const NET_WORD_START = `(?<!${NET_WORD})`;
+export const NET_WORD_END = `(?!${NET_WORD})`;
+
 /** .NET String.Trim(). */
 export function dotnetTrim(text: string): string {
   return text.replace(TRIM, '');
+}
+
+/** A text file as Get-Content -Raw -Encoding UTF8 and StreamReader read it: UTF-8 with a leading BOM dropped. */
+export async function readTextFile(file: string): Promise<string> {
+  return (await readFile(file, 'utf8')).replace(/^﻿/, '');
 }
 
 /**
