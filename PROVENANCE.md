@@ -19,6 +19,7 @@ CRLF normalised to LF.
 | `gates/**` | `verify/gates/**` |
 | `vendor/design-validation/**` | `verify/design-validation/**` |
 | `agent-resources/**` | `agent-resources/**` |
+| `agent-resources/project/tools/modules/{site,utils}.psm1` | `scripts/modules/{site,utils}.psm1` (step 01 copied them into every workspace's `tools/modules`; until M8) |
 | `packs/kentico.brochure-site/**` | `stages/02-brochure_site/**` |
 | `packs/kentico.localization/**` | `stages/03-localization/**` |
 | `packs/kentico.multi-channel/**` | `stages/04-multi_channel/**` |

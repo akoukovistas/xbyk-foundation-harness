@@ -21,6 +21,11 @@ export interface RunNativeOptions {
   timeoutMs?: number;
   /** POSIX only: how long the tree gets between SIGTERM and SIGKILL on a timeout. Default 10 s. */
   killGraceMs?: number;
+  /**
+   * Values (generated secrets passed on the command line) replaced by `***` in the log, the returned command and the
+   * returned output. The live log carries the tool's own output until the run ends; the header never has them.
+   */
+  redact?: readonly (string | null | undefined)[];
 }
 
 export interface RunNativeResult {
@@ -152,7 +157,9 @@ export function mergeEnv(
 export async function runNative(command: string, args: readonly string[], options: RunNativeOptions): Promise<RunNativeResult> {
   const env = mergeEnv(options.env);
   const native = nativeCommand(command, args, env);
-  const commandLine = [command, ...args].join(' ');
+  const secrets = (options.redact ?? []).filter((value): value is string => typeof value === 'string' && value.length > 0);
+  const redact = (text: string) => secrets.reduce((current, secret) => current.split(secret).join('***'), text);
+  const commandLine = redact([command, ...args].join(' '));
   mkdirSync(path.dirname(options.logFile), { recursive: true });
   const header = `# ${commandLine}\n# cwd: ${options.cwd}\n`;
   writeFileSync(options.logFile, header, 'utf8');
@@ -206,9 +213,10 @@ export async function runNative(command: string, args: readonly string[], option
   }
   const seconds = Math.round((performance.now() - started) / 100) / 10;
 
-  const stdout = readFileSync(options.logFile, 'utf8').slice(header.length);
-  const stderr = readFileSync(stderrFile, 'utf8');
+  const stdout = redact(readFileSync(options.logFile, 'utf8').slice(header.length));
+  const stderr = redact(readFileSync(stderrFile, 'utf8'));
   rmSync(stderrFile, { force: true });
+  if (secrets.length > 0) writeFileSync(options.logFile, header + stdout, 'utf8');
   if (stderr.length > 0) appendFileSync(options.logFile, `\n${stderr}`, 'utf8');
   const timedOut = killing !== undefined;
 

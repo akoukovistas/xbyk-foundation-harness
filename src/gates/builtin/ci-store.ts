@@ -1,0 +1,63 @@
+// The ci-store gate (POC Invoke-CiStoreGate): round-trips the content - serialize with the app stopped, then require
+// a clean CI repository. A dirty one means the next stage starts from content the commit does not hold.
+//
+// Like the POC it runs --kxp-ci-store without ASPNETCORE_ENVIRONMENT, unlike the checkpoint, which sets Development.
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+import { psString } from '../../core/json.ts';
+import { roundTripTimestamp } from '../../core/journal.ts';
+import { runNative } from '../../core/proc.ts';
+import { getTailText } from '../../core/text.ts';
+import type { GateFinding, RunBuiltinGate } from '../../pipeline/contracts.ts';
+import { stopSite } from '../../workspace/site.ts';
+import { finishGate, getGateRequirementId, newGateFinding, newGateResult, readGateSpec, readGateWorkspaceInfo } from './common.ts';
+
+export const run: RunBuiltinGate = async (context) => {
+  const { workspacePath, stageId, logPath } = context;
+  const startedAt = roundTripTimestamp();
+  const spec = await readGateSpec(context.specPath);
+  const findings: GateFinding[] = [];
+  const requirement = getGateRequirementId(spec, 'ci-store', 'Content changes are serialized to the CI repository and committed');
+
+  const projectPath = psString((await readGateWorkspaceInfo(workspacePath)).projectPath);
+  if (!projectPath) {
+    findings.push(newGateFinding(requirement, 'blocker', 'workspace-info.json records no projectPath, so the CI store cannot run.', 'dotnet run --no-build --no-launch-profile -- --kxp-ci-store'));
+    return finishGate(context, newGateResult({ gate: 'ci-store', stageId, startedAt, command: '(not run)', logPath, findings }));
+  }
+
+  await stopSite(workspacePath);
+  const projectFullPath = path.join(workspacePath, projectPath);
+  const store = await runNative('dotnet', ['run', '--no-build', '--no-launch-profile', '--kxp-ci-store'], {
+    cwd: projectFullPath,
+    logFile: logPath,
+    timeoutMs: 30 * 60_000,
+  });
+  if (store.exitCode !== 0) {
+    findings.push(newGateFinding(requirement, 'blocker', await getTailText(logPath, 30), `dotnet run --no-build --no-launch-profile --kxp-ci-store (cwd ${projectPath})`));
+    return finishGate(context, newGateResult({ gate: 'ci-store', stageId, startedAt, command: store.command, logPath, findings }));
+  }
+
+  const ciRepositoryPath = path.join(projectFullPath, 'App_Data', 'CIRepository');
+  if (!existsSync(ciRepositoryPath) || !statSync(ciRepositoryPath).isDirectory()) {
+    findings.push(newGateFinding(requirement, 'blocker', `No CI repository at ${ciRepositoryPath} after --kxp-ci-store.`, 'dotnet run --no-build --no-launch-profile --kxp-ci-store'));
+    return finishGate(context, newGateResult({ gate: 'ci-store', stageId, startedAt, command: store.command, logPath, findings }));
+  }
+
+  const relativeCiPath = `${projectPath.replace(/\\/g, '/')}/App_Data/CIRepository`;
+  const status = await runNative('git', ['status', '--porcelain', '--', relativeCiPath], {
+    cwd: workspacePath,
+    logFile: `${logPath}.gitstatus.log`,
+    timeoutMs: 5 * 60_000,
+  });
+  if (status.stdout.trim()) {
+    const changed = status.stdout.split(/\r?\n/).filter((line) => line.trim()).slice(0, 20);
+    findings.push(newGateFinding(
+      requirement,
+      'blocker',
+      `The CI repository changed when re-serialized, so the committed content is not what the database holds:\n${changed.join('\n')}`,
+      `dotnet run --no-build --no-launch-profile --kxp-ci-store; git status --porcelain -- ${relativeCiPath}`,
+    ));
+  }
+  return finishGate(context, newGateResult({ gate: 'ci-store', stageId, startedAt, command: store.command, logPath, findings }));
+};

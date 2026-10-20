@@ -15,6 +15,7 @@
     "test": "node --test \"test/**/*.test.ts\" \"gates/test/*.test.mjs\"",
     "test:unit": "node --test \"test/**/*.test.ts\"",
     "test:gates": "node --test \"gates/test/*.test.mjs\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/*.integration.ts\"",
     "test:design-validation": "npm --prefix vendor/design-validation test",
     "typecheck": "tsc -p tsconfig.json",
     "check:provenance": "node tools/provenance.ts check",
