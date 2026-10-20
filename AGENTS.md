@@ -19,6 +19,7 @@ and milestones: `docs/ROADMAP.md`. What was carried over and from where: `PROVEN
 | `agent-resources/` | Templates rendered into the generated workspace (CLAUDE.md, .mcp.json, settings, project files) |
 | `vendor/design-validation/` | Pinned design comparer. Never edit; wrap it |
 | `fixtures/` | `demo-3page` (dry-run input), `amc-02` (contract golden) |
+| `stub/` | `claude-stub.mjs`: the dry-run stand-in for the Claude CLI (same contract as the POC's stub) |
 | `tools/` | Repository maintenance scripts (provenance ledger) |
 | `test/` | Unit tests for `src/` and `tools/` (`node:test`) |
 
@@ -37,7 +38,9 @@ and milestones: `docs/ROADMAP.md`. What was carried over and from where: `PROVEN
   never reach prompts, logs, `workspace-info.json` or commits.
 - Headless Claude: always `--session-id`, `--max-budget-usd`, `--permission-prompts none`; never
   `--strict-mcp-config` for builders (the Docs MCP may be a claude.ai connector); stream output to files, never a
-  captured pipe; copy stdout, stderr and the transcript on every outcome. CI never runs the real `claude` CLI.
+  captured pipe; copy stdout, stderr and the transcript on every outcome. CI never runs the real `claude` CLI: the
+  runner refuses unless the command is the stub (dry run, or `KFB_CLAUDE_COMMAND=node stub/claude-stub.mjs`). The
+  child never inherits `CLAUDECODE` or `CLAUDE_CODE_*`; pass such a variable explicitly if a builder needs it.
 - Scope the owner decides: never pick a second channel or extra languages for them. Ask only when something was
   detected.
 - One-off reports and scratch notes go in `claude-local-artifacts/` (gitignored), never the repo root.

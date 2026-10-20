@@ -11,10 +11,10 @@ import {
   getClaudeToolUse,
   getPermissionDenials,
   getRepeatedPermissionDenials,
+  parseClaudeJson as parseJson,
   parseClaudeResult,
-  parseJson,
-  psJson,
 } from '../../src/claude/result.ts';
+import { psJson } from '../../src/core/json.ts';
 
 let dir = '';
 before(async () => {
