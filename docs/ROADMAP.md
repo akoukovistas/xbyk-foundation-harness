@@ -42,6 +42,18 @@ later without changing the core.
 Deferred: forms, automation and commerce packs (shape reserved), remote builds, a UI, URL crawling in this tool,
 real-run parity for stages 04-06.
 
+## Input source notes
+- **Sales agent CLI** (`an internal Kentico tool`, checked at `0e53fe9`, 2026-10-20). The
+  September run layout (`.run/<ts>-<slug>/`, `discovery/pages/page-NNN/*`, `CONTENT-MODEL.json`, design spec) was
+  removed on 2026-09-25 (`820e6e8`). A run now builds in the user's project directory with intermediates in
+  `.scratch/`. The `crawl` CLI writes `crawl/{crawl.json, archive/**/page.html + rendered.html + render.png +
+  metadata.json + layout.json + interactions.json, assets/ + assets-map.json, mirror/<host>/, reconstruction/}`.
+  The content model is a Markdown document from the `content-modeling` skill; there is no JSON model, no design-token
+  file, no computed styles and no per-page copy file. The M6 `sales-cli` adapter therefore: serves `mirror/` +
+  `rendered.html` as a captured reference, extracts copy from `rendered.html`, derives tokens from the mirrored CSS,
+  rebuilds the sitemap from the archive tree and `metadata.json`, and parses the Markdown model (or re-runs the P2
+  loop with it as evidence). It must skip `appsettings*.json`, `.xbyk/**` and DB backups (secrets, licence key).
+
 ## Owner decisions (2026-10-20, second round)
 - Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the DevEx team.
 - Local git only for now; the GitHub remote comes later. Until then the macOS half of M0's exit criterion is checked
