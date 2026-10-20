@@ -1,0 +1,115 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.search-maps",
+  "version": "1.0.0",
+  "title": "Search and maps",
+  "description": "Stage 05: Lucene search and OpenStreetMap locations.",
+  "requires": [
+    "kentico.core",
+    "kentico.brochure-site"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "gates": {
+    "search": {
+      "runner": "node",
+      "script": "gates/search.mjs"
+    }
+  },
+  "stages": [
+    {
+      "id": "05",
+      "slug": "integrations",
+      "order": 50,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 450,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 120,
+        "fixMinutes": [
+          60,
+          45
+        ]
+      },
+      "maxFixAttempts": 2,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "05.1",
+          "name": "search",
+          "template": "package-search.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 200,
+          "timeoutMinutes": 70
+        },
+        {
+          "id": "05.2",
+          "name": "map",
+          "template": "package-map.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": false,
+          "budgetUsd": 140,
+          "timeoutMinutes": 60
+        },
+        {
+          "id": "05.3",
+          "name": "integrate",
+          "template": "package-integrate.md.tmpl",
+          "dependsOn": [
+            "05.1",
+            "05.2"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 110,
+          "timeoutMinutes": 45
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "search",
+          "e2e",
+          "a11y",
+          "design",
+          "chrome"
+        ],
+        "minor": []
+      },
+      "judge": {
+        "static": true,
+        "runtime": true,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 80,
+        "timeoutMinutes": 25
+      }
+    }
+  ]
+}

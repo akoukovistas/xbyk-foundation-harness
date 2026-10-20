@@ -1,0 +1,115 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.localization",
+  "version": "1.0.0",
+  "title": "Localization",
+  "description": "Stage 03: extra content languages, ported or translated. Runs only when the run has extra languages.",
+  "requires": [
+    "kentico.core",
+    "kentico.brochure-site"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "stages": [
+    {
+      "id": "03",
+      "slug": "localization",
+      "order": 30,
+      "when": {
+        "fact": "run.languages.extra",
+        "nonEmpty": true
+      },
+      "budget": {
+        "maxUsd": 250,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 90,
+        "fixMinutes": [
+          45,
+          30
+        ]
+      },
+      "maxFixAttempts": 2,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "03.1",
+          "name": "plumbing",
+          "template": "package-plumbing.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 70,
+          "timeoutMinutes": 60
+        },
+        {
+          "id": "03.2",
+          "name": "translate",
+          "template": "package-translate.md.tmpl",
+          "dependsOn": [
+            "03.1"
+          ],
+          "group": "B",
+          "owns": "content",
+          "builds": false,
+          "budgetUsd": 80,
+          "timeoutMinutes": 90,
+          "fanOut": {
+            "kind": "perLanguage"
+          }
+        },
+        {
+          "id": "03.3",
+          "name": "verify",
+          "template": "package-verify.md.tmpl",
+          "dependsOn": [
+            "03.2"
+          ],
+          "group": "C",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 100,
+          "timeoutMinutes": 60
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "e2e",
+          "a11y",
+          "design",
+          "chrome"
+        ],
+        "minor": [
+          "codegen"
+        ]
+      },
+      "judge": {
+        "static": true,
+        "runtime": false,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 60,
+        "timeoutMinutes": 20
+      }
+    }
+  ]
+}

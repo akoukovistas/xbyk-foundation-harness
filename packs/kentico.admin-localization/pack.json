@@ -1,0 +1,147 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.admin-localization",
+  "version": "1.0.0",
+  "title": "Admin localization",
+  "description": "Stage 06: administration UI localization (Tier A, and Tier B per admin language).",
+  "requires": [
+    "kentico.core",
+    "kentico.brochure-site"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "stages": [
+    {
+      "id": "06",
+      "slug": "admin_localization",
+      "order": 60,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 200,
+        "perLanguageUsd": 250,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 60,
+        "fixMinutes": [
+          45,
+          30
+        ]
+      },
+      "maxFixAttempts": 2,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "06.1",
+          "name": "tier-a",
+          "template": "package-tier-a.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 120,
+          "timeoutMinutes": 45
+        },
+        {
+          "id": "06.2a",
+          "name": "translate-client",
+          "template": "package-translate-client.md.tmpl",
+          "dependsOn": [
+            "06.1"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": false,
+          "budgetUsd": 80,
+          "timeoutMinutes": 45,
+          "fanOut": {
+            "kind": "perLanguage"
+          }
+        },
+        {
+          "id": "06.2b",
+          "name": "translate-server",
+          "template": "package-translate-server.md.tmpl",
+          "dependsOn": [
+            "06.1"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": false,
+          "budgetUsd": 80,
+          "timeoutMinutes": 45,
+          "fanOut": {
+            "kind": "perLanguage"
+          }
+        },
+        {
+          "id": "06.2c",
+          "name": "translate-builder",
+          "template": "package-translate-builder.md.tmpl",
+          "dependsOn": [
+            "06.1"
+          ],
+          "group": "B",
+          "owns": "code",
+          "builds": false,
+          "budgetUsd": 80,
+          "timeoutMinutes": 45,
+          "fanOut": {
+            "kind": "perLanguage"
+          }
+        },
+        {
+          "id": "06.3",
+          "name": "merge",
+          "template": "package-merge.md.tmpl",
+          "dependsOn": [
+            "06.2a",
+            "06.2b",
+            "06.2c"
+          ],
+          "group": "C",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 80,
+          "timeoutMinutes": 40
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "e2e",
+          "a11y"
+        ],
+        "minor": [
+          "codegen"
+        ]
+      },
+      "judge": {
+        "static": true,
+        "runtime": false,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 60,
+        "timeoutMinutes": 20
+      }
+    }
+  ]
+}

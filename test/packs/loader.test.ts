@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+
+import { loadPackSet, PACKS_DIR, PackError, REPO_ROOT } from '../../src/packs/loader.ts';
+import { toPocManifest } from '../../src/packs/poc-manifest.ts';
+import type { Pack } from '../../src/packs/types.ts';
+
+const baseline = async (name: string) =>
+  JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'baseline', name), 'utf8'));
+
+test('the core packs say exactly what the POC stage manifest said', async () => {
+  assert.deepEqual(toPocManifest(await loadPackSet()), await baseline('stages.psd1.json'));
+});
+
+test('the dryrun profile reproduces the POC dry-run manifest', async () => {
+  assert.deepEqual(toPocManifest(await loadPackSet({ profile: 'dryrun' })), await baseline('stages.dryrun.psd1.json'));
+});
+
+test('budget sums the POC manifest breaks are warnings, worded like its lint', async () => {
+  assert.deepEqual((await loadPackSet()).warnings, [
+    'stage 02-brochure_site: work-package budgets total $690, above the stage ceiling of $650',
+    'the stage ceilings total $2150, above the run cap of $1200',
+  ]);
+});
+
+test('stages run in order and carry their pack folder and stageId', async () => {
+  const set = await loadPackSet();
+  assert.deepEqual(set.stages.map((s) => s.stageId), ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization']);
+  assert.equal(set.stages[0].packDir, path.join(PACKS_DIR, 'kentico.brochure-site'));
+  assert.equal(set.gates.search.packId, 'kentico.search-maps');
+});
+
+async function withPacks(edit: (packs: Record<string, Pack>) => void, run: (dir: string) => Promise<void>) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'kfb-packs-'));
+  try {
+    await cp(PACKS_DIR, dir, { recursive: true });
+    const ids = ['kentico.core', 'kentico.brochure-site'];
+    const packs: Record<string, Pack> = {};
+    for (const id of ids) packs[id] = JSON.parse(await readFile(path.join(dir, id, 'pack.json'), 'utf8'));
+    edit(packs);
+    for (const id of ids) await writeFile(path.join(dir, id, 'pack.json'), JSON.stringify(packs[id]));
+    await run(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+async function problemsFor(edit: (packs: Record<string, Pack>) => void): Promise<string[]> {
+  let problems: string[] = [];
+  await withPacks(edit, async (dir) => {
+    try {
+      await loadPackSet({ packsDir: dir, include: ['kentico.core', 'kentico.brochure-site'] });
+    } catch (error) {
+      if (!(error instanceof PackError)) throw error;
+      problems = error.problems;
+    }
+  });
+  return problems;
+}
+
+test('a stage naming an undeclared gate is rejected', async () => {
+  const problems = await problemsFor((p) => p['kentico.brochure-site'].stages![0].gates.order.push('lighthouse'));
+  assert.match(problems.join('\n'), /gate 'lighthouse' is not declared by any pack/);
+});
+
+test('a gate declared by two packs is rejected', async () => {
+  const problems = await problemsFor((p) => {
+    p['kentico.brochure-site'].gates = { static: { runner: 'node', script: 'gates/static.mjs' } };
+  });
+  assert.match(problems.join('\n'), /gate 'static' is declared by both kentico.core and kentico.brochure-site/);
+});
+
+test('two building packages in one group, a missing template and a backward dependency are rejected', async () => {
+  const problems = await problemsFor((p) => {
+    const [first, second, third] = p['kentico.brochure-site'].stages![0].workPackages;
+    third.builds = true; // 02.3 shares group B with 02.2
+    first.template = 'missing.md.tmpl';
+    first.dependsOn = [second.id];
+  });
+  const text = problems.join('\n');
+  assert.match(text, /group B has more than one building package \(02\.2, 02\.3\)/);
+  assert.match(text, /template missing\.md\.tmpl of 02\.1 not found/);
+  assert.match(text, /02\.1 \(group A\) depends on 02\.2 in group B/);
+});
+
+test('a pack that breaks its schema is rejected with the JSON path', async () => {
+  const problems = await problemsFor((p) => {
+    (p['kentico.brochure-site'].stages![0].workPackages[0] as unknown as Record<string, unknown>).owns = 'everything';
+  });
+  assert.match(problems.join('\n'), /kentico\.brochure-site\/pack\.json: \/stages\/0\/workPackages\/0\/owns must be equal to one of the allowed values/);
+});
+
+test('a missing required pack is reported', async () => {
+  const problems = await problemsFor((p) => {
+    p['kentico.brochure-site'].requires = ['kentico.core', 'kentico.forms'];
+  });
+  assert.match(problems.join('\n'), /kentico\.brochure-site requires pack 'kentico\.forms'/);
+});
