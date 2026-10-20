@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 
 import { loadPackSet, PackError } from '../packs/loader.ts';
+import { buildCommand } from './commands/build.ts';
 
 export const EXIT = { ok: 0, notGreen: 1, harnessError: 2 } as const;
 
@@ -45,6 +46,14 @@ async function packsCommand(args: string[]): Promise<number> {
 }
 
 const commands: Record<string, Command> = {
+  build: {
+    summary: 'Build a foundation project from prepared stage inputs (build --inputs <path> --project <Name>; --help)',
+    run: (args) => buildCommand('build', args),
+  },
+  resume: {
+    summary: 'Continue an interrupted build in its workspace, or revise a green stage (resume <workspace>; --help)',
+    run: (args) => buildCommand('resume', args),
+  },
   packs: {
     summary: 'List or validate the feature packs (packs list|validate [--profile <id>])',
     run: packsCommand,
