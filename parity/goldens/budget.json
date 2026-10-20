@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "exitCode": 1,
+  "journal": [
+    {
+      "dryRun": true,
+      "event": "run-start",
+      "parameterSet": "FromBuildResources",
+      "projectName": "Demo",
+      "runId": "<stamp>-demo",
+      "stageId": "",
+      "workPackageId": ""
+    },
+    {
+      "capability": "design-conventions skill",
+      "consequence": "A fallback skill was written that points at build_resources/html_design; its token lines are substitutions, not extracted values.",
+      "event": "downgrade",
+      "number": 1,
+      "reason": "ingest produced none",
+      "stageId": "01-foundation",
+      "workPackageId": ""
+    },
+    {
+      "downgrades": 1,
+      "event": "checkpoint",
+      "outcome": "green",
+      "stageId": "01-foundation",
+      "tag": "stage-01-green",
+      "workPackageId": "",
+      "workspacePath": "<workspace>"
+    },
+    {
+      "event": "stage-start",
+      "inputs": "<run>\\stages\\02-brochure_site",
+      "manifest": "scripts/stubs/stages.dryrun.psd1",
+      "resume": false,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "mcp",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "attempt": 1,
+      "costUsd": 9.99,
+      "event": "wp-end",
+      "outcome": "budget-exhausted",
+      "resultFile": "<run>\\evidence\\02-brochure_site\\builder-02.1-1.result.json",
+      "sessionId": "<session:02.1#1>",
+      "stageId": "02-brochure_site",
+      "terminalStateClass": "budget-exhausted",
+      "workPackageId": "02.1"
+    },
+    {
+      "attempt": 1,
+      "effort": "high",
+      "event": "wp-start",
+      "maxBudgetUsd": 0.5,
+      "model": "opus",
+      "sessionId": "<session:02.1#1>",
+      "stageId": "02-brochure_site",
+      "workPackageId": "02.1"
+    },
+    {
+      "event": "interrupted",
+      "reason": "work packages did not complete: 02.1=budget-exhausted",
+      "skippedPackages": [
+        "02.2",
+        "02.3",
+        "02.4",
+        "02.5"
+      ],
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "static",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "build",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "codegen",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "unit",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "e2e-lint",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "ci-store",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "ci-xml",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "boot",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "blockerCount": 0,
+      "event": "gate",
+      "gate": "smoke",
+      "passed": true,
+      "stageId": "02-brochure_site",
+      "workPackageId": ""
+    },
+    {
+      "commit": null,
+      "costUsd": 9.99,
+      "event": "stage-end",
+      "fixAttempts": 0,
+      "outcome": "failed",
+      "stageId": "02-brochure_site",
+      "tag": null,
+      "workPackageId": ""
+    },
+    {
+      "buildResult": "<run>\\build-result.json",
+      "event": "run-end",
+      "outcome": "fail",
+      "spentUsd": 9.99,
+      "stageId": "",
+      "workPackageId": ""
+    }
+  ],
+  "result": {
+    "brand": "Demo",
+    "budget": {
+      "capUsd": 1200,
+      "exhausted": false,
+      "spentUsd": 9.99
+    },
+    "dryRun": true,
+    "failureReason": "1 stage(s) did not go green: 02-brochure_site.",
+    "finalOutcome": "fail",
+    "projectName": "Demo",
+    "runId": "<stamp>-demo",
+    "runPath": "<run>",
+    "schemaVersion": 2,
+    "stages": [
+      {
+        "commit": null,
+        "costUsd": 9.99,
+        "evidencePath": "<run>\\evidence\\02-brochure_site",
+        "fixAttempts": 0,
+        "gateResults": [
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "static",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 0,
+            "gate": "build",
+            "minor": false,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 0,
+            "gate": "codegen",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "unit",
+            "minor": false,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "e2e-lint",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "ci-store",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "ci-xml",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "boot",
+            "minor": false,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 3,
+            "gate": "smoke",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "e2e",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 1,
+            "gate": "a11y",
+            "minor": true,
+            "passed": true
+          },
+          {
+            "blockerCount": 0,
+            "findingCount": 3,
+            "gate": "design",
+            "minor": true,
+            "passed": true
+          }
+        ],
+        "id": "02-brochure_site",
+        "judges": [],
+        "outcome": "failed",
+        "resultText": "[02.1] Stub run complete. Touched docs/stub-progress.md. Log: <workspace>\\.harness\\stub-<session:02.1#1>.log",
+        "tag": null,
+        "workPackages": [
+          {
+            "costUsd": 9.99,
+            "id": "02.1",
+            "outcome": "budget-exhausted",
+            "sessionId": "<session:02.1#1>",
+            "terminalStateClass": "budget-exhausted",
+            "usage": {
+              "cache_creation_input_tokens": 800,
+              "cache_read_input_tokens": 4200,
+              "input_tokens": 1200,
+              "output_tokens": 340
+            }
+          }
+        ]
+      }
+    ],
+    "targetUrl": null,
+    "workspacePath": "<workspace>"
+  },
+  "gates": {
+    "02-brochure_site": {
+      "a11y": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "The site has no serious or critical accessibility violations",
+            "severity": "minor"
+          }
+        ]
+      },
+      "boot": {
+        "passed": true,
+        "minor": false,
+        "findings": [
+          {
+            "requirement": "The site boots and every channel origin answers",
+            "severity": "minor"
+          }
+        ]
+      },
+      "build": {
+        "passed": true,
+        "minor": false,
+        "findings": []
+      },
+      "ci-store": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "Content changes are serialized to the CI repository and committed",
+            "severity": "minor"
+          }
+        ]
+      },
+      "ci-xml": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "gate ci-xml executable",
+            "severity": "minor"
+          }
+        ]
+      },
+      "codegen": {
+        "passed": true,
+        "minor": true,
+        "findings": []
+      },
+      "design": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "Every archetype representative matches its design with no high-severity content or serving finding",
+            "severity": "minor"
+          },
+          {
+            "requirement": "The compiled stylesheet carries the design's typography, palette and container width",
+            "severity": "minor"
+          },
+          {
+            "requirement": "The likeness check can open a browser",
+            "severity": "minor"
+          }
+        ]
+      },
+      "e2e-lint": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "Every spec file this stage is required to have exists",
+            "severity": "minor"
+          }
+        ]
+      },
+      "e2e": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "The end-to-end suite passes",
+            "severity": "minor"
+          }
+        ]
+      },
+      "mcp": {
+        "passed": true,
+        "minor": false,
+        "findings": [
+          {
+            "requirement": "Machine MCP servers are healthy",
+            "severity": "minor"
+          },
+          {
+            "requirement": "MCP server 'xperience-management-mcp' is Connected before the builder starts",
+            "severity": "minor"
+          }
+        ]
+      },
+      "smoke": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "Each sitemap lists exactly the routes that belong in it, and every location resolves",
+            "severity": "minor"
+          },
+          {
+            "requirement": "Every origin serves robots.txt naming a sitemap that resolves",
+            "severity": "minor"
+          },
+          {
+            "requirement": "Every route answers 200 with its own title, its declared language and a canonical link",
+            "severity": "minor"
+          }
+        ]
+      },
+      "static": {
+        "passed": true,
+        "minor": true,
+        "findings": [
+          {
+            "requirement": "UrlResolveOptions.UseSSL is false on an HTTP-only site",
+            "severity": "minor"
+          }
+        ]
+      },
+      "unit": {
+        "passed": true,
+        "minor": false,
+        "findings": [
+          {
+            "requirement": "The stage ships unit tests",
+            "severity": "minor"
+          }
+        ]
+      }
+    }
+  },
+  "judges": {},
+  "claudeCalls": [
+    {
+      "session": "<session:02.1#1>",
+      "role": "builder",
+      "mode": "success",
+      "arguments": "-p --include-partial-messages --model opus --effort high --permission-mode acceptEdits --permission-prompts none --autocompact auto --fallback-model sonnet --max-budget-usd 0.5 --mcp-config <workspace>\\.harness\\mcp-servers.json --allowedTools Bash(dotnet:*) PowerShell(dotnet:*) Bash(npm:*) PowerShell(npm:*) Bash(npx:*) PowerShell(npx:*) Bash(node:*) PowerShell(node:*) Bash(git:*) PowerShell(git:*) Bash(pwsh:*) PowerShell(pwsh:*) Bash(curl:*) PowerShell(curl:*) Bash(cd:*) PowerShell(cd:*) PowerShell(Set-Location:*) Bash(ls:*) Bash(cat:*) Bash(head:*) Bash(tail:*) Bash(grep:*) Bash(find:*) Bash(wc:*) Bash(echo:*) Bash(mkdir:*) Bash(cp:*) Bash(mv:*) Bash(rm:*) Bash(sed:*) Bash(sleep:*) Bash(sort:*) Bash(uniq:*) Bash(cut:*) Bash(tr:*) Bash(awk:*) Bash(diff:*) Bash(xargs:*) Bash(printf:*) Bash(date:*) Bash(touch:*) Bash(basename:*) Bash(dirname:*) PowerShell(Sort-Object:*) PowerShell(Select-Object:*) PowerShell(Where-Object:*) PowerShell(ForEach-Object:*) PowerShell(Measure-Object:*) PowerShell(Compare-Object:*) PowerShell(Get-Date:*) PowerShell(Invoke-RestMethod:*) PowerShell(Invoke-WebRequest:*) PowerShell(Get-ChildItem:*) PowerShell(Get-Content:*) PowerShell(Get-Item:*) PowerShell(Get-Location:*) PowerShell(Get-Process:*) PowerShell(Test-Path:*) PowerShell(Select-String:*) PowerShell(New-Item:*) PowerShell(Copy-Item:*) PowerShell(Move-Item:*) PowerShell(Remove-Item:*) PowerShell(Set-Content:*) PowerShell(Add-Content:*) PowerShell(Out-File:*) PowerShell(Write-Output:*) PowerShell(ConvertFrom-Json:*) PowerShell(ConvertTo-Json:*) PowerShell(Start-Sleep:*) Read(~/.claude/plugins/**) mcp__xperience-management-mcp mcp__claude_ai_Kentico_Docs_MCP mcp__playwright mcp__kentico-feedback WebFetch(domain:docs.kentico.com) --add-dir <run>\\stages\\02-brochure_site\\build_resources --output-format stream-json --verbose --session-id <session:02.1#1> --debug-file <run>\\evidence\\02-brochure_site\\builder-02.1-1.debug.log"
+    }
+  ],
+  "texts": {
+    "02-brochure_site/prompt-02.1.md": "# Northwind Bikes — stage 02, work package 02.1 model\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nYou are one of several sessions building this project. Do this work package and nothing else.\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:\n- `build_resources/html_design/design/home.html` (home)\n- `build_resources/html_design/design/about.html` (inner)\n- `build_resources/content_source` — the verbatim copy of every source page. Page text comes from\n  there; never invent, paraphrase or translate copy a file already holds.\n\nWhere design and content model disagree, follow the content model and record the difference in\n`docs/design-deviations.md` (design file, model rule, one sentence of reasoning).\n\n## Rules that outlive this stage\n\n1. **Canonical item + thin page wrapper.** Every business object is a reusable content item; the page\n   is a wrapper that references it and carries wrapper fields only.\n2. **`SEORouteKey` on every routable page**, set when the page is created, never backfilled. It is the\n   route's identity across languages and channels; hreflang, the switcher and counterpart lookups all\n   resolve through it.\n3. **Content-item-first.** Widget properties hold layout choices and genuinely one-off copy; anything\n   that repeats or represents a business object is a content item reached through a selector property.\n4. **Links are selectors**, never hand-typed URL strings in text properties.\n5. Tailwind v4, CSS-first: tokens in `@theme`, no `tailwind.config.js`, no hard-coded colour in a view.\n6. Nothing is done until `pwsh -File scripts/verify.ps1 -Gate static,build,codegen,unit,ci-store` is green. The harness\n   runs every other gate itself the moment this package ends.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a\n  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only\n  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.\n- Build and run the site **only** through `pwsh -File tools/Restart-Site.ps1`. A running site holds\n  `bin/**/Northwind.Web.dll` and a bare `dotnet build` then fails with MSB3021/MSB3027.\n- Content work goes through the Kentico Management MCP, or through\n  `pwsh -File tools/Invoke-ManagementApi.ps1` (same API, bearer read from `.harness/secrets.json`).\n- After any content change, with the site stopped:\n  `dotnet run --no-build --no-launch-profile --kxp-ci-store`. The harness commits; you never do.\n- Subagents inherit **neither this session's MCP servers nor any plugin skill**. Hand a subagent\n  content, never a pointer to a tool it cannot reach; keep Management-MCP work in this session.\n\n## What this work package owns\n\nYou own the content model and the build. Packages `Northwind` code and content start only when you\nfinish, and they assume everything below exists.\n\n1. **Channel scope.** Widen the website channel's root scope to every page type the model declares. A\n   new channel's root scope allows nothing and the symptom is silence — pages simply cannot be created.\n2. **Reusable field schemas**, before any content type: `Northwind.SEOFields` (SEO title <= 60 chars,\n   SEO description <= 160, route key, no-index, canonical override, social image, exclude-from-sitemap)\n   and `Northwind.TeaserFields` (teaser title, summary, image, date). Schema fields accept only text,\n   long text, rich text and taxonomy.\n3. **Taxonomies and terms** from `content_model`, before the types that reference them.\n4. **Canonical reusable content types**, then **page content types** (each with both schemas applied).\n   A page type must not declare a page-type reference field — the Management API cannot populate one.\n5. **Code generation**, in this order and with these switches, then a restart:\n   `ReusableFieldSchemas` (needs `--namespace`), `ReusableContentTypes`, `PageContentTypes` (both\n   without `--namespace`), each with `--type` and `--skip-confirmation`. The generator prints its\n   error and still exits 0 — read the output, not the exit code. Never hand-edit `*.generated.cs`.\n6. **`Program.cs` after codegen, never before**: name every Page Builder-capable page type in\n   `PageBuilderOptions.ContentTypeNames` (a type missing there has no Page Builder and no error).\n7. **Write `docs/content-bootstrapping.md`**: the schemas, the types, the taxonomies, the order they\n   must be created in, and the exact codegen commands.\n\nFinish with `pwsh -File tools/Restart-Site.ps1` and `dotnet build` green, the CI repository stored, and\n`docs/content-bootstrapping.md` written. Do not create pages, templates, sections, widgets or content\nitems — later packages own those.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/prompt-02.2.md": "# Northwind Bikes — stage 02, work package 02.2 code\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nYou are one of several sessions building this project. Do this work package and nothing else.\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:\n- `build_resources/html_design/design/home.html` (home)\n- `build_resources/html_design/design/about.html` (inner)\n- `build_resources/content_source` — the verbatim copy of every source page. Page text comes from\n  there; never invent, paraphrase or translate copy a file already holds.\n\nWhere design and content model disagree, follow the content model and record the difference in\n`docs/design-deviations.md` (design file, model rule, one sentence of reasoning).\n\n## Rules that outlive this stage\n\n1. **Canonical item + thin page wrapper.** Every business object is a reusable content item; the page\n   is a wrapper that references it and carries wrapper fields only.\n2. **`SEORouteKey` on every routable page**, set when the page is created, never backfilled.\n3. **Content-item-first.** Widget properties hold layout choices and genuinely one-off copy; anything\n   that repeats or represents a business object is a content item reached through a selector property.\n4. **Links are selectors**, never hand-typed URL strings in text properties.\n5. Tailwind v4, CSS-first: tokens in `@theme`, no `tailwind.config.js`, no hard-coded colour in a view.\n6. Nothing is done until `pwsh -File scripts/verify.ps1 -Gate static,build,codegen,unit,e2e-lint,boot,smoke` is green.\n   The harness runs e2e, a11y and design itself the moment this package ends and starts a fix pass if they fail;\n   run a browser suite at most once, with a bounded timeout, and never wait on a hung run - report it and finish.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a\n  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only\n  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.\n- Build and run the site **only** through `pwsh -File tools/Restart-Site.ps1`. **This package owns the\n  build** for its group: the content package running beside you never builds and never restarts.\n- Subagents inherit **neither this session's MCP servers nor any plugin skill**. Hand a subagent\n  content, never a pointer to a tool it cannot reach.\n\n## What this work package owns\n\nCode only. You create no content items and no pages — the content package is creating them right now,\nin the same database — and you change a page only to assign its template (step 5 below). Do not run a content\nquery that assumes they exist.\n\n1. **Tailwind theme.** `Northwind.Web/Assets/css/site.css` is the only entry point: put the design's\n   tokens in `@theme` (colours, font stacks, radii, container width, spacing scale) taken from the\n   `design-conventions` skill and the design's own stylesheet, not from a screenshot. Build a light/dark theme toggle only if the source design (`build_resources/html_design/`) has one; never add chrome the source does not have. If it has one, dark mode is a `data-theme` attribute on `<html>` and every colour is defined for both themes.\n   `npm run css:build` after any Razor change, because Tailwind scans `.cshtml` for class names.\n2. **Layout and chrome**: `_Layout.cshtml`, header, navigation, footer, skip link, the theme toggle if\n   the source has one, language switcher stub. `build_resources/html_design/CHROME-REFERENCE.json` is the live\n   header as a visitor meets it: at 1024/1280/1440/1920 px whether the desktop menu or the hamburger shows, each\n   item's position and line count, and every hover dropdown's links and image cards (images under\n   `html_design/assets/menu/`). Match it: the same breakpoint, panels with the same links and cards, a panel that\n   touches its trigger, no theme toggle or breadcrumb bar live does not have. The `chrome` gate measures exactly this. Navigation resolves from the page tree, never from a hard-coded list.\n3. **Page templates, sections and widgets** for every archetype the design shows. Register each in\n   the six places a component must be named; the generated `RegistrationCompletenessTests` will tell\n   you which one you missed. Default Page Builder composition is authored once, on the detail\n   templates, so a new detail page arrives composed.\n   **Behaviour the design's scripts provide.** `build_resources/html_design/SCRIPT-REFERENCE.md` lists what the\n   source site's JavaScript does: scroll-in animation libraries (AOS, WOW and the like) and the `data-aos`-style\n   attributes that say which elements animate and how, carousels and their options. The design files do not run\n   those scripts; the build must. Reproduce each in `site.js` and the stylesheet (an IntersectionObserver adding a\n   class is enough for scroll-in motion; honour `prefers-reduced-motion`). The `design` gate scrolls each archetype\n   page and fails a build whose sections do not animate in where the design's do.\n4. **Live-site UI strings** that no content field carries go in `Northwind.Web/Resources` `.resx`,\n   never as literals in a view. A string handed to `site.js` travels through a `data-` attribute.\n5. **SEO plumbing**: `<title>`/meta/canonical/Open Graph from the SEO schema fields through\n   `IPageMetadata` (not `ViewData`, which does not survive a template result); `/robots.txt` naming\n   the sitemap; `/sitemap.xml` built from the page tree minus the routes marked out of the sitemap.\n6. **Internal URLs** are resolved, never composed: the platform's relative path is a tilde form and\n   concatenating it produces `https://host~/about`.\n7. **xunit tests** for retrieval, mapping, routing and view-model logic, plus the generated\n   `RegistrationCompletenessTests` that asserts every page type is named in all six lists.\n8. **Write `docs/page-composition.md`**: which template, sections and widgets each archetype uses, and the\n   template identifier each page type takes (the compose packages assign templates from it).\n\n## Order of work\n\nWriting the code is what takes the time, not building it, so the widgets are written in parallel.\n\n1. **Orientation, before any code.** Load the `kentico-web-development` skills `page-builder-widgets`,\n   `page-builder-structure` and `content-retrieval`, and look up in the Kentico Docs MCP the APIs you are about to\n   use (component registration attributes, `IContentRetriever`, page URL retrieval, Page Builder options). A\n   session that writes code without them is sent back for a review after it finishes, which costs more than this.\n2. **The shared kit, yourself.** Content retrieval services, view-model bases and shared partials, the widget\n   identifiers, the six registration lists, `_Layout.cshtml` with the chrome skeleton, the `@theme` tokens, and\n   **one complete widget** as the reference for the rest. Then `pwsh -File tools/Restart-Site.ps1`: the first\n   build is green before anything fans out.\n3. **The remaining widgets, in parallel.** Hand them to two or three subagents (Agent tool) at once, each a\n   disjoint set of three to seven widgets grouped by page area. Give each the reference widget's files, the\n   conventions from the skills written out (a subagent has no skills and no MCP), and the design files and\n   generated content types its widgets need. A subagent writes only its own widgets' files: it never edits a shared\n   file (the registration lists, `.resx`, `Program.cs`, `site.css`, `_Layout.cshtml`), never builds and never\n   restarts the site, and returns the registration entries and UI-string keys its widgets need. While they work,\n   write the templates, sections, SEO plumbing, URL resolution and tests yourself.\n4. **Merge once.** Add the returned registration entries and UI strings, then `npm run css:build`,\n   `pwsh -File tools/Restart-Site.ps1` and fix what the compiler reports.\n5. **See your work.** The content package creates pages without a Page Builder template, and a page without one\n   returns 500. Once your templates are registered, assign each page that already exists its template through the\n   Management API (the mapping you wrote in `docs/page-composition.md`) so you can check the rendering and run\n   `smoke`. Do not wait for pages that do not exist yet: the compose packages assign any page still without one.\n\nFinish with `npm run css:build`, `pwsh -File tools/Restart-Site.ps1` and `dotnet test` green.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/prompt-02.3.md": "# Northwind Bikes — stage 02, work package 02.3 content\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nYou are one of several sessions building this project. Do this work package and nothing else.\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:\n- `build_resources/html_design/design/home.html` (home)\n- `build_resources/html_design/design/about.html` (inner)\n- `build_resources/content_source` — the verbatim copy of every source page, one file per page. Page\n  text comes from there; never invent, paraphrase or translate copy a file already holds. The asset\n  inventory is `build_resources/html_design/ASSET-MANIFEST.json` — read the manifest, never the binaries.\n\nWhere design and content model disagree, follow the content model and record the difference in\n`docs/design-deviations.md` (design file, model rule, one sentence of reasoning).\n\n## Rules that outlive this stage\n\n1. **Canonical item + thin page wrapper.** Every business object is a reusable content item; the page\n   is a wrapper that references it and carries wrapper fields only.\n2. **`SEORouteKey` on every routable page**, set in the call that creates the page, never backfilled.\n3. **Content-item-first.** Anything that repeats or represents a business object is a content item.\n4. **Links are selectors**, never hand-typed URL strings in text properties.\n5. **Never wait for the code package.** Do not serialize content (`--kxp-ci-store`) and do not wait for the site to\n   stop or for page templates to appear: the harness serializes with the site stopped once both packages have ended,\n   and the compose packages assign page templates after the code package registers them. Nothing is done until a\n   readback through the Management API matches `docs/content-inventory.md`.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a\n  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only\n  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.\n- **This package never builds and never restarts the site.** A code package is building beside you and\n  owns `tools/Restart-Site.ps1`. If a call fails with connection refused, wait and retry — the site is\n  mid-restart, not broken. Never \"fix\" it by starting or building the site yourself.\n- Content work goes through the Kentico Management MCP, or through\n  `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path /v1/... -Body @body.json` (same API, bearer\n  read from `.harness/secrets.json`). A subagent can use the wrapper; it cannot use the MCP.\n- Subagents inherit **neither this session's MCP servers nor any plugin skill**.\n\n## What this work package owns\n\nDatabase content only. You write no `.cs`, `.cshtml` or `.css` file.\n\n1. **Assets first.** Every row of `ASSET-MANIFEST.json` is uploaded through the Management API's asset\n   upload, which takes a **server-local path** under the project's configured upload directory (step 01\n   copied the design assets there) — not multipart, not a `build_resources` path. Copy the upload\n   response object through verbatim as the item's asset field value; a bare GUID is rejected and\n   dropping a key drops what the field stores. Generated gradients, inline SVG or data URIs standing in\n   for a manifest image are a failure, not a shortcut.\n2. **Canonical reusable items**, with their real copy from `content_source` and their real assets.\n   Taxonomy terms are matched on the exact term, never a subtree.\n3. **The page tree** in the order the content model gives, parents before children. Every page:\n   - is created with its `SEORouteKey`, SEO title, SEO description and teaser fields populated, and **without** a\n     Page Builder template (the compose packages assign it);\n   - references its canonical item through a selector field, never by re-typing its copy;\n   - is placed with an explicit order — a newly created page lands **first** among its siblings, so\n     follow the create with a move to the position the tree says.\n4. **Publish every language variant.** A field edited in one language is not edited in another; an\n   unpublished variant serves fallback content with a 200 and fails every check that looks at it.\n5. **Write `docs/content-inventory.md`**: item counts per type, page count, and every place the source\n   copy was adapted rather than reproduced.\n\nDo not compose Page Builder zones — the compose package does that once templates and items both exist.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/prompt-02.4-1.md": "# Northwind Bikes — stage 02, work package 02.4 compose-pages, shard 1 of 3\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nThe code and the content both exist now. Page composition is split across several sessions running at the same\ntime, one per group of pages; **this session composes only the pages listed below**. Another session after you\nwrites the tests, makes any code change the pages need, serializes the content and checks every page.\n\n## Your pages\n\n- `about` (Count) at ``, design `build_resources/html_design/(none)`, source -\n- `about` (IsFixedSize) at ``, design `build_resources/html_design/(none)`, source -\n- `about` (IsReadOnly) at ``, design `build_resources/html_design/(none)`, source -\n- `about` (IsSynchronized) at ``, design `build_resources/html_design/(none)`, source -\n- `about` (Keys) at ``, design `build_resources/html_design/(none)`, source -\n- `about` (Values) at ``, design `build_resources/html_design/(none)`, source -\n- `about` (SyncRoot) at ``, design `build_resources/html_design/(none)`, source -\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; each page's design file is named above.\n- `build_resources/content_source` — the verbatim copy of every source page; page text comes from there.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. Use the PowerShell tool only for\n  read-only cmdlets. Do not prefix a command with `cd`: the working directory is already the workspace root.\n- Content work goes through the Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.\n- **The site is shared with the other compose sessions and must stay up.** Never build, restart or stop it\n  (`tools/Restart-Site.ps1`, `dotnet build`, `dotnet run`), never run `--kxp-ci-store`, and never edit code, views,\n  styles or tests: those belong to the session after you.\n- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.\n\n## What you do\n\n0. **Every one of your pages has its Page Builder template** before you compose it. The content package created the\n   pages without one and the code package assigned templates to the pages that existed when it finished; assign it to\n   any of yours still without one, from the templates the code package registered (`docs/page-composition.md` names\n   the template per page type; the Management API lists the registered ones per content type).\n1. **Page Builder composition of your pages**, page by page, in design order. Load the\n   `kentico-web-development:page-builder-structure` and `page-builder-widgets` skills first. Widgets do not go onto\n   a page directly: add the section, then read the page-builder configuration response for the `zones[].id` GUID\n   (the editable-areas response does not carry it), then add the widget to that zone id. A widget property holds a\n   layout choice or a genuinely one-off sentence — every repeated or business-object value is a reference to a\n   content item. No text property holds a hand-typed internal URL.\n2. **Each page as its design, 1:1.** Serve `build_resources/html_design` (for example\n   `npx http-server build_resources/html_design -p 0`) and compare each of your pages rendered at 1440 px, scrolled\n   to the bottom, with its design file. Every section the design shows, with its photos, logos, links and\n   background images, is on the built page in the same arrangement, and nothing the design does not show is added.\n3. **A change only code can make** (a widget or section that does not exist, a template that renders something the\n   design does not show) is not yours to make. Write it to `docs/compose-requests/02.4-1.md`: the page, what\n   the design shows, what the build does, and the component involved. Compose everything else.\n4. Finish with a list of your pages in `docs/compose-requests/02.4-1.md` under \"Composed\", one line each:\n   done, or what is left and why.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/prompt-02.4-2.md": "# Northwind Bikes — stage 02, work package 02.4 compose-pages, shard 2 of 3\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nThe code and the content both exist now. Page composition is split across several sessions running at the same\ntime, one per group of pages; **this session composes only the pages listed below**. Another session after you\nwrites the tests, makes any code change the pages need, serializes the content and checks every page.\n\n## Your pages\n\n- `contact` (Count) at ``, design `build_resources/html_design/(none)`, source -\n- `contact` (IsFixedSize) at ``, design `build_resources/html_design/(none)`, source -\n- `contact` (IsReadOnly) at ``, design `build_resources/html_design/(none)`, source -\n- `contact` (IsSynchronized) at ``, design `build_resources/html_design/(none)`, source -\n- `contact` (Keys) at ``, design `build_resources/html_design/(none)`, source -\n- `contact` (Values) at ``, design `build_resources/html_design/(none)`, source -\n- `contact` (SyncRoot) at ``, design `build_resources/html_design/(none)`, source -\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; each page's design file is named above.\n- `build_resources/content_source` — the verbatim copy of every source page; page text comes from there.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. Use the PowerShell tool only for\n  read-only cmdlets. Do not prefix a command with `cd`: the working directory is already the workspace root.\n- Content work goes through the Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.\n- **The site is shared with the other compose sessions and must stay up.** Never build, restart or stop it\n  (`tools/Restart-Site.ps1`, `dotnet build`, `dotnet run`), never run `--kxp-ci-store`, and never edit code, views,\n  styles or tests: those belong to the session after you.\n- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.\n\n## What you do\n\n0. **Every one of your pages has its Page Builder template** before you compose it. The content package created the\n   pages without one and the code package assigned templates to the pages that existed when it finished; assign it to\n   any of yours still without one, from the templates the code package registered (`docs/page-composition.md` names\n   the template per page type; the Management API lists the registered ones per content type).\n1. **Page Builder composition of your pages**, page by page, in design order. Load the\n   `kentico-web-development:page-builder-structure` and `page-builder-widgets` skills first. Widgets do not go onto\n   a page directly: add the section, then read the page-builder configuration response for the `zones[].id` GUID\n   (the editable-areas response does not carry it), then add the widget to that zone id. A widget property holds a\n   layout choice or a genuinely one-off sentence — every repeated or business-object value is a reference to a\n   content item. No text property holds a hand-typed internal URL.\n2. **Each page as its design, 1:1.** Serve `build_resources/html_design` (for example\n   `npx http-server build_resources/html_design -p 0`) and compare each of your pages rendered at 1440 px, scrolled\n   to the bottom, with its design file. Every section the design shows, with its photos, logos, links and\n   background images, is on the built page in the same arrangement, and nothing the design does not show is added.\n3. **A change only code can make** (a widget or section that does not exist, a template that renders something the\n   design does not show) is not yours to make. Write it to `docs/compose-requests/02.4-2.md`: the page, what\n   the design shows, what the build does, and the component involved. Compose everything else.\n4. Finish with a list of your pages in `docs/compose-requests/02.4-2.md` under \"Composed\", one line each:\n   done, or what is left and why.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/prompt-02.4-3.md": "# Northwind Bikes — stage 02, work package 02.4 compose-pages, shard 3 of 3\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nThe code and the content both exist now. Page composition is split across several sessions running at the same\ntime, one per group of pages; **this session composes only the pages listed below**. Another session after you\nwrites the tests, makes any code change the pages need, serializes the content and checks every page.\n\n## Your pages\n\n- `home` (Count) at ``, design `build_resources/html_design/(none)`, source -\n- `home` (IsFixedSize) at ``, design `build_resources/html_design/(none)`, source -\n- `home` (IsReadOnly) at ``, design `build_resources/html_design/(none)`, source -\n- `home` (IsSynchronized) at ``, design `build_resources/html_design/(none)`, source -\n- `home` (Keys) at ``, design `build_resources/html_design/(none)`, source -\n- `home` (Values) at ``, design `build_resources/html_design/(none)`, source -\n- `home` (SyncRoot) at ``, design `build_resources/html_design/(none)`, source -\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; each page's design file is named above.\n- `build_resources/content_source` — the verbatim copy of every source page; page text comes from there.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. Use the PowerShell tool only for\n  read-only cmdlets. Do not prefix a command with `cd`: the working directory is already the workspace root.\n- Content work goes through the Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.\n- **The site is shared with the other compose sessions and must stay up.** Never build, restart or stop it\n  (`tools/Restart-Site.ps1`, `dotnet build`, `dotnet run`), never run `--kxp-ci-store`, and never edit code, views,\n  styles or tests: those belong to the session after you.\n- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.\n\n## What you do\n\n0. **Every one of your pages has its Page Builder template** before you compose it. The content package created the\n   pages without one and the code package assigned templates to the pages that existed when it finished; assign it to\n   any of yours still without one, from the templates the code package registered (`docs/page-composition.md` names\n   the template per page type; the Management API lists the registered ones per content type).\n1. **Page Builder composition of your pages**, page by page, in design order. Load the\n   `kentico-web-development:page-builder-structure` and `page-builder-widgets` skills first. Widgets do not go onto\n   a page directly: add the section, then read the page-builder configuration response for the `zones[].id` GUID\n   (the editable-areas response does not carry it), then add the widget to that zone id. A widget property holds a\n   layout choice or a genuinely one-off sentence — every repeated or business-object value is a reference to a\n   content item. No text property holds a hand-typed internal URL.\n2. **Each page as its design, 1:1.** Serve `build_resources/html_design` (for example\n   `npx http-server build_resources/html_design -p 0`) and compare each of your pages rendered at 1440 px, scrolled\n   to the bottom, with its design file. Every section the design shows, with its photos, logos, links and\n   background images, is on the built page in the same arrangement, and nothing the design does not show is added.\n3. **A change only code can make** (a widget or section that does not exist, a template that renders something the\n   design does not show) is not yours to make. Write it to `docs/compose-requests/02.4-3.md`: the page, what\n   the design shows, what the build does, and the component involved. Compose everything else.\n4. Finish with a list of your pages in `docs/compose-requests/02.4-3.md` under \"Composed\", one line each:\n   done, or what is left and why.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/prompt-02.5.md": "# Northwind Bikes — stage 02, work package 02.5 compose\n\nProject prefix `Northwind`. Website channel `NorthwindWeb` (Northwind Bikes web) on http://localhost:<port>.\nPrimary language en-US; this stage serves en-US.\n\nRead `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.\nYou are the last work package of this stage. The code and the content exist, and the compose sessions before you\nhave put every page together, each on its own group of pages. This session makes them one site: it makes the code\nchanges they asked for, checks every page against its design, and writes the tests.\n\n## Inputs (mounted read-only — never write into them)\n\n- `build_resources/content_model` — authoritative for **structure**:\n- `build_resources/content_model/content-model.md`\n- `build_resources/content_model/content-types.md`\n- `build_resources/content_model/webpage-items.md`\n- `build_resources/content_model/presentation-and-governance.md`\n- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:\n- `build_resources/html_design/design/home.html` (home)\n- `build_resources/html_design/design/about.html` (inner)\n- `build_resources/content_source` — the verbatim copy of every source page; page text comes from there.\n\nWhere design and content model disagree, follow the content model and record the difference in\n`docs/design-deviations.md`.\n\n## Sanctioned commands\n\n| Task | Command |\n| --- | --- |\n| Pick up a code change | `pwsh -File tools/Restart-Site.ps1` |\n| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` |\n| Check your own work | `pwsh -File scripts/verify.ps1` |\n| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |\n\n- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every\n  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a\n  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only\n  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.\n- You own the build and the site: `pwsh -File tools/Restart-Site.ps1` is the only way to build or run.\n- Content work goes through the Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.\n- After the last content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.\n- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.\n\n## What this work package owns\n\n1. **The compose sessions' requests.** Read every `docs/compose-requests/*.md`. Make each code change they ask for\n   (a missing widget or section, a template rendering something the design does not show), loading the\n   KentiCopilot skill that covers it and checking the Xperience APIs in the Docs MCP, then rebuild once\n   (`pwsh -File tools/Restart-Site.ps1`) and finish the composition of the pages that waited for it. Composition rules:\n   Widgets do not go onto a page directly:\n   add the section, then read the page-builder configuration response for the `zones[].id` GUID (the\n   editable-areas response does not carry it), then add the widget to that zone id. A widget property\n   holds a layout choice or a genuinely one-off sentence — every repeated or business-object value is a\n   reference to a content item. No text property holds a hand-typed internal URL.\n2. **Every page as its design, 1:1.** `pwsh -File scripts/verify.ps1 -Gate design > claude-local-artifacts/verify.log 2>&1`\n   runs the likeness check over every page (length, pictures, scroll animation, and content both ways) and names\n   each page that differs. Fix the page, not the design, until it names none. Compare them rendered, not as source: serve `build_resources/html_design` (for example\n   `npx http-server build_resources/html_design`) and open `/design/<file>.html` beside the built page, scrolled to\n   the bottom, at 1440 px. Every section the design shows, with its photos, logos and background images, is on the\n   built page in the same arrangement. The `design` gate's likeness check measures page height, the pictures shown\n   and the scroll animations against the design and leaves both screenshots in `.harness/design-shots/`.\n3. **Playwright specs**, iterating the harness-generated tables in `tests/e2e/routes.ts`,\n   `channels.ts` and `languages.ts`. Write one `test()` per route with\n   `for (const route of routes) { test(..., async ({ page }) => { ... }) }` — **never a loop inside one\n   test body**; a test that navigates a dozen times spends the suite's whole timeout and names the test\n   instead of the route. This stage requires at least:\n   - `routes.page.spec.ts` — every route 200s, has a unique non-fallback `<title>`, the right\n     `<html lang>` and a canonical link;\n   - `chrome.page.spec.ts` — navigation and footer links resolve, skip link works, theme choice\n     persists, and the navigation does not overflow at 360 px;\n   - `seo.page.spec.ts` — meta description, Open Graph, `robots.txt`, and `sitemap.xml` listing exactly\n     the routes that belong in it;\n   - `render.page.spec.ts` — the **ink check**: for every `h1` and `h2`, read\n     `getComputedStyle(el).color` and assert it is neither `transparent` nor `rgba(...,0)`; when\n     `background-clip: text` is used, assert the element has a painted background. Then assert no\n     horizontal overflow at 360, 768 and 1280 px. A page can return 200 with invisible headings.\n   - `accessibility.a11y.spec.ts` — axe over every route, in the light and the dark theme when the site has a\n     theme toggle.\n4. **Zero axe violations** (`npm run test:a11y`). Never suppress a rule; fix the markup.\n5. **`pwsh -File scripts/verify.ps1 -Gate static,build,codegen,unit,e2e-lint,ci-store,ci-xml,boot,smoke` green**, then a\n   final `--kxp-ci-store` with the site stopped. The harness runs e2e, a11y and design itself the moment you finish and\n   starts a fix pass if they fail. Run `npm run test:e2e` and `npm run test:a11y` at most once each, with a bounded\n   timeout (`--timeout` / `timeout` on the command); if a run hangs or exceeds ten minutes, record what you saw in\n   `docs/page-composition.md` and finish - a hung suite is not yours to babysit.\n6. **Write `docs/page-composition.md`** (or extend it) with the composition of every archetype, and\n   `docs/design-deviations.md` with every difference you accepted.\n\n## Acceptance for the whole stage\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n",
+    "02-brochure_site/requirements.md": "# Stage 02 acceptance — Northwind Bikes\n\nEvery item below is graded exactly once, by whoever the tag in brackets names:\n\n- a deterministic gate id (`static`, `build`, `codegen`, `unit`, `ci-store`, `ci-xml`, `boot`,\n  `smoke`, `search`, `e2e`, `a11y`, `design`) — a script decides, and you can run the same script\n  yourself with `pwsh -File scripts/verify.ps1`;\n- `judge` — a read-only file judge that never runs the site;\n- `runtime-judge` — a read-only browser judge that drives the running site and reads computed styles.\n\nA `blocker` item that is unmet fails the stage. A `minor` item that is unmet is recorded and does not.\nNothing here is satisfied by an intention: a requirement is met when the thing it names exists and the\ngate that grades it passes.\n\n- **A-02-01** (build, blocker): The solution builds with no errors after every change the stage makes.\n- **A-02-02** (ci-xml, blocker): The CI repository declares exactly one website channel NorthwindWeb with three published page items.\n- **A-02-03** (ci-xml, blocker): SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\n- **A-02-04** (smoke, blocker): Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\n- **A-02-05** (judge, blocker): Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\n- **A-02-06** (judge, minor): The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\n\n## Invariants carried from earlier stages\n\nThese were already accepted and must not regress.\n\n(none - this is the first graded stage)\n\n## What the deterministic gates assert about this stage\n\n- One website channel, `NorthwindWeb`, serving en-US; its root scope allows the page types\n  the content model declares.\n- 3 routes over 2 archetypes; every route reachable at its path, with a\n  unique non-fallback `<title>`, the right `<html lang>` and a canonical link.\n- `SEORouteKey` populated on every routable page, unique within the channel, identical across channels\n  and languages for the same route.\n- `/robots.txt` names the sitemap; `/sitemap.xml` lists exactly the routes that are in the sitemap.\n- Page Builder composition is content-item-first: no non-layout widget property holds a text literal\n  longer than 120 characters, and no text property holds a hand-typed internal URL.\n- The CI repository round-trips: after `--kxp-ci-store` the working tree under\n  `Northwind.Web/App_Data/CIRepository` is clean.\n- `npm run test:e2e` and `npm run test:a11y` pass, in every theme the site has, for every route and language.\n- `node verify/design-validation/compare.ts --fail-on high` reports no high finding for any archetype\n  representative.\n\n",
+    "02-brochure_site/stage-spec.resolved.json": "{\n  \"schemaVersion\": 1,\n  \"stageId\": \"02-brochure_site\",\n  \"stageNumber\": \"02\",\n  \"enabled\": true,\n  \"prefix\": \"Northwind\",\n  \"brand\": \"Northwind Bikes\",\n  \"sourceUrl\": \"https://northwind-bikes.example\",\n  \"primaryLanguage\": \"en-US\",\n  \"languages\": [\n    {\n      \"culture\": \"en-US\",\n      \"displayName\": \"English\",\n      \"isPrimary\": true,\n      \"source\": \"primary\"\n    }\n  ],\n  \"channels\": [\n    {\n      \"codeName\": \"NorthwindWeb\",\n      \"displayName\": \"Northwind Bikes web\",\n      \"portRole\": \"primary\",\n      \"primaryLanguage\": \"en-US\",\n      \"languages\": [\n        \"en-US\"\n      ],\n      \"domainHint\": \"northwind-bikes.example\",\n      \"origin\": \"http://localhost:<port>\"\n    }\n  ],\n  \"reusableSchemas\": [\n    \"Northwind.SEOFields\",\n    \"Northwind.TeaserFields\"\n  ],\n  \"contentTypes\": [\n    {\n      \"codeName\": \"Northwind.SEOFields\",\n      \"displayName\": \"SEO fields\",\n      \"kind\": \"schema\"\n    },\n    {\n      \"codeName\": \"Northwind.TeaserFields\",\n      \"displayName\": \"Teaser fields\",\n      \"kind\": \"schema\"\n    },\n    {\n      \"codeName\": \"Northwind.Page\",\n      \"displayName\": \"Page\",\n      \"kind\": \"page\",\n      \"archetype\": \"inner\",\n      \"expectedItemCount\": 3,\n      \"pageBuilder\": true\n    },\n    {\n      \"codeName\": \"Northwind.Article\",\n      \"displayName\": \"Article\",\n      \"kind\": \"reusable\",\n      \"archetype\": \"article\",\n      \"expectedItemCount\": 3\n    }\n  ],\n  \"taxonomies\": [\n    {\n      \"codeName\": \"northwind.section\",\n      \"displayName\": \"Section\",\n      \"terms\": [\n        \"company\",\n        \"support\"\n      ]\n    }\n  ],\n  \"routes\": [\n    {\n      \"routeKey\": \"home\",\n      \"archetype\": \"home\",\n      \"channel\": \"NorthwindWeb\",\n      \"pageType\": \"Northwind.Page\",\n      \"template\": \"Northwind.Templates.Home\",\n      \"parentRouteKey\": null,\n      \"navOrder\": 1,\n      \"inSitemap\": true,\n      \"container\": false,\n      \"variants\": {\n        \"en-US\": {\n          \"path\": \"/\",\n          \"title\": \"Northwind Bikes - bicycles built for the long way round\",\n          \"slug\": \"\",\n          \"designFile\": \"design/home.html\",\n          \"sourceUrl\": \"https://northwind-bikes.example/\",\n          \"contentSource\": \"home.md\"\n        }\n      }\n    },\n    {\n      \"routeKey\": \"about\",\n      \"archetype\": \"inner\",\n      \"channel\": \"NorthwindWeb\",\n      \"pageType\": \"Northwind.Page\",\n      \"template\": \"Northwind.Templates.Inner\",\n      \"parentRouteKey\": \"home\",\n      \"navOrder\": 2,\n      \"inSitemap\": true,\n      \"container\": false,\n      \"variants\": {\n        \"en-US\": {\n          \"path\": \"/about\",\n          \"title\": \"About Northwind Bikes\",\n          \"slug\": \"about\",\n          \"designFile\": \"design/about.html\",\n          \"sourceUrl\": \"https://northwind-bikes.example/about\",\n          \"contentSource\": \"about.md\"\n        }\n      }\n    },\n    {\n      \"routeKey\": \"contact\",\n      \"archetype\": \"inner\",\n      \"channel\": \"NorthwindWeb\",\n      \"pageType\": \"Northwind.Page\",\n      \"template\": \"Northwind.Templates.Inner\",\n      \"parentRouteKey\": \"home\",\n      \"navOrder\": 3,\n      \"inSitemap\": true,\n      \"container\": false,\n      \"variants\": {\n        \"en-US\": {\n          \"path\": \"/contact\",\n          \"title\": \"Contact Northwind Bikes\",\n          \"slug\": \"contact\",\n          \"designFile\": \"design/contact.html\",\n          \"sourceUrl\": \"https://northwind-bikes.example/contact\",\n          \"contentSource\": \"contact.md\"\n        }\n      }\n    }\n  ],\n  \"pageBuilder\": {\n    \"templates\": [\n      {\n        \"codeName\": \"Northwind.Templates.Home\",\n        \"displayName\": \"Home template\"\n      },\n      {\n        \"codeName\": \"Northwind.Templates.Inner\",\n        \"displayName\": \"Inner template\"\n      }\n    ],\n    \"sections\": [\n      {\n        \"codeName\": \"Northwind.Sections.SingleColumn\",\n        \"displayName\": \"Single column\"\n      }\n    ],\n    \"widgets\": [\n      {\n        \"codeName\": \"Northwind.Widgets.Hero\",\n        \"displayName\": \"Hero\"\n      },\n      {\n        \"codeName\": \"Northwind.Widgets.RichText\",\n        \"displayName\": \"Rich text\"\n      }\n    ]\n  },\n  \"designFiles\": [\n    {\n      \"archetype\": \"home\",\n      \"file\": \"design/home.html\",\n      \"locale\": \"en-US\"\n    },\n    {\n      \"archetype\": \"inner\",\n      \"file\": \"design/about.html\",\n      \"locale\": \"en-US\"\n    }\n  ],\n  \"contentModelDocs\": [\n    \"content-model.md\",\n    \"content-types.md\",\n    \"webpage-items.md\",\n    \"presentation-and-governance.md\"\n  ],\n  \"contentSource\": {\n    \"dir\": \"content_source\",\n    \"pageCount\": 3\n  },\n  \"localization\": {\n    \"enabled\": false,\n    \"mode\": \"none\",\n    \"slugPolicy\": \"none\",\n    \"languages\": []\n  },\n  \"expected\": {\n    \"pageItemsPerChannel\": {\n      \"NorthwindWeb\": 3\n    },\n    \"routesPerChannelLanguage\": {\n      \"NorthwindWeb|en-US\": 3\n    },\n    \"reusableItemsMin\": 3,\n    \"contentTypeCodeNames\": [\n      \"Northwind.Page\",\n      \"Northwind.Article\"\n    ],\n    \"taxonomyCodeNames\": [\n      \"northwind.section\"\n    ]\n  },\n  \"acceptance\": [\n    {\n      \"id\": \"A-02-01\",\n      \"text\": \"The solution builds with no errors after every change the stage makes.\",\n      \"gate\": \"build\",\n      \"severity\": \"blocker\"\n    },\n    {\n      \"id\": \"A-02-02\",\n      \"text\": \"The CI repository declares exactly one website channel NorthwindWeb with three published page items.\",\n      \"gate\": \"ci-xml\",\n      \"check\": \"pageItemCount(NorthwindWeb)==3\",\n      \"severity\": \"blocker\"\n    },\n    {\n      \"id\": \"A-02-03\",\n      \"text\": \"SEORouteKey is populated and unique on all three page items and matches the route keys home, about and contact.\",\n      \"gate\": \"ci-xml\",\n      \"check\": \"routeKeys==[home,about,contact]\",\n      \"severity\": \"blocker\"\n    },\n    {\n      \"id\": \"A-02-04\",\n      \"text\": \"Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all three.\",\n      \"gate\": \"smoke\",\n      \"severity\": \"blocker\"\n    },\n    {\n      \"id\": \"A-02-05\",\n      \"text\": \"Page copy comes from content items rather than widget properties, and no widget property carries a paragraph of design text.\",\n      \"gate\": \"judge\",\n      \"severity\": \"blocker\"\n    },\n    {\n      \"id\": \"A-02-06\",\n      \"text\": \"The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.\",\n      \"gate\": \"judge\",\n      \"severity\": \"minor\"\n    }\n  ],\n  \"invariantsFromPreviousStages\": [],\n  \"notes\": [\n    \"Hand-written fixture for the $0 dry run. Not produced by ingest; the design is three tiny self-contained pages.\"\n  ],\n  \"run\": {\n    \"runId\": \"<stamp>-demo\",\n    \"workspacePath\": \"<workspace>\",\n    \"projectName\": \"Demo\",\n    \"database\": \"Xbyk.Demo.<stamp>\"\n  }\n}\n"
+  },
+  "git": {
+    "tags": [
+      "stage-01-green"
+    ],
+    "commits": [
+      "chore: foundation scaffold (stage 01)"
+    ]
+  }
+}
