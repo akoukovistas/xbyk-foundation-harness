@@ -65,3 +65,10 @@ real-run parity for stages 04-06.
 ## Still open
 - Whether a Kentico license may be stored as a CI secret for a real provisioning job.
 - A sample of the Content Modeling MCP output; the canonical feedback MCP URL.
+
+## Port follow-ups found during parity (fix after real-run parity, M5)
+- D-02: switch page shards to the correct page list and re-record the affected goldens (POC #7).
+- Static gate: skip `claude-local-artifacts/` and gitignored paths (POC #11); a pinned-file edit, record it in provenance.
+- Preflight / `kfb doctor`: blocker when `vendor/design-validation/node_modules/playwright` or Chromium is missing (POC #11).
+- Dry runs: don't warn about missing transcripts for stub sessions.
+- Gate findings still print `node verify/gates/...` as their reproduce command; change with `kfb gate`.
