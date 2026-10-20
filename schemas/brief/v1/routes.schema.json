@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/routes.schema.json",
+  "title": "sitemap/routes.json - the pages the site has, independent of any content model",
+  "type": "object",
+  "required": ["schemaVersion", "routes"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["routeKey", "pageKey", "archetype", "parentRouteKey", "inSitemap", "container", "variants", "_prov"],
+        "properties": {
+          "routeKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/_-]*$" },
+          "pageKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "description": "Folder under content/pages/; the routeKey with '/' written as '--'" },
+          "archetype": { "type": "string", "minLength": 1, "description": "Open list; design/archetypes.json says how each is designed" },
+          "channel": { "type": "string" },
+          "pageType": { "type": "string", "description": "Hint from a source that already had a content model" },
+          "template": { "type": "string" },
+          "parentRouteKey": { "type": ["string", "null"] },
+          "navOrder": { "type": ["integer", "null"] },
+          "inSitemap": { "type": "boolean" },
+          "container": { "type": "boolean" },
+          "variants": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "provenance.schema.json#/$defs/culture" },
+            "additionalProperties": {
+              "type": "object",
+              "required": ["path", "title"],
+              "properties": {
+                "path": { "type": "string", "pattern": "^/" },
+                "title": { "type": "string" },
+                "slug": { "type": "string" },
+                "sourceUrl": { "type": "string", "format": "uri" },
+                "content": { "type": "string", "description": "Relative to content/pages/" },
+                "design": { "type": "string", "description": "Relative to design/reference/" },
+                "mode": { "type": "string", "enum": ["port", "translate"] }
+              }
+            }
+          },
+          "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+        }
+      }
+    }
+  }
+}

@@ -1718,6 +1718,12 @@
       "sha256": "0f70efd5c2469a428964f9139d37ec0d8d745985877bf9c9162d529eed0685df",
       "pinned": true
     },
+    "schemas/content-model.v1.schema.json": {
+      "source": "poc",
+      "from": "ingest/references/content-model.schema.json",
+      "sha256": "3462dc62e7ad6852f659a3fe8efa30ee45125bbc1e93a0ca302bfcd87a143a16",
+      "pinned": true
+    },
     "schemas/stage-spec.v1.schema.json": {
       "source": "poc",
       "from": "ingest/stage-spec.schema.json",

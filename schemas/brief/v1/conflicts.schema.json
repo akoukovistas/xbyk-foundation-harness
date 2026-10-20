@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/conflicts.schema.json",
+  "title": "readiness/CONFLICTS.json - places where two sources disagree; an unresolved one blocks readiness (R-11)",
+  "type": "object",
+  "required": ["schemaVersion", "conflicts"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "topic", "resolved"],
+        "properties": {
+          "id": { "type": "string" },
+          "topic": { "type": "string" },
+          "where": { "type": "string" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "resolved": { "type": "boolean" },
+          "resolution": { "type": "string" }
+        }
+      }
+    }
+  }
+}

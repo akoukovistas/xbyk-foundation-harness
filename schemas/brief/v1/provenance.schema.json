@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/provenance.schema.json",
+  "title": "_prov: where one brief entry came from and how far it can be trusted, plus shared definitions",
+  "$defs": {
+    "prov": {
+      "type": "object",
+      "required": ["source", "method", "confidence"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "description": "A sources[].id from brief.json, or 'human' for an owner edit" },
+        "ref": { "type": "string", "description": "Where inside the source: a path, a JSON pointer, a Figma node id" },
+        "method": { "type": "string", "enum": ["deterministic", "agentic", "human"] },
+        "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+        "verified": { "type": "boolean" },
+        "placeholder": { "type": "boolean", "description": "The source itself marks this entry as placeholder copy" },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "culture": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

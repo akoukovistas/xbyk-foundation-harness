@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xbyk.dev/schemas/design-content-model-v1.json",
+  "title": "Xperience content model",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "knowledge", "requirements", "reusableFieldSchemas", "taxonomies", "contentTypes", "relationships", "pageBuilder", "rationale", "evidence"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "proposed-content-model" },
+    "knowledge": { "type": "object", "required": ["skill", "version", "officialSources"] },
+    "requirements": { "type": "object", "required": ["businessGoals", "audiences", "journeys", "approach", "channels", "languages", "assumptions", "exclusions"] },
+    "reusableFieldSchemas": { "type": "array" },
+    "taxonomies": { "type": "array" },
+    "contentTypes": { "type": "array", "minItems": 1 },
+    "relationships": { "type": "array" },
+    "pageBuilder": { "type": "object", "required": ["templates", "sections", "widgets"] },
+    "rationale": { "type": "array" },
+    "evidence": { "type": "array" }
+  },
+  "additionalProperties": true
+}

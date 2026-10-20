@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kfb/brief/v1/brief.schema.json",
+  "title": "brief.json - the foundation brief manifest",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "project", "sources", "sections", "features"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "foundation-brief" },
+    "project": {
+      "type": "object",
+      "required": ["brand", "prefix", "slug"],
+      "properties": {
+        "brand": { "type": "string", "minLength": 1 },
+        "prefix": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]{1,20}$", "description": "Project name and content-type namespace" },
+        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,40}$" },
+        "sourceUrl": { "type": "string", "format": "uri", "description": "Optional: Figma- or codebase-only briefs have none" },
+        "primaryLanguage": { "$ref": "provenance.schema.json#/$defs/culture" }
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "description": "Summary of sources/SOURCES.json",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "kind": { "type": "string", "description": "Adapter kind: poc-run, demo-cli, content-model, markdown, figma, codebase, notes, ..." },
+          "mode": { "type": "string" }
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "description": "One entry per brief section; status is what prepare left there",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["missing", "present", "precompiled"] },
+          "sha256": { "$ref": "provenance.schema.json#/$defs/sha256" },
+          "_prov": { "$ref": "provenance.schema.json#/$defs/prov" }
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "description": "Open list of feature packs this brief asks for; their data lives in features/<id>/pack.json",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "precompiled": {
+      "type": "object",
+      "description": "Set by a passthrough prepare: compiled/stages came ready-made from a POC run and compile only re-checks it",
+      "required": ["source", "stages"],
+      "properties": {
+        "source": { "type": "string" },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stageId", "sha256"],
+            "properties": {
+              "stageId": { "type": "string" },
+              "sha256": { "$ref": "provenance.schema.json#/$defs/sha256" },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "description": "Written by kfb ready; excluded from the brief hash",
+      "required": ["verdict", "briefHash"],
+      "properties": {
+        "verdict": { "type": "string", "enum": ["ready", "ready-with-warnings", "not-ready"] },
+        "briefHash": { "$ref": "provenance.schema.json#/$defs/sha256" },
+        "checkedAt": { "type": "string" }
+      }
+    }
+  }
+}
