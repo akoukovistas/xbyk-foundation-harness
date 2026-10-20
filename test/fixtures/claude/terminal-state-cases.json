@@ -1,0 +1,358 @@
+{
+  "$comment": "Get-TerminalStateClass cases, one per Pester It in the POC's scripts/tests/claude.Tests.ps1 (same names, same order). 'result' holds the fields New-Result sets over baseResult; null means no result record (-ClaudeResult $null). 'input' holds the other parameters. 'source' is the POC test's comment.",
+  "baseResult": {
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "terminal_reason": "completed",
+    "total_cost_usd": 0.42
+  },
+  "cases": [
+    {
+      "name": "classifies a clean run as completed",
+      "input": {
+        "exitCode": 0
+      },
+      "result": {},
+      "expected": "completed"
+    },
+    {
+      "name": "puts the idle watchdog ahead of everything else when the session never answered",
+      "input": {
+        "idleTimedOut": true,
+        "timedOut": true
+      },
+      "result": null,
+      "expected": "idle-timeout"
+    },
+    {
+      "name": "keeps a session that answered cleanly and then lingered on a background task as completed",
+      "source": "Run 20261012-114844, 02.3: all 39 pages published, then \"a background poller will notify me\" until the watchdog.",
+      "input": {
+        "idleTimedOut": true,
+        "exitCode": -1
+      },
+      "result": {
+        "result": "The pages are done: templates assigned, all 39 published. A background poller will notify me once the site stops."
+      },
+      "expected": "completed"
+    },
+    {
+      "name": "keeps an idle-killed session whose answer was an error as idle-timeout",
+      "input": {
+        "idleTimedOut": true,
+        "exitCode": -1
+      },
+      "result": {
+        "is_error": true,
+        "terminal_reason": ""
+      },
+      "expected": "idle-timeout"
+    },
+    {
+      "name": "classifies a wall-clock kill as timeout",
+      "input": {
+        "timedOut": true
+      },
+      "result": null,
+      "expected": "timeout"
+    },
+    {
+      "name": "trusts terminal_reason over the exit code",
+      "source": "The model call that crossed the cap still ran, so the CLI exits 1 with a full result.",
+      "input": {
+        "exitCode": 1
+      },
+      "result": {
+        "terminal_reason": "budget_exhausted"
+      },
+      "expected": "budget-exhausted"
+    },
+    {
+      "name": "classifies an exhausted budget from the result text",
+      "input": {
+        "exitCode": 1
+      },
+      "result": {
+        "terminal_reason": "",
+        "is_error": true,
+        "result": "Stopped: budget limit reached."
+      },
+      "expected": "budget-exhausted"
+    },
+    {
+      "name": "classifies a usage limit as rate-limit",
+      "input": {
+        "exitCode": 1
+      },
+      "result": {
+        "terminal_reason": "",
+        "is_error": true,
+        "result": "Claude AI usage limit reached"
+      },
+      "expected": "rate-limit"
+    },
+    {
+      "name": "classifies a rate_limit_event stream plus an error as rate-limit",
+      "input": {
+        "exitCode": 1,
+        "rateLimitEventCount": 3
+      },
+      "result": {
+        "terminal_reason": "",
+        "is_error": true,
+        "result": "stopped"
+      },
+      "expected": "rate-limit"
+    },
+    {
+      "name": "classifies an overlong prompt as context-overflow",
+      "input": {
+        "exitCode": 1
+      },
+      "result": {
+        "terminal_reason": "",
+        "is_error": true,
+        "result": "prompt is too long: 250000 tokens"
+      },
+      "expected": "context-overflow"
+    },
+    {
+      "name": "classifies repeated denials as permission, even on a clean exit",
+      "source": "A denial does not fail the run; the model just carries on without the tool.",
+      "input": {
+        "exitCode": 0,
+        "repeatedPermissionDenialCount": 2
+      },
+      "result": {
+        "terminal_reason": ""
+      },
+      "expected": "permission"
+    },
+    {
+      "name": "classifies repeated denials as permission when the result says the work was blocked",
+      "source": "Run 20260912-001303: exit 0, terminal_reason completed, six denials and nothing produced.",
+      "input": {
+        "exitCode": 0,
+        "repeatedPermissionDenialCount": 3
+      },
+      "result": {
+        "result": "I have to stop here and report a blocker: nothing in this work package could actually be executed. Every command was denied by the permission layer, with no approval surface in this session."
+      },
+      "expected": "permission"
+    },
+    {
+      "name": "keeps a cleanly completed session with a substantive result as completed despite repeated denials",
+      "source": "Run 20260912-063627, 02.3: the content builder was denied its wait loops after finishing its own work.",
+      "input": {
+        "exitCode": 0,
+        "repeatedPermissionDenialCount": 3
+      },
+      "result": {
+        "result": "Content work is done; the rest is blocked on the code package. Created (all published in en-US): Northwind.Article x3, Northwind.Page x3."
+      },
+      "expected": "completed"
+    },
+    {
+      "name": "keeps a clean completion that reports a refused command it worked around as completed",
+      "source": "Run 20261012-114844, 02.1: two denials, model built, and the summary said so honestly.",
+      "input": {
+        "exitCode": 0,
+        "repeatedPermissionDenialCount": 0
+      },
+      "result": {
+        "result": "The content model is built. Two commands were refused because this session can't approve permission prompts: an inline Python script (I used Grep instead) and one combined command (I re-ran it as two)."
+      },
+      "expected": "completed"
+    },
+    {
+      "name": "keeps a long clean session that names a few refusals it worked around as completed",
+      "source": "thetasite run 2, 02.2: 7 Bash denials in 435 turns, all work done, the summary said \"denied by the permission rules\".",
+      "input": {
+        "exitCode": 0,
+        "repeatedPermissionDenialCount": 1
+      },
+      "result": {
+        "num_turns": 435,
+        "permission_denials": [
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 1"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 2"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 3"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 4"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 5"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 6"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "python -c 7"
+            }
+          }
+        ],
+        "result": "Built the code package. Blocked actions: a python -c one-liner, cp, shell loops and rm were denied by the permission rules; I used small node scripts instead."
+      },
+      "expected": "completed"
+    },
+    {
+      "name": "still calls a short session mostly made of refusals permission-blocked",
+      "input": {
+        "exitCode": 0,
+        "repeatedPermissionDenialCount": 1
+      },
+      "result": {
+        "num_turns": 14,
+        "permission_denials": [
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "x 1"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "x 2"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "x 3"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "x 4"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "x 5"
+            }
+          },
+          {
+            "tool_name": "Bash",
+            "tool_input": {
+              "command": "x 6"
+            }
+          }
+        ],
+        "result": "Every command I tried was denied by the permission layer; I could not build the model."
+      },
+      "expected": "permission"
+    },
+    {
+      "name": "classifies a run that did not finish cleanly and reports a permission prompt as permission",
+      "input": {
+        "exitCode": 1
+      },
+      "result": {
+        "is_error": true,
+        "terminal_reason": "",
+        "result": "Stopped: every write needs a permission prompt nobody can answer."
+      },
+      "expected": "permission"
+    },
+    {
+      "name": "classifies a session that reports hitting its USD budget as budget-exhausted, even on a clean exit",
+      "source": "Run 20260912-063627, 02.2: 17.87 of an 18 USD cap, terminal_reason completed, code written but never built.",
+      "input": {
+        "exitCode": 0,
+        "maxBudgetUsd": 18
+      },
+      "result": {
+        "total_cost_usd": 17.87,
+        "result": "I've hit the session's USD budget ($18), so I have to stop here and report where things stand rather than continue."
+      },
+      "expected": "budget-exhausted"
+    },
+    {
+      "name": "keeps a clean completion far below its cap whose answer talks about a budget cap as completed",
+      "source": "Run 20261019-080906-gammasite, ingest P2-verifier-02: 1.20 of a 100 USD cap, a full verdict, scored budget-exhausted.",
+      "input": {
+        "exitCode": 0,
+        "maxBudgetUsd": 100
+      },
+      "result": {
+        "total_cost_usd": 1.2,
+        "result": "A mirror budget cap is a pipeline failure, not a scope decision."
+      },
+      "expected": "completed"
+    },
+    {
+      "name": "keeps a clean completion whose answer talks about a 503 or a connection error as completed",
+      "source": "Run 20260912-084814, stage 05 delta: a document about the geocoder's failure modes was scored api-error.",
+      "input": {
+        "exitCode": 0
+      },
+      "result": {
+        "result": "Nominatim may answer 503 under load; the widget shows the documented empty state on a connection error and never retries in the request."
+      },
+      "expected": "completed"
+    },
+    {
+      "name": "still classifies an error result that names a 503 as api-error",
+      "input": {
+        "exitCode": 1
+      },
+      "result": {
+        "terminal_reason": "",
+        "is_error": true,
+        "result": "API Error: 503 Service Unavailable"
+      },
+      "expected": "api-error"
+    },
+    {
+      "name": "classifies a transport failure as api-error",
+      "input": {
+        "exitCode": 1,
+        "stdErrText": "fetch failed: ECONNRESET"
+      },
+      "result": {
+        "terminal_reason": "",
+        "is_error": true,
+        "result": "stopped"
+      },
+      "expected": "api-error"
+    },
+    {
+      "name": "says unknown when there is nothing to go on",
+      "input": {
+        "exitCode": 1
+      },
+      "result": null,
+      "expected": "unknown"
+    }
+  ]
+}
