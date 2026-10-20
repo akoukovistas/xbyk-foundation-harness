@@ -13,18 +13,7 @@ import { parseArgs } from 'node:util';
 
 import { REPO_ROOT } from '../provenance.ts';
 import { normaliseRun, serialiseRecord } from './normalise.ts';
-
-export interface Scenario {
-  id: string;
-  summary: string;
-  args: string[];
-  env?: Record<string, string>;
-  expectExit: number;
-}
-
-export async function loadScenarios(): Promise<Scenario[]> {
-  return JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'scenarios.json'), 'utf8')) as Scenario[];
-}
+import { loadScenarios } from './scenarios.ts';
 
 function newestRunDir(runsRoot: string, since: number): string {
   const candidates = readdirSync(runsRoot)

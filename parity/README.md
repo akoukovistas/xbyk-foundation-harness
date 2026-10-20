@@ -35,6 +35,7 @@ git clone <your clone of the internal POC> C:\repos\poc-baseline && git -C C:\re
 $env:XBYK_LICENSE_FILE = '<path to license.txt>'
 node tools/parity/record-poc.ts success
 node tools/parity/compare.ts parity/goldens/success.json <another record>
+node tools/parity/record-node.ts success          # the Node harness, compared with the golden
 ```
 
 The normaliser is trusted only while two POC runs of the same scenario compare equal (the self-test). Differences the
