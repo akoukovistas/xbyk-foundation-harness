@@ -1,0 +1,29 @@
+{
+  "name": "{{PROJECT_SLUG}}-web-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Front-end toolchain for {{PROJECT_NAME}}.Web - the TailwindCSS build plus the Playwright and axe accessibility suites.",
+  "scripts": {
+    "setup": "npm install && npm run setup:browsers",
+    "setup:browsers": "playwright install chromium",
+    "css:build": "tailwindcss --input {{PROJECT_NAME}}.Web/Assets/css/site.css --output {{PROJECT_NAME}}.Web/wwwroot/css/{{PROJECT_SLUG}}.css --minify",
+    "css:watch": "tailwindcss --input {{PROJECT_NAME}}.Web/Assets/css/site.css --output {{PROJECT_NAME}}.Web/wwwroot/css/{{PROJECT_SLUG}}.css --watch",
+    "test": "npm run test:e2e",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test --project=\"* accessibility\"",
+    "axe": "node tests/e2e/run-axe-cli.mjs",
+    "axe:design-baseline": "node tests/e2e/run-axe-cli.mjs --design-baseline"
+  },
+  "devDependencies": {
+    "@axe-core/cli": "4.13.0",
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/cli": "4.3.3",
+    "tailwindcss": "4.3.3",
+    "chromedriver": "151.0.5"
+  },
+  "overrides": {
+    "chromedriver": "151.0.5"
+  }
+}

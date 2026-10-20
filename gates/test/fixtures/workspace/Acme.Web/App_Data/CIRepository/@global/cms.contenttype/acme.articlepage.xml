@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contenttype>
+  <ClassContentTypeType>Website</ClassContentTypeType>
+  <ClassDisplayName>Article page</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="Article" columnsize="800" columntype="longtext" enabled="true" guid="00000004-0000-4000-8000-000000000004" visible="true">
+        <properties>
+          <fieldcaption>Article</fieldcaption>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>00000005-0000-4000-8000-000000000005</ClassGUID>
+  <ClassName>Acme.ArticlePage</ClassName>
+  <ClassTableName>Acme_ArticlePage</ClassTableName>
+  <ClassType>Content</ClassType>
+</cms.contenttype>

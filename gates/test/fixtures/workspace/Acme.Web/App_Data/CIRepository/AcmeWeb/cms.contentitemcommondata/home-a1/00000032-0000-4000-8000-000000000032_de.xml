@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>Home-a1</CodeName>
+    <GUID>0000001b-0000-4000-8000-00000000001b</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>de</CodeName>
+    <GUID>000003eb-0000-4000-8000-0000000003eb</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataGUID>00000032-0000-4000-8000-000000000032</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemCommonDataVisualBuilderTemplateConfiguration>
+<![CDATA[
+{
+  "identifier": "Acme.Templates.Home",
+  "properties": null,
+  "fieldIdentifiers": null
+}
+]]>
+  </ContentItemCommonDataVisualBuilderTemplateConfiguration>
+  <ContentItemCommonDataVisualBuilderWidgets>
+<![CDATA[
+{
+  "editableAreas": [
+    {
+      "identifier": "content",
+      "sections": [
+        {
+          "identifier": "00000034-0000-4000-8000-000000000034",
+          "type": "Acme.Sections.Plain",
+          "properties": {},
+          "zones": [
+            {
+              "identifier": "00000035-0000-4000-8000-000000000035",
+              "widgets": [
+                {
+                  "identifier": "00000036-0000-4000-8000-000000000036",
+                  "type": "Acme.Widgets.HeroBanner",
+                  "variants": [
+                    {
+                      "identifier": "00000037-0000-4000-8000-000000000037",
+                      "properties": {
+                        "variant": "split",
+                        "showBreadcrumb": true,
+                        "selectedItem": [
+                          {
+                            "identifier": "00000bba-0000-4000-8000-000000000bba"
+                          }
+                        ],
+                        "eyebrow": "Home"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+]]>
+  </ContentItemCommonDataVisualBuilderWidgets>
+  <SEOCanonicalUrl />
+  <SEODescription>Acme Ltd — einfach konstruiert — Acme Ltd</SEODescription>
+  <SEOExcludeFromSitemap>False</SEOExcludeFromSitemap>
+  <SEONoIndex>False</SEONoIndex>
+  <SEORouteKey>
+    <![CDATA[home]]>
+  </SEORouteKey>
+  <SEOTitle>Acme Ltd — einfach konstruiert</SEOTitle>
+</cms.contentitemcommondata>

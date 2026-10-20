@@ -1,0 +1,11 @@
+{
+  "generatedBy": "hand-written fixture (no crawl ran)",
+  "assetBudgetMb": 0,
+  "assets": [],
+  "dropped": [
+    {
+      "sourceUrl": "https://northwind-bikes.example/img/workshop.jpg",
+      "reason": "fixture: the demo design is deliberately text-only, so no binary is carried into the dry run"
+    }
+  ]
+}

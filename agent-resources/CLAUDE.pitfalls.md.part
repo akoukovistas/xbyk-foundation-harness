@@ -1,0 +1,86 @@
+## Pitfalls
+
+Every one fails **silently**: it builds, it returns 200, and it does not work.
+
+- **Build and run only through `pwsh -File tools/Restart-Site.ps1`.** A running site holds
+  `bin/**/{{PREFIX}}.Web.dll`, so a bare `dotnet build` fails with MSB3021/MSB3027.
+- **A captured launcher pipe never closes.** `pwsh -File tools/Start-Site.ps1` (and `Restart-Site.ps1`, and `verify.ps1`
+  with the `boot` gate) returns to a caller only when the site exits, because the host inherits its output pipe. Run
+  them with `> claude-local-artifacts/<name>.log 2>&1` and read the file; the koukovistas compose package lost fifty minutes to this.
+  Not `*>`: in Bash the `*` expands to file names and the script fails on `CLAUDE.md` as an argument.
+- **This session has no approval surface.** Anything outside the settings' allow list is denied on the spot and
+  must not be retried: reads outside this workspace (the harness repository, its run evidence, `%TEMP%`), shell
+  loops, and multi-line `node -e` or `pwsh -Command` scripts. Read a background command's output with `TaskOutput`,
+  save a script as a file under `claude-local-artifacts/` and run the file, and redirect long output to
+  `claude-local-artifacts/<name>.log`. A fix brief's log and reproduce paths are inside the workspace for this reason.
+- **Your session ends when your turn ends.** Nothing will ever notify a headless session, so never finish a
+  turn "waiting for" a background task, a poller or another package; the process sits idle until the watchdog
+  kills it. Wait in the foreground with a bounded check (`pwsh -File tools/Get-SiteStatus.ps1`), or finish
+  what you own and say what is left for the next package.
+- **Never `dotnet run --urls`.** Kentico parses the application's own command line and rejects unknown
+  options; bindings come from `ASPNETCORE_URLS` with `--no-launch-profile`.
+- **A channel is matched by host *including port*.** A request to any other origin resolves no channel
+  and 404s every route — so a channel that 404s entirely is a missing binding, not missing content.
+- **A new channel's root scope allows nothing.** Widen it first, or page creation has no content type
+  available and says nothing. **A page created through the API lands first among its siblings** and its
+  order is neither settable in that call nor readable back, so follow every create with a move. **A page
+  without a page template renders a 500** ("does not have a page template assigned") no matter what code
+  exists: pass `pageTemplateId` when creating it, or set it afterwards with `PATCH
+  v1/web-pages/{id}/language/{lang}` `{ "pageTemplateId": "..." }` — the PATCH endpoints are JSON merge
+  patch (`application/merge-patch+json`; `application/json` gets a 415), then add the section and widgets.
+- **After any content change**: stop the site, `dotnet run --no-build --no-launch-profile --kxp-ci-store`,
+  and leave the changed files under `App_Data/CIRepository`. Continuous Integration serialization is
+  disabled on writes, so without this the next stage starts from stale content.
+- **Codegen**: `--type` and `--skip-confirmation` are both required; `--namespace` is required for
+  reusable field schemas and harmful on content types; the generator prints its error and still exits 0,
+  so read the output, not the exit code. Use `pwsh -File scripts/regen-models.ps1`, never hand-edit
+  `*.generated.cs`, and edit `Program.cs` after codegen rather than before.
+- **Six lists per new page type**: Page Builder options, navigation, sitemap, structured data, the
+  search index definition and the indexing strategy. None errors. `RegistrationCompletenessTests` is
+  what tells you which one you missed.
+- **Two namespaces the docs' snippets get wrong for this version**: `TemplateViewModel` is in
+  `Kentico.Content.Web.Mvc.PageBuilder` (not `Kentico.PageBuilder.Web.Mvc.PageTemplates`) and
+  `IWebPageDataContextRetriever` is in `Kentico.Content.Web.Mvc` (not `.Routing`). Both surface only as CS0246 at
+  the first build, so run `pwsh -File tools/Restart-Site.ps1` after the first component, not after the last.
+- **A `.resx` next to a `.cs` of the same base name is embedded under that class's name**, not its folder: with
+  `Resources/SharedResources.cs` (namespace `{{PREFIX}}.Web`) beside `Resources/SharedResources.resx`, the manifest
+  resource is `{{PREFIX}}.Web.SharedResources.resources`, while `AddLocalization(o => o.ResourcesPath = "Resources")`
+  looks for `{{PREFIX}}.Web.Resources.SharedResources` — every `IStringLocalizer` lookup then returns its own key
+  ("Site.Name", "Footer.Address") with no error. Keep the marker class out of the `Resources` folder, or drop
+  `ResourcesPath`, or set `<EmbeddedResourceUseDependentUponConvention>false</...>`; then check one string in a browser.
+- **A `required` field on a reusable field schema is a `NOT NULL` column in `CMS_ContentItemCommonData`**, the one table
+  every content item of every type shares, so creating any item of any other type fails outright. Keep schema fields
+  optional; a value that must be present is set in the create call and checked by a gate, not by the column.
+- **The Development-mode error page echoes the request headers, `Authorization: Bearer <management secret>` included.**
+  Never paste an error body into a doc, a commit message, a test or a prompt; quote the exception message alone.
+- **Every controller action needs an explicit `[HttpGet]`/`[HttpPost]`.** An action without one makes the Management API's
+  OpenAPI generator throw ("Ambiguous HTTP method for action"), the Management MCP then offers zero tools, and every later
+  session and the `mcp` gate fail while the site itself keeps answering 200. Check `/kentico-api/management/v1/openapi.json`
+  after adding any controller.
+- **Page metadata goes through the platform's metadata service, not `ViewData`**, which does not
+  survive a template result — the symptom is a fallback title and all-null structured data.
+- **Resolve internal URLs.** The platform's relative path is the tilde form (`~/about`); composing it
+  in code yields `https://host~/about` in sitemaps, canonical tags and search results.
+- **Lucene**: add the package and `AddKenticoLucene(...)` in one change or the application will not
+  boot; set `SetAnalyzerLuceneVersion(LuceneVersion.LUCENE_48)`; declare index, strategy and analyzer
+  names as `const` (they are persisted as data, and a rename detaches the index in silence); never call
+  `GetIndex(` while provisioning — it caches a miss for ten minutes; recreate an index whose definition
+  changed rather than editing it. See `.harness/reference/05-integrations/lucene-pattern.md`.
+- **`{{PREFIX}}.Admin` needs `[assembly: AssemblyDiscoverable]`.** A class library does not get it from
+  `AddKentico`, and without it every `.resx` is valid and none is ever read.
+- **A hover dropdown must touch its trigger.** A `margin-top` (`mt-2`) between the trigger and the panel is a strip
+  where neither is hovered, so the menu closes on the way down to it (eventsite). Put the gap inside the panel as
+  padding, or keep the menu open for ~200 ms after the pointer leaves. **The header must fit at every desktop width**:
+  check 1024, 1280 and 1440 px for wrapped labels and overlapping buttons, and switch to the mobile menu at the source
+  site's own breakpoint (its design mirror shows it), not at a framework default.
+- **Build only the chrome the source has.** A theme toggle, a breadcrumb bar, a back-to-top button or a search icon
+  the live site does not show is a visible difference, not a bonus (eventsite got a dark-mode toggle and a
+  breadcrumb bar it never had). Structured data in the page head is not chrome and may stay.
+- **Links back to the source site are bugs.** Copy carries absolute links to the live site; one to a page this build
+  serves becomes the local path, one to a staging host (`stg.`, `staging.`, `dev.`) becomes the public host or the
+  local page. The smoke gate's `sourceLinks` check blocks both.
+- **A 200 is not evidence.** A page can return 200 with invisible headings, another page's title, or
+  the fallback language's content. Nothing is done until it has been rendered in a browser, its
+  computed styles read, and `pwsh -File scripts/verify.ps1` is green.
+- **Subagents inherit neither this session's MCP servers nor any plugin skill.** Pass them content and
+  file paths, never a pointer to a tool they cannot reach; `pwsh -File tools/Invoke-ManagementApi.ps1` is the content API a subagent can actually use.

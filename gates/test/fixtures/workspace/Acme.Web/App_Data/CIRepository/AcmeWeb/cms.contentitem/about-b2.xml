@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemChannelID>
+    <CodeName>AcmeWeb</CodeName>
+    <GUID>000007d1-0000-4000-8000-0000000007d1</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </ContentItemChannelID>
+  <ContentItemContentTypeID>
+    <CodeName>Acme.StandardContentPage</CodeName>
+    <GUID>0000003a-0000-4000-8000-00000000003a</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>0000001c-0000-4000-8000-00000000001c</ContentItemGUID>
+  <ContentItemIsReusable>False</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>About-b2</ContentItemName>
+</cms.contentitem>

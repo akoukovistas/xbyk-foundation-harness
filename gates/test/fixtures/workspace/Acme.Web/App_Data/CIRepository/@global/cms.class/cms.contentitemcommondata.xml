@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.class>
+  <ClassDisplayName>Content item common data</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field allowempty="true" column="SEORouteKey" columnsize="200" columntype="text" enabled="true" guid="0000000c-0000-4000-8000-00000000000c" visible="true">
+        <properties>
+          <fieldcaption>Route key</fieldcaption>
+        </properties>
+      </field>
+      <field allowempty="true" column="SEOTitle" columnsize="200" columntype="text" enabled="true" guid="0000000d-0000-4000-8000-00000000000d" visible="true">
+        <properties>
+          <fieldcaption>SEO title</fieldcaption>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassName>cms.contentitemcommondata</ClassName>
+  <ClassType>System</ClassType>
+</cms.class>

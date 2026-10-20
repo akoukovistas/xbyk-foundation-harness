@@ -1,0 +1,9 @@
+:root{--ink:#14243A;--primary:#B63A16}
+body{font-family:"Inter Tight","Helvetica Neue",sans-serif;color:#14243A;background:#F6F7F9}
+h1{font-family:"Inter Tight",sans-serif;color:#B63A16}
+h2{color:#14243A}
+.container{max-width:1200px;margin:0 auto}
+.button{background:#B63A16;color:#FFFFFF}
+.card{background:#E7EAF0;border:1px solid #566170}
+.badge{background:#F2A83A;color:#111827}
+.footer{background:#14243A;color:#E7EAF0}

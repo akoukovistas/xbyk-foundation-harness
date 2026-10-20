@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemContentTypeID>
+    <CodeName>Acme.HeroBanner</CodeName>
+    <GUID>00000015-0000-4000-8000-000000000015</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>00000bba-0000-4000-8000-000000000bba</ContentItemGUID>
+  <ContentItemIsReusable>True</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>HeroHomeBanner</ContentItemName>
+</cms.contentitem>

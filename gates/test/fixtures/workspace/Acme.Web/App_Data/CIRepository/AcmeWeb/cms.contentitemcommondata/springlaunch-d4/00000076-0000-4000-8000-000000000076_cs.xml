@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>SpringLaunch-d4</CodeName>
+    <GUID>0000001e-0000-4000-8000-00000000001e</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>cs</CodeName>
+    <GUID>000003ea-0000-4000-8000-0000000003ea</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataGUID>00000076-0000-4000-8000-000000000076</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemCommonDataVisualBuilderTemplateConfiguration>
+<![CDATA[
+{
+  "identifier": "Acme.Templates.Article",
+  "properties": null,
+  "fieldIdentifiers": null
+}
+]]>
+  </ContentItemCommonDataVisualBuilderTemplateConfiguration>
+  <ContentItemCommonDataVisualBuilderWidgets>
+<![CDATA[
+{
+  "editableAreas": [
+    {
+      "identifier": "content",
+      "sections": [
+        {
+          "identifier": "00000078-0000-4000-8000-000000000078",
+          "type": "Acme.Sections.Plain",
+          "properties": {},
+          "zones": [
+            {
+              "identifier": "00000079-0000-4000-8000-000000000079",
+              "widgets": [
+                {
+                  "identifier": "0000007a-0000-4000-8000-00000000007a",
+                  "type": "Acme.Widgets.HeroBanner",
+                  "variants": [
+                    {
+                      "identifier": "0000007b-0000-4000-8000-00000000007b",
+                      "properties": {
+                        "variant": "split",
+                        "showBreadcrumb": true,
+                        "selectedItem": [
+                          {
+                            "identifier": "00000bb9-0000-4000-8000-000000000bb9"
+                          }
+                        ],
+                        "eyebrow": "Spring launch"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+]]>
+  </ContentItemCommonDataVisualBuilderWidgets>
+  <SEOCanonicalUrl />
+  <SEODescription>Jarní uvedení — Acme Ltd</SEODescription>
+  <SEOExcludeFromSitemap>False</SEOExcludeFromSitemap>
+  <SEONoIndex>False</SEONoIndex>
+  <SEORouteKey>
+    <![CDATA[news/spring-launch]]>
+  </SEORouteKey>
+  <SEOTitle>Jarní uvedení</SEOTitle>
+</cms.contentitemcommondata>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemlanguagemetadata>
+  <ContentItemLanguageMetadataContentItemID>
+    <CodeName>Home-a1</CodeName>
+    <GUID>0000001b-0000-4000-8000-00000000001b</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemLanguageMetadataContentItemID>
+  <ContentItemLanguageMetadataContentLanguageID>
+    <CodeName>cs</CodeName>
+    <GUID>000003ea-0000-4000-8000-0000000003ea</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemLanguageMetadataContentLanguageID>
+  <ContentItemLanguageMetadataDisplayName>Acme Ltd — jednoduše navrženo</ContentItemLanguageMetadataDisplayName>
+  <ContentItemLanguageMetadataGUID>00000031-0000-4000-8000-000000000031</ContentItemLanguageMetadataGUID>
+  <ContentItemLanguageMetadataLatestVersionStatus>2</ContentItemLanguageMetadataLatestVersionStatus>
+</cms.contentitemlanguagemetadata>

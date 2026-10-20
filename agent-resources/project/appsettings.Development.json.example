@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Copy this file to appsettings.Development.json and fill in the values.",
+    "That file is gitignored: it holds machine-specific secrets and must never be committed.",
+    "CMSHashStringSalt is written by dotnet kentico-xperience-dbmanager when it creates the",
+    "database. It signs URLs and macros, so it must NOT change once content exists.",
+    "The same three values are also in .harness/secrets.json, which the harness owns."
+  ],
+  "CMSHashStringSalt": "<the GUID dbmanager used when creating the database>",
+  "ConnectionStrings": {
+    "CMSConnectionString": "Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=<database>;Integrated Security=True;Persist Security Info=False;Connect Timeout=60;Encrypt=False;Current Language=English;"
+  },
+  "ManagementApi": {
+    "Secret": "<32+ character secret; only used in Development>"
+  }
+}

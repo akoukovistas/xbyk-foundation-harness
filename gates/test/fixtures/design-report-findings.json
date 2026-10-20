@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-09-11T12:00:00.000Z",
+  "tool": { "name": "design-validation", "version": "1.0.0" },
+  "comparison": {
+    "name": "about",
+    "design": { "source": "build_resources/html_design/design/about.html" },
+    "live": { "url": "http://localhost:5099/about", "httpStatus": 200 },
+    "language": { "requested": "en", "detected": "en", "fallbackSuspected": false }
+  },
+  "summary": {
+    "totals": { "findings": 3, "content": 1, "structure": 1, "style": 1 },
+    "bySeverity": { "high": 3, "medium": 0, "low": 0 },
+    "headline": "3 differences found (1 likely content, 1 likely serving, 1 likely styling)."
+  },
+  "findings": [
+    {
+      "id": "F001",
+      "category": "structure",
+      "severity": "high",
+      "title": "Block from the design is missing on the live page",
+      "design": { "selector": "main > section:nth-of-type(2)", "value": "Our workshop" },
+      "live": null,
+      "expected": "Our workshop",
+      "actual": null,
+      "classificationHint": "serving",
+      "classificationReason": "A whole block from the design is absent.",
+      "details": { "kind": "missing-block" }
+    },
+    {
+      "id": "F002",
+      "category": "content",
+      "severity": "high",
+      "title": "Text differs",
+      "design": { "selector": "main h1", "value": "About Acme" },
+      "live": { "selector": "main h1", "value": "Lorem ipsum" },
+      "expected": "About Acme",
+      "actual": "Lorem ipsum",
+      "classificationHint": "content",
+      "classificationReason": "Only the value differs.",
+      "details": { "kind": "text-mismatch" }
+    },
+    {
+      "id": "F003",
+      "category": "style",
+      "severity": "high",
+      "title": "Computed style differs",
+      "design": { "selector": "main h1", "value": "48px" },
+      "live": { "selector": "main h1", "value": "40px" },
+      "expected": "48px",
+      "actual": "40px",
+      "classificationHint": "styling",
+      "classificationReason": "Only computed CSS differs.",
+      "details": { "kind": "style-delta" }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+using System;
+
+using CMS.Base;
+
+using {{PROJECT_NAME}}.Web.Hosting;
+
+using Kentico.Content.Web.Mvc;
+using Kentico.Content.Web.Mvc.Routing;
+using Kentico.PageBuilder.Web.Mvc;
+using Kentico.Web.Mvc;
+using Kentico.Xperience.ManagementApi;
+
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddKentico(features =>
+{
+    // No ContentTypeNames yet: with the list omitted, Page Builder is available to every page
+    // type. Once the list is set, a page type that is not in it is invisible to Page Builder and
+    // the only symptom is "Page Builder is not enabled for content type 'X'" on a configuration
+    // read - see the trap in CLAUDE.md before adding it.
+    features.UsePageBuilder();
+
+    // Content tree-based routing - pages resolve from their position in the tree.
+    features.UseWebPageRouting();
+});
+
+// The management API has basic auth and no authorization model, so it is only ever registered for
+// local development. The secret lives in appsettings.Development.json (gitignored), never in source.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddKenticoManagementApi(options =>
+    {
+        options.Secret = builder.Configuration["ManagementApi:Secret"]
+            ?? throw new InvalidOperationException(
+                "ManagementApi:Secret is not configured. Add it to appsettings.Development.json (min. 32 characters).");
+
+        // Asset uploads are read from a server-local directory, so the harness copies the design
+        // assets here and content sessions can bind them without streaming bytes through a prompt.
+        options.AssetUploadDirectoryPath = CMS.IO.Path.Combine(builder.Environment.ContentRootPath, "App_Data", "UploadedAssets");
+    });
+
+    // The management API fetches the live page over HTTP to discover Page Builder zones, and
+    // AbsoluteUrlBuilder picks its scheme from UrlResolveOptions.UseSSL, which defaults to true.
+    // Against an HTTP-only development site that means it requests https://, the TLS handshake
+    // fails, and every Page Builder write returns a 500 that mentions neither TLS nor this option.
+    builder.Services.Configure<UrlResolveOptions>(options => options.UseSSL = {{USE_SSL}});
+}
+
+builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
+
+builder.Services.AddControllersWithViews();
+
+var app = builder.Build();
+
+app.InitKentico();
+
+// Hosted-demo switches (SiteAccess:Password, SiteAccess:NoIndex); off unless configured. First, so they cover static files.
+app.UseSiteAccess();
+
+app.UseStaticFiles();
+
+app.UseCookiePolicy();
+
+// Must be called before UseKentico().
+app.UseAuthentication();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseKenticoManagementApi();
+}
+
+app.UseKentico();
+
+// Must be called after UseKentico().
+app.UseAuthorization();
+
+// The build harness polls this to decide the site is up. It must answer before any channel does,
+// because a channel with no published home page legitimately 404s on its own root.
+app.MapGet("/_harness/health", () => Results.Ok("ok"));
+
+app.Kentico().MapRoutes();
+
+app.Run();

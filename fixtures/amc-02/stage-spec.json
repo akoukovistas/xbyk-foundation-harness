@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "stageId": "02-brochure_site",
+  "stageNumber": "02",
+  "enabled": true,
+  "prefix": "AMC",
+  "brand": "Averon Motor Company",
+  "sourceUrl": "https://www.averonmotor.com/",
+  "primaryLanguage": "en-US",
+  "languages": [
+    { "culture": "en-US", "displayName": "English (United States)", "isPrimary": true, "source": "primary" }
+  ],
+  "channels": [
+    {
+      "codeName": "AMCWeb",
+      "displayName": "AMC web",
+      "portRole": "primary",
+      "primaryLanguage": "en-US",
+      "languages": ["en-US"],
+      "domainHint": "averonmotor.com"
+    }
+  ],
+  "reusableSchemas": ["AMC.SEOFields", "AMC.TeaserFields"],
+  "contentTypes": [
+    { "codeName": "AMC.SEOFields", "displayName": "SEO fields", "kind": "schema" },
+    { "codeName": "AMC.TeaserFields", "displayName": "Teaser fields", "kind": "schema" },
+
+    { "codeName": "AMC.Model", "displayName": "Model", "kind": "reusable", "archetype": "detail", "expectedItemCount": 5 },
+    { "codeName": "AMC.Technology", "displayName": "Technology", "kind": "reusable", "archetype": "detail", "expectedItemCount": 4 },
+    { "codeName": "AMC.Person", "displayName": "Person", "kind": "reusable", "archetype": "person", "expectedItemCount": 4 },
+
+    { "codeName": "AMC.Image", "displayName": "Image", "kind": "reusable", "expectedItemCount": 63 },
+    { "codeName": "AMC.Video", "displayName": "Video", "kind": "reusable", "expectedItemCount": 1 },
+    { "codeName": "AMC.MarketPrice", "displayName": "Market price", "kind": "reusable", "expectedItemCount": 5 },
+    { "codeName": "AMC.ModelFact", "displayName": "Model fact", "kind": "reusable", "expectedItemCount": 10 },
+    { "codeName": "AMC.HeroBanner", "displayName": "Hero banner", "kind": "reusable", "expectedItemCount": 2 },
+    { "codeName": "AMC.CallToAction", "displayName": "Call to action", "kind": "reusable", "expectedItemCount": 2 },
+    { "codeName": "AMC.Card", "displayName": "Card", "kind": "reusable", "expectedItemCount": 2 },
+    { "codeName": "AMC.StorySection", "displayName": "Story section", "kind": "reusable", "expectedItemCount": 3 },
+    { "codeName": "AMC.Quote", "displayName": "Quote", "kind": "reusable", "expectedItemCount": 3 },
+    { "codeName": "AMC.NavigationSection", "displayName": "Navigation section", "kind": "reusable", "expectedItemCount": 6 },
+
+    { "codeName": "AMC.StandardContentPage", "displayName": "Standard content page", "kind": "page", "archetype": "inner", "expectedItemCount": 2, "pageBuilder": true },
+    { "codeName": "AMC.ListingPage", "displayName": "Listing page", "kind": "page", "archetype": "listing", "expectedItemCount": 2, "pageBuilder": true },
+    { "codeName": "AMC.ModelPage", "displayName": "Model page", "kind": "page", "archetype": "detail", "expectedItemCount": 5, "pageBuilder": true },
+    { "codeName": "AMC.TechnologyPage", "displayName": "Technology page", "kind": "page", "archetype": "detail", "expectedItemCount": 4, "pageBuilder": true },
+    { "codeName": "AMC.PersonPage", "displayName": "Person page", "kind": "page", "archetype": "person", "expectedItemCount": 4, "pageBuilder": true }
+  ],
+  "taxonomies": [
+    { "codeName": "AMCTopic", "displayName": "Topic", "terms": ["battery", "powertrain", "platform", "charging", "design", "manufacturing"] },
+    { "codeName": "AMCPowertrain", "displayName": "Powertrain", "terms": ["electric", "super-hybrid"] },
+    { "codeName": "AMCMarket", "displayName": "Market", "terms": ["europe", "north-america", "japan"] }
+  ],
+  "routes": [
+    {
+      "routeKey": "home", "archetype": "home", "channel": "AMCWeb",
+      "pageType": "AMC.StandardContentPage", "template": "AMC.Templates.Home",
+      "parentRouteKey": null, "navOrder": 1, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/", "title": "Home", "designFile": "design/home.html" } }
+    },
+    {
+      "routeKey": "about", "archetype": "inner", "channel": "AMCWeb",
+      "pageType": "AMC.StandardContentPage", "template": "AMC.Templates.Inner",
+      "parentRouteKey": null, "navOrder": 4, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/about", "title": "About", "slug": "about", "designFile": "design/about.html" } }
+    },
+    {
+      "routeKey": "about/aiko-tanaka", "archetype": "person", "channel": "AMCWeb",
+      "pageType": "AMC.PersonPage", "template": "AMC.Templates.PersonDetail",
+      "parentRouteKey": "about", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/about/aiko-tanaka", "title": "Aiko Tanaka", "slug": "aiko-tanaka", "designFile": "design/person-anna-kovac.html" } }
+    },
+    {
+      "routeKey": "about/anna-kovac", "archetype": "person", "channel": "AMCWeb",
+      "pageType": "AMC.PersonPage", "template": "AMC.Templates.PersonDetail",
+      "parentRouteKey": "about", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/about/anna-kovac", "title": "Anna Kovač", "slug": "anna-kovac", "designFile": "design/person-anna-kovac.html" } }
+    },
+    {
+      "routeKey": "about/haruto-sato", "archetype": "person", "channel": "AMCWeb",
+      "pageType": "AMC.PersonPage", "template": "AMC.Templates.PersonDetail",
+      "parentRouteKey": "about", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/about/haruto-sato", "title": "Haruto Sato", "slug": "haruto-sato", "designFile": "design/person-anna-kovac.html" } }
+    },
+    {
+      "routeKey": "about/marta-reyes", "archetype": "person", "channel": "AMCWeb",
+      "pageType": "AMC.PersonPage", "template": "AMC.Templates.PersonDetail",
+      "parentRouteKey": "about", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/about/marta-reyes", "title": "Marta Reyes", "slug": "marta-reyes", "designFile": "design/person-anna-kovac.html" } }
+    },
+    {
+      "routeKey": "models", "archetype": "container", "channel": "AMCWeb",
+      "pageType": "AMC.ListingPage", "template": "AMC.Templates.Listing",
+      "parentRouteKey": null, "navOrder": 2, "inSitemap": false, "container": true,
+      "variants": { "en-US": { "path": "/models", "title": "Models", "slug": "models" } }
+    },
+    {
+      "routeKey": "models/aurora-ev", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.ModelPage", "template": "AMC.Templates.Model",
+      "parentRouteKey": "models", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/models/aurora-ev", "title": "AMC Aurora EV", "slug": "aurora-ev", "designFile": "design/model-aurora.html" } }
+    },
+    {
+      "routeKey": "models/zenith-ev", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.ModelPage", "template": "AMC.Templates.Model",
+      "parentRouteKey": "models", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/models/zenith-ev", "title": "AMC Zenith EV", "slug": "zenith-ev", "designFile": "design/model-aurora.html" } }
+    },
+    {
+      "routeKey": "models/vega-ev", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.ModelPage", "template": "AMC.Templates.Model",
+      "parentRouteKey": "models", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/models/vega-ev", "title": "AMC Vega EV", "slug": "vega-ev", "designFile": "design/model-aurora.html" } }
+    },
+    {
+      "routeKey": "models/verge-hx-i", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.ModelPage", "template": "AMC.Templates.Model",
+      "parentRouteKey": "models", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/models/verge-hx-i", "title": "AMC Verge HX-i", "slug": "verge-hx-i", "designFile": "design/model-aurora.html" } }
+    },
+    {
+      "routeKey": "models/solstice-hx-i", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.ModelPage", "template": "AMC.Templates.Model",
+      "parentRouteKey": "models", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/models/solstice-hx-i", "title": "AMC Solstice HX-i", "slug": "solstice-hx-i", "designFile": "design/model-aurora.html" } }
+    },
+    {
+      "routeKey": "technology", "archetype": "container", "channel": "AMCWeb",
+      "pageType": "AMC.ListingPage", "template": "AMC.Templates.Listing",
+      "parentRouteKey": null, "navOrder": 3, "inSitemap": false, "container": true,
+      "variants": { "en-US": { "path": "/technology", "title": "Technology", "slug": "technology" } }
+    },
+    {
+      "routeKey": "technology/bladecore", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.TechnologyPage", "template": "AMC.Templates.Technology",
+      "parentRouteKey": "technology", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/technology/bladecore", "title": "AMC BladeCore", "slug": "bladecore" } }
+    },
+    {
+      "routeKey": "technology/superhx", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.TechnologyPage", "template": "AMC.Templates.Technology",
+      "parentRouteKey": "technology", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/technology/superhx", "title": "AMC SuperHX", "slug": "superhx" } }
+    },
+    {
+      "routeKey": "technology/e-frame-3", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.TechnologyPage", "template": "AMC.Templates.Technology",
+      "parentRouteKey": "technology", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/technology/e-frame-3", "title": "AMC e-Frame 3", "slug": "e-frame-3" } }
+    },
+    {
+      "routeKey": "technology/charging", "archetype": "detail", "channel": "AMCWeb",
+      "pageType": "AMC.TechnologyPage", "template": "AMC.Templates.Technology",
+      "parentRouteKey": "technology", "navOrder": null, "inSitemap": true, "container": false,
+      "variants": { "en-US": { "path": "/technology/charging", "title": "AMC charging", "slug": "charging" } }
+    }
+  ],
+  "pageBuilder": {
+    "templates": [
+      { "codeName": "AMC.Templates.Home", "displayName": "Home", "description": "Full-bleed, no breadcrumb, no page body" },
+      { "codeName": "AMC.Templates.Inner", "displayName": "Inner", "description": "Renders the page Body between widget zones" },
+      { "codeName": "AMC.Templates.Listing", "displayName": "Listing", "description": "Title and route only at this phase; no listing widget placed" },
+      { "codeName": "AMC.Templates.Model", "displayName": "Model detail", "description": "7 default placements" },
+      { "codeName": "AMC.Templates.Technology", "displayName": "Technology detail", "description": "7 default placements" },
+      { "codeName": "AMC.Templates.PersonDetail", "displayName": "Person detail", "description": "8 default placements" },
+      { "codeName": "AMC.Templates.Person", "displayName": "Person", "description": "Registered; no page item uses it at this phase" }
+    ],
+    "sections": [
+      { "codeName": "AMC.Sections.Plain", "displayName": "Plain", "description": "Full-bleed bands" },
+      { "codeName": "AMC.Sections.Container", "displayName": "Container", "description": "Measured to the content column" },
+      { "codeName": "AMC.Sections.Wash", "displayName": "Wash", "description": "Tinted bands" }
+    ],
+    "widgets": [
+      { "codeName": "AMC.Widgets.HeroBanner", "displayName": "Hero banner" },
+      { "codeName": "AMC.Widgets.CardGrid", "displayName": "Card grid" },
+      { "codeName": "AMC.Widgets.CallToAction", "displayName": "CTA" },
+      { "codeName": "AMC.Widgets.SpecStrip", "displayName": "Spec strip" },
+      { "codeName": "AMC.Widgets.MediaBand", "displayName": "Media band" },
+      { "codeName": "AMC.Widgets.StorySection", "displayName": "Story section" },
+      { "codeName": "AMC.Widgets.Quote", "displayName": "Quote" }
+    ]
+  },
+  "designFiles": [
+    { "archetype": "home", "file": "design/home.html", "locale": "en-US" },
+    { "archetype": "inner", "file": "design/about.html", "locale": "en-US" },
+    { "archetype": "detail", "file": "design/model-aurora.html", "locale": "en-US" },
+    { "archetype": "person", "file": "design/person-anna-kovac.html", "locale": "en-US" }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "content-items.md",
+    "webpage-items.md",
+    "taxonomies-and-relationships.md",
+    "presentation-and-governance.md"
+  ],
+  "contentSource": { "dir": "content_source", "pageCount": 0 },
+  "localization": { "enabled": false, "mode": "none", "languages": [] },
+  "search": { "enabled": false, "scope": "all-pages", "seedTerms": ["aurora"] },
+  "locations": [],
+  "expected": {
+    "pageItemsPerChannel": { "AMCWeb": 17 },
+    "routesPerChannelLanguage": { "AMCWeb:en-US": 17 },
+    "reusableItemsMin": 110,
+    "contentTypeCodeNames": [
+      "AMC.Model", "AMC.Technology", "AMC.Person", "AMC.Image", "AMC.Video", "AMC.MarketPrice",
+      "AMC.ModelFact", "AMC.HeroBanner", "AMC.CallToAction", "AMC.Card", "AMC.StorySection",
+      "AMC.Quote", "AMC.NavigationSection", "AMC.StandardContentPage", "AMC.ListingPage",
+      "AMC.ModelPage", "AMC.TechnologyPage", "AMC.PersonPage"
+    ],
+    "taxonomyCodeNames": ["AMCTopic", "AMCPowertrain", "AMCMarket"]
+  },
+  "acceptance": [
+    {
+      "id": "A-02-01",
+      "text": "17 page items exist; 15 render a designed page and two are unlinked containers excluded from the sitemap.",
+      "gate": "ci-xml",
+      "check": "pageItemCount(AMCWeb)==17 && containerCount(AMCWeb)==2",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-02",
+      "text": "SEORouteKey is populated and unique on all 17 page items.",
+      "gate": "ci-xml",
+      "check": "routeKeysPopulated(AMCWeb) && routeKeysUnique(AMCWeb)",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-03",
+      "text": "No reusable content type has a slug field, and no route is derived from a hub item.",
+      "gate": "ci-xml",
+      "check": "noSlugFieldOnReusableTypes()",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-04",
+      "text": "Exactly three AMC.StorySection and three AMC.Quote items exist, and the 13 detail pages print their story paragraphs and closing quotes from those six items only.",
+      "gate": "ci-xml",
+      "check": "itemCount(AMC.StorySection)==3 && itemCount(AMC.Quote)==3",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-05",
+      "text": "The home technology grid renders three cards and AMC charging is not one of them, with no field anywhere marking it excluded.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-06",
+      "text": "Every model page hero shows exactly one inline technology link.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-07",
+      "text": "Five AMC.MarketPrice rows exist, all europe/EUR, one per model, and each amount appears identically on the model page hero, the home model card and - for two models - the home feature block.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-08",
+      "text": "The /about grid renders four person cards in tree order, including the one whose role group is not leadership.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-09",
+      "text": "The powertrain tabs on the home model grid filter to three electric and two super-hybrid models.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-10",
+      "text": "The theme toggle changes no content and no route, and the cookie banner reads nothing from the Content hub.",
+      "gate": "runtime-judge",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-11",
+      "text": "Every page renders at 360, 768 and 1280 without horizontal overflow and with visible body text in both themes.",
+      "gate": "design",
+      "severity": "blocker"
+    },
+    {
+      "id": "A-02-12",
+      "text": "The site reads as the Averon Motor Company brand: typography, colour and tone match the design rather than a generic template.",
+      "gate": "judge",
+      "severity": "blocker"
+    }
+  ],
+  "invariantsFromPreviousStages": [],
+  "notes": [
+    "GOLDEN FIXTURE. A hand-written stage-spec.json describing the devex benchmark's 02-brochure_site, which is the one worked example of this contract that exists. check-build-resources.mjs must pass on it; a change to the schema that breaks this file is a change to the contract.",
+    "Acceptance items A-02-01 to A-02-10 are the benchmark's own checks from content_model/presentation-and-governance.md, mapped onto gate ids. A-02-11 and A-02-12 are the harness-standard design and brand checks every stage 02 carries.",
+    "designFiles names only the four archetype representatives this trimmed fixture ships; the benchmark's full corpus has 15 pages, and a builder reaches the rest through DESIGN-PAGE-MAP.json.",
+    "Asset binaries under html_design/assets are 1 KB stand-ins. File names, dimensions and alt text are the benchmark's real values; only the bytes are fake."
+  ]
+}

@@ -1,0 +1,28 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}} localization
+
+Every item below is graded exactly once, by whoever the tag in brackets names: a deterministic gate id,
+`judge` (a read-only file judge) or `runtime-judge` (a read-only browser judge). A `blocker` item that
+is unmet fails the stage; a `minor` item is recorded and does not.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- Every language in {{LANGUAGES}} exists as a content language with the right culture, exactly one is
+  default, and every non-primary language names its fallback.
+- Every route has a published variant in every language its channel serves. A missing variant is not a
+  missing translation — it serves fallback content with a 200 and is a defect.
+- Slug policy is `{{spec:localization.slugPolicy}}`: container segments translate, leaf slugs follow the
+  policy, and a route is never half-translated (an English container with a translated leaf, or the
+  reverse).
+- `SEORouteKey` is unchanged by translation — it is the same string in every variant of a route, and it
+  is what the switcher and the hreflang set resolve through.
+- Every `WebPageUrlPath` is unique within the channel across all languages.
+- A language the channel does not serve 404s rather than falling back.
+- `npm run test:e2e` and `npm run test:a11y` pass for every route in every language, in both themes.
+  `html-has-lang`, `valid-lang` and `landmark-unique` see different values per language, so no language
+  may be skipped.

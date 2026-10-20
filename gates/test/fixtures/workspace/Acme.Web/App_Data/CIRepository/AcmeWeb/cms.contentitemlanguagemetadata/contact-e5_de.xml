@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemlanguagemetadata>
+  <ContentItemLanguageMetadataContentItemID>
+    <CodeName>Contact-e5</CodeName>
+    <GUID>0000001f-0000-4000-8000-00000000001f</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemLanguageMetadataContentItemID>
+  <ContentItemLanguageMetadataContentLanguageID>
+    <CodeName>de</CodeName>
+    <GUID>000003eb-0000-4000-8000-0000000003eb</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemLanguageMetadataContentLanguageID>
+  <ContentItemLanguageMetadataDisplayName>Kontakt</ContentItemLanguageMetadataDisplayName>
+  <ContentItemLanguageMetadataGUID>0000009c-0000-4000-8000-00000000009c</ContentItemLanguageMetadataGUID>
+  <ContentItemLanguageMetadataLatestVersionStatus>2</ContentItemLanguageMetadataLatestVersionStatus>
+</cms.contentitemlanguagemetadata>

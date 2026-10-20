@@ -1,0 +1,58 @@
+---
+name: "design-conventions"
+description: "How this site should look and behave: brand, typography, layout, components, imagery and accessibility. Use whenever working on UI, styling or anything the design is authoritative for."
+---
+
+# {{BRAND}} design conventions
+
+> Fallback skill. Ingest produces this file from the crawled design; this copy is written by
+> `New-FoundationWorkspace.ps1` when no ingest version exists, so every line below that is not marked
+> `[source]` is a **substitution** and must be reconciled against `build_resources/html_design`
+> before it is trusted.
+
+## Design direction
+
+Follow `build_resources/html_design/design/*.html` and `css/site.css`. They are authoritative for
+appearance; `build_resources/content_model/` is authoritative for structure. Where the two disagree,
+follow the content model and record the difference in `docs/design-deviations.md`.
+
+## Brand
+
+- Brand name: **{{BRAND}}**. Never use a placeholder brand, a sample brand, or the name of any site
+  the tooling was built against.
+- Colour tokens: read the `:root` custom properties in `build_resources/html_design/design/css/site.css`
+  and copy them into the `@theme` block of `{{PROJECT_NAME}}.Web/Assets/css/site.css`. Do not invent a
+  palette. [substituted - no token extraction ran]
+
+## Typography
+
+- Use the font stacks the design's stylesheet declares, including their fallbacks. Load a web font
+  only if the design's stylesheet loads it; otherwise use the declared system stack.
+- Keep the design's type scale. Headings are semantic first: one `<h1>` per page, no level skipped.
+
+## Layout
+
+- Match the design's container width and section rhythm per archetype. The order of landmarks and
+  headings on a page must match its design file.
+- Build with a grid or flex layout and design tokens, never with fixed pixel offsets.
+- No horizontal overflow at 360, 768 or 1280 CSS pixels.
+
+## Components
+
+- Every repeated block in the design becomes a Page Builder section or widget, registered once and
+  composed per page - not a copy of markup per view.
+- A widget's properties configure presentation. Editable text lives in a content item.
+
+## Imagery
+
+- Use the assets named in `build_resources/html_design/ASSET-MANIFEST.json` and their recorded `alt`
+  text. Never read the binaries themselves into a session.
+- Serve images through Xperience's asset API so `srcset`/`sizes` are correct.
+
+## Accessibility
+
+- WCAG 2.1 AA, verified by `npm run test:a11y` with zero violations in both themes.
+- Skip link, visible `:focus-visible` outline, `.visually-hidden` for screen-reader-only text,
+  `aria-expanded`/`aria-controls`/`aria-current` on navigation, `prefers-reduced-motion` honoured for
+  scroll, transitions and any hero motion.
+- Every landmark that appears twice on a page needs a distinct accessible name, in every language.

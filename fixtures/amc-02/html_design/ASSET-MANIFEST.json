@@ -1,0 +1,1464 @@
+{
+  "schemaVersion": 1,
+  "kind": "asset-manifest",
+  "note": "Hand-written for the golden fixture. Ingest generates this file; this copy pins the shape the preflight gate reads.",
+  "totals": {
+    "files": 61,
+    "bytes": 9658,
+    "originalBytes": 20663411,
+    "budgetBytes": 125829120,
+    "duplicatesFolded": 0
+  },
+  "assets": [
+    {
+      "id": "asset--assets-events-cell-line-webp",
+      "file": "../assets/events/cell-line.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/events/cell-line.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-events-detroit-plant-exterior-webp",
+      "file": "../assets/events/detroit-plant-exterior.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/events/detroit-plant-exterior.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-events-munich-stand-webp",
+      "file": "../assets/events/munich-stand.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/events/munich-stand.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-events-rotterdam-reception-webp",
+      "file": "../assets/events/rotterdam-reception.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/events/rotterdam-reception.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-events-rovaniemi-winter-webp",
+      "file": "../assets/events/rovaniemi-winter.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/events/rovaniemi-winter.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-hero-about-assembly-hall-webp",
+      "file": "../assets/hero/about-assembly-hall.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/hero/about-assembly-hall.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 236220,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-hero-cta-charging-night-webp",
+      "file": "../assets/hero/cta-charging-night.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/hero/cta-charging-night.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-hero-event-experience-yokohama-webp",
+      "file": "../assets/hero/event-experience-yokohama.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/hero/event-experience-yokohama.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-hero-home-aurora-dawn-webp",
+      "file": "../assets/hero/home-aurora-dawn.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/hero/home-aurora-dawn.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 101770,
+      "dimensions": {
+        "width": 1915,
+        "height": 821
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-aurora-driving-hero-png",
+      "file": "../assets/models/aurora-driving-hero.png",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/aurora-driving-hero.png",
+      "kind": "image",
+      "role": "content",
+      "bytes": 124,
+      "originalBytes": 1817519,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-aurora-salt-flat-webp",
+      "file": "../assets/models/aurora-salt-flat.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/aurora-salt-flat.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 99454,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-aurora-studio-webp",
+      "file": "../assets/models/aurora-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/aurora-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 52474,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-solstice-studio-webp",
+      "file": "../assets/models/solstice-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/solstice-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 60700,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-vega-studio-webp",
+      "file": "../assets/models/vega-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/vega-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 66762,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-verge-mountain-pass-webp",
+      "file": "../assets/models/verge-mountain-pass.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/verge-mountain-pass.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 299060,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-verge-studio-webp",
+      "file": "../assets/models/verge-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/verge-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 68200,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-zenith-studio-rear-webp",
+      "file": "../assets/models/zenith-studio-rear.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/zenith-studio-rear.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 52344,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-models-zenith-studio-webp",
+      "file": "../assets/models/zenith-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/models/zenith-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 54616,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-news-bladecore-2-lead-webp",
+      "file": "../assets/news/bladecore-2-lead.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/news/bladecore-2-lead.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-news-eframe-3-stand-webp",
+      "file": "../assets/news/eframe-3-stand.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/news/eframe-3-stand.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-news-prague-showroom-webp",
+      "file": "../assets/news/prague-showroom.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/news/prague-showroom.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-news-rotterdam-opening-webp",
+      "file": "../assets/news/rotterdam-opening.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/news/rotterdam-opening.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-news-warranty-test-rig-webp",
+      "file": "../assets/news/warranty-test-rig.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/news/warranty-test-rig.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-news-zenith-reveal-stage-webp",
+      "file": "../assets/news/zenith-reveal-stage.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/news/zenith-reveal-stage.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-people-anna-kovac-webp",
+      "file": "../assets/people/anna-kovac.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/people/anna-kovac.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 67026,
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-people-chen-hao-webp",
+      "file": "../assets/people/chen-hao.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/people/chen-hao.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 93354,
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-people-lin-wei-webp",
+      "file": "../assets/people/lin-wei.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/people/lin-wei.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 52642,
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-people-marta-reyes-webp",
+      "file": "../assets/people/marta-reyes.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/people/marta-reyes.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 51844,
+      "dimensions": {
+        "width": 1024,
+        "height": 1535
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-tech-bladecore-exploded-webp",
+      "file": "../assets/tech/bladecore-exploded.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/tech/bladecore-exploded.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 197208,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-tech-eframe-3-chassis-webp",
+      "file": "../assets/tech/eframe-3-chassis.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/tech/eframe-3-chassis.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 167600,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-tech-nail-penetration-test-webp",
+      "file": "../assets/tech/nail-penetration-test.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/tech/nail-penetration-test.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset--assets-tech-superhx-cutaway-webp",
+      "file": "../assets/tech/superhx-cutaway.webp",
+      "sourceUrl": "https://www.averonmotor.com/../assets/tech/superhx-cutaway.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 134838,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [],
+      "cssUsage": [
+        "design/css/amc.css background-image"
+      ]
+    },
+    {
+      "id": "asset-hero-about-assembly-hall-webp",
+      "file": "hero/about-assembly-hall.webp",
+      "sourceUrl": "https://www.averonmotor.com/hero/about-assembly-hall.webp",
+      "kind": "image",
+      "role": "hero",
+      "bytes": 78,
+      "originalBytes": 236220,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "Workers on the line in the AMC Detroit assembly hall",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-hero-home-aurora-dawn-webp",
+      "file": "hero/home-aurora-dawn.webp",
+      "sourceUrl": "https://www.averonmotor.com/hero/home-aurora-dawn.webp",
+      "kind": "image",
+      "role": "hero",
+      "bytes": 78,
+      "originalBytes": 101770,
+      "dimensions": {
+        "width": 1915,
+        "height": 821
+      },
+      "alt": "AMC Aurora EV on a coast road at dawn, three-quarter front",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".hero__video",
+          "region": "main"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": "img",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-hero-home-hero-mp4",
+      "file": "hero/home-hero.mp4",
+      "sourceUrl": "https://www.averonmotor.com/hero/home-hero.mp4",
+      "kind": "video",
+      "role": "video",
+      "bytes": 1024,
+      "originalBytes": 2463553,
+      "contentType": "video/mp4",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": "source",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-logo-amc-lockup-svg",
+      "file": "logo/amc-lockup.svg",
+      "sourceUrl": "https://www.averonmotor.com/logo/amc-lockup.svg",
+      "kind": "image",
+      "role": "logo",
+      "bytes": 953,
+      "originalBytes": 629,
+      "alt": "AMC — Averon Motor Company",
+      "contentType": "image/svg+xml",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".hero__lockup",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-logo-amc-wordmark-svg",
+      "file": "logo/amc-wordmark.svg",
+      "sourceUrl": "https://www.averonmotor.com/logo/amc-wordmark.svg",
+      "kind": "image",
+      "role": "logo",
+      "bytes": 955,
+      "originalBytes": 573,
+      "alt": "AMC — Averon Motor Company",
+      "contentType": "image/svg+xml",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": "img",
+          "region": "header"
+        },
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".footer__wordmark",
+          "region": "footer"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": "img",
+          "region": "header"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".footer__wordmark",
+          "region": "footer"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": "img",
+          "region": "header"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".footer__wordmark",
+          "region": "footer"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": "img",
+          "region": "header"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".footer__wordmark",
+          "region": "footer"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-logo-eu-ai-generated-label-svg",
+      "file": "logo/eu-ai-generated-label.svg",
+      "sourceUrl": "https://www.averonmotor.com/logo/eu-ai-generated-label.svg",
+      "kind": "image",
+      "role": "logo",
+      "bytes": 964,
+      "originalBytes": 6497,
+      "alt": "Fully AI-generated content",
+      "contentType": "image/svg+xml",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".footer__ai-label",
+          "region": "footer"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".footer__ai-label",
+          "region": "footer"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".footer__ai-label",
+          "region": "footer"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".footer__ai-label",
+          "region": "footer"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-logo-favicon-svg",
+      "file": "logo/favicon.svg",
+      "sourceUrl": "https://www.averonmotor.com/logo/favicon.svg",
+      "kind": "image",
+      "role": "logo",
+      "bytes": 950,
+      "originalBytes": 269,
+      "contentType": "image/svg+xml",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": "link",
+          "region": "other"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": "link",
+          "region": "other"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": "link",
+          "region": "other"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": "link",
+          "region": "other"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-aurora-charging-png",
+      "file": "models/aurora-charging.png",
+      "sourceUrl": "https://www.averonmotor.com/models/aurora-charging.png",
+      "kind": "image",
+      "role": "content",
+      "bytes": 124,
+      "originalBytes": 1826689,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Aurora EV at a public rapid charger at blue hour",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-aurora-driving-hero-png",
+      "file": "models/aurora-driving-hero.png",
+      "sourceUrl": "https://www.averonmotor.com/models/aurora-driving-hero.png",
+      "kind": "image",
+      "role": "hero",
+      "bytes": 124,
+      "originalBytes": 1817519,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Aurora EV travelling across a salt flat at dawn",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": "img",
+          "region": "main"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-aurora-interior-png",
+      "file": "models/aurora-interior.png",
+      "sourceUrl": "https://www.averonmotor.com/models/aurora-interior.png",
+      "kind": "image",
+      "role": "content",
+      "bytes": 124,
+      "originalBytes": 1910942,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "Aurora EV cabin in daylight, front seats and dashboard",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-aurora-material-detail-png",
+      "file": "models/aurora-material-detail.png",
+      "sourceUrl": "https://www.averonmotor.com/models/aurora-material-detail.png",
+      "kind": "image",
+      "role": "content",
+      "bytes": 124,
+      "originalBytes": 1305162,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "Close-up of Aurora EV cabin trim and door pull",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-aurora-salt-flat-webp",
+      "file": "models/aurora-salt-flat.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/aurora-salt-flat.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 99454,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Aurora EV in side profile on a salt flat at golden hour",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-aurora-studio-webp",
+      "file": "models/aurora-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/aurora-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 52474,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Aurora EV, three-quarter front, studio white",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-solstice-studio-webp",
+      "file": "models/solstice-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/solstice-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 60700,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Solstice HX-i, three-quarter front, studio white",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-vega-studio-webp",
+      "file": "models/vega-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/vega-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 66762,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Vega EV, three-quarter front, studio white",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-verge-mountain-pass-webp",
+      "file": "models/verge-mountain-pass.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/verge-mountain-pass.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 299060,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Verge HX-i on a mountain pass under overcast sky",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-verge-studio-webp",
+      "file": "models/verge-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/verge-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 68200,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Verge HX-i, three-quarter front, studio white",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-zenith-studio-rear-webp",
+      "file": "models/zenith-studio-rear.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/zenith-studio-rear.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 52344,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Zenith EV, three-quarter rear, studio white",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-models-zenith-studio-webp",
+      "file": "models/zenith-studio.webp",
+      "sourceUrl": "https://www.averonmotor.com/models/zenith-studio.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 54616,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "AMC Zenith EV, three-quarter front, studio white",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-anna-kovac-collaboration-png",
+      "file": "people/anna-kovac-collaboration.png",
+      "sourceUrl": "https://www.averonmotor.com/people/anna-kovac-collaboration.png",
+      "kind": "image",
+      "role": "content",
+      "bytes": 124,
+      "originalBytes": 2007464,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "Anna Kovač reviewing platform engineering work with her team",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-anna-kovac-working-png",
+      "file": "people/anna-kovac-working.png",
+      "sourceUrl": "https://www.averonmotor.com/people/anna-kovac-working.png",
+      "kind": "image",
+      "role": "hero",
+      "bytes": 136,
+      "originalBytes": 2021793,
+      "dimensions": {
+        "width": 1254,
+        "height": 1254
+      },
+      "alt": "Anna Kovač in conversation with AMC engineers at a technical review",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": "img",
+          "region": "main"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-anna-kovac-workshop-detail-png",
+      "file": "people/anna-kovac-workshop-detail.png",
+      "sourceUrl": "https://www.averonmotor.com/people/anna-kovac-workshop-detail.png",
+      "kind": "image",
+      "role": "content",
+      "bytes": 124,
+      "originalBytes": 1772578,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "Close-up of engineering drawings and parts at an AMC workshop",
+      "contentType": "image/png",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".detail-story__image",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-anna-kovac-webp",
+      "file": "people/anna-kovac.webp",
+      "sourceUrl": "https://www.averonmotor.com/people/anna-kovac.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 67026,
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "alt": "Anna Kovač, head and shoulders",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-chen-hao-webp",
+      "file": "people/chen-hao.webp",
+      "sourceUrl": "https://www.averonmotor.com/people/chen-hao.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 93354,
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "alt": "Haruto Sato, head and shoulders",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-lin-wei-webp",
+      "file": "people/lin-wei.webp",
+      "sourceUrl": "https://www.averonmotor.com/people/lin-wei.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 52642,
+      "dimensions": {
+        "width": 1024,
+        "height": 1536
+      },
+      "alt": "Aiko Tanaka, head and shoulders",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-people-marta-reyes-webp",
+      "file": "people/marta-reyes.webp",
+      "sourceUrl": "https://www.averonmotor.com/people/marta-reyes.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 86,
+      "originalBytes": 51844,
+      "dimensions": {
+        "width": 1024,
+        "height": 1535
+      },
+      "alt": "Marta Reyes, head and shoulders",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-tech-bladecore-exploded-webp",
+      "file": "tech/bladecore-exploded.webp",
+      "sourceUrl": "https://www.averonmotor.com/tech/bladecore-exploded.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 197208,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "BladeCore battery pack, exploded view",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "about",
+          "designFile": "design/about.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        },
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        },
+        {
+          "pageId": "model-aurora",
+          "designFile": "design/model-aurora.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        },
+        {
+          "pageId": "person-anna-kovac",
+          "designFile": "design/person-anna-kovac.html",
+          "selectorHint": ".ph",
+          "region": "header"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-tech-eframe-3-chassis-webp",
+      "file": "tech/eframe-3-chassis.webp",
+      "sourceUrl": "https://www.averonmotor.com/tech/eframe-3-chassis.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 167600,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "e-Frame 3 rolling chassis seen from above",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    },
+    {
+      "id": "asset-tech-superhx-cutaway-webp",
+      "file": "tech/superhx-cutaway.webp",
+      "sourceUrl": "https://www.averonmotor.com/tech/superhx-cutaway.webp",
+      "kind": "image",
+      "role": "content",
+      "bytes": 78,
+      "originalBytes": 134838,
+      "dimensions": {
+        "width": 1672,
+        "height": 941
+      },
+      "alt": "SuperHX drive unit cutaway with copper accents",
+      "contentType": "image/webp",
+      "rights": "unknown",
+      "standIn": "Golden fixture: the file name, dimensions and alt text are the benchmark's; the bytes are a 1 KB stand-in.",
+      "usedOn": [
+        {
+          "pageId": "home",
+          "designFile": "design/home.html",
+          "selectorHint": ".ph",
+          "region": "main"
+        }
+      ],
+      "cssUsage": []
+    }
+  ],
+  "dropped": [],
+  "warnings": [
+    "Asset bytes are 1 KB stand-ins; dimensions and alt text are the benchmark's real values."
+  ]
+}

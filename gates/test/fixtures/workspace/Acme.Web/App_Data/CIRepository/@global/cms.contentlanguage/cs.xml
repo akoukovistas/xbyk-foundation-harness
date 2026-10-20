@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentlanguage>
+  <ContentLanguageCultureFormat>cs-CZ</ContentLanguageCultureFormat>
+  <ContentLanguageDisplayName>Czech</ContentLanguageDisplayName>
+  <ContentLanguageFallbackContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>000003e9-0000-4000-8000-0000000003e9</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentLanguageFallbackContentLanguageID>
+  <ContentLanguageGUID>000003ea-0000-4000-8000-0000000003ea</ContentLanguageGUID>
+  <ContentLanguageIsDefault>False</ContentLanguageIsDefault>
+  <ContentLanguageName>cs</ContentLanguageName>
+</cms.contentlanguage>

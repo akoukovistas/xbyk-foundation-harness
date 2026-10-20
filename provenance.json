@@ -1,0 +1,1866 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "poc": {
+      "repo": "Kentico/xbyk-foundation-poc",
+      "commit": "2e335aefa53e7f4981413cda0c46fc12b4e4aef4",
+      "note": "The POC itself vendored verify/design-validation from an internal Kentico tool @ 9836f1f and adapted the judge template from Kentico/devex-benchmark-project @ 0dbc746."
+    }
+  },
+  "files": {
+    "agent-resources/CLAUDE.md.template": {
+      "source": "poc",
+      "from": "agent-resources/CLAUDE.md.template",
+      "sha256": "add7e6aee6a7d6360f67f470b740b5fcca0bd59f30ebae4a9ca192a076875813",
+      "pinned": true
+    },
+    "agent-resources/CLAUDE.pitfalls.fallback.md": {
+      "source": "poc",
+      "from": "agent-resources/CLAUDE.pitfalls.fallback.md",
+      "sha256": "9e136383a693ea6cfe93f858dd4dcbe757d9a97bc83ad228275c28153bbc489c",
+      "pinned": true
+    },
+    "agent-resources/CLAUDE.pitfalls.md.part": {
+      "source": "poc",
+      "from": "agent-resources/CLAUDE.pitfalls.md.part",
+      "sha256": "80d1c0e1408935a5080d3b379708a6457ef18c3efa3d5a457798d13d518dc21e",
+      "pinned": true
+    },
+    "agent-resources/mcp.json.template": {
+      "source": "poc",
+      "from": "agent-resources/mcp.json.template",
+      "sha256": "c6cde58f347aad5d5fe63977db730b5a78170db1cf6f6032b6c328e8f9721998",
+      "pinned": true
+    },
+    "agent-resources/project/appsettings.Development.json.example": {
+      "source": "poc",
+      "from": "agent-resources/project/appsettings.Development.json.example",
+      "sha256": "625b23840ac40232ad8bca4de17658d0503fa82051bdda2d0b04c2687d5c69a8",
+      "pinned": true
+    },
+    "agent-resources/project/appsettings.Development.json.template": {
+      "source": "poc",
+      "from": "agent-resources/project/appsettings.Development.json.template",
+      "sha256": "c451f1077790dd0e949a30dab9a83c7b59f2435fb6fb25059493592a418a258e",
+      "pinned": true
+    },
+    "agent-resources/project/Directory.Packages.props.template": {
+      "source": "poc",
+      "from": "agent-resources/project/Directory.Packages.props.template",
+      "sha256": "8ca11a3b74ba154bd13a643ace1fe3ba1d5134595d51fa0a0c6ba47746e5b716",
+      "pinned": true
+    },
+    "agent-resources/project/gitattributes.template": {
+      "source": "poc",
+      "from": "agent-resources/project/gitattributes.template",
+      "sha256": "c12ec217ddac0ebc5fda65447fad903ad0b158589213817e1905df0795a3235e",
+      "pinned": true
+    },
+    "agent-resources/project/gitignore.template": {
+      "source": "poc",
+      "from": "agent-resources/project/gitignore.template",
+      "sha256": "7294da55294823d965cd5666a7ac7c847bce00ebb89a91bb2e2fcad0e790f1e6",
+      "pinned": true
+    },
+    "agent-resources/project/launchSettings.json.template": {
+      "source": "poc",
+      "from": "agent-resources/project/launchSettings.json.template",
+      "sha256": "102067746ea032f35a51eb54c4205e7422820d6a57a694baba10c1e2fcd63c0e",
+      "pinned": true
+    },
+    "agent-resources/project/package.json": {
+      "source": "poc",
+      "from": "agent-resources/project/package.json",
+      "sha256": "9de657f110730c5a7fb2855b7acb5f5ce3ce776568a3c3fe128d6cea1666a8a7",
+      "pinned": true
+    },
+    "agent-resources/project/playwright.config.ts": {
+      "source": "poc",
+      "from": "agent-resources/project/playwright.config.ts",
+      "sha256": "91c28e63ba981b3030591e1eb4f714066ec945a715c9086855e1596cad8d727b",
+      "pinned": true
+    },
+    "agent-resources/project/Program.cs.template": {
+      "source": "poc",
+      "from": "agent-resources/project/Program.cs.template",
+      "sha256": "006d20e32dfa2e686e70cf65e54e0c9a1efe67f12b1310608b675019bb70fd96",
+      "pinned": true
+    },
+    "agent-resources/project/run-axe-cli.mjs": {
+      "source": "poc",
+      "from": "agent-resources/project/run-axe-cli.mjs",
+      "sha256": "148c87376d3f35a039959f44414b3add2fc8fe11bde0b463a0af7203f7f6e84c",
+      "pinned": true
+    },
+    "agent-resources/project/scripts/regen-models.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/scripts/regen-models.ps1",
+      "sha256": "e25c53c07eea10d24960b5fd183b18c212379510bfea4db07736691dc03fbc12",
+      "pinned": true
+    },
+    "agent-resources/project/scripts/verify.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/scripts/verify.ps1",
+      "sha256": "aad8c96626762adb13110cc5f5bf5cbd0fbf9b19f5467b34855f3d512fa828db",
+      "pinned": true
+    },
+    "agent-resources/project/SiteAccess.cs.template": {
+      "source": "poc",
+      "from": "agent-resources/project/SiteAccess.cs.template",
+      "sha256": "51aa32481ea10b86264ac2cbc08b62ee993035ab23310f76ae3698f92f3875e3",
+      "pinned": true
+    },
+    "agent-resources/project/solution.slnx.template": {
+      "source": "poc",
+      "from": "agent-resources/project/solution.slnx.template",
+      "sha256": "e359b27b2945b90b3e3bf6f1001622e45ad3535916026450ac1a257ec308609c",
+      "pinned": true
+    },
+    "agent-resources/project/tests/e2e/channels.ts.tmpl": {
+      "source": "poc",
+      "from": "agent-resources/project/tests/e2e/channels.ts.tmpl",
+      "sha256": "7a740f35b1ae6f0d184814f0feff7774e293bb6acdd1163eae756d403a76ac1d",
+      "pinned": true
+    },
+    "agent-resources/project/tests/e2e/languages.ts.tmpl": {
+      "source": "poc",
+      "from": "agent-resources/project/tests/e2e/languages.ts.tmpl",
+      "sha256": "a469f23b7754aa8658a508996031c9714bd7eba66c4dc55ac99fd157b4941afd",
+      "pinned": true
+    },
+    "agent-resources/project/tests/e2e/routes.ts.tmpl": {
+      "source": "poc",
+      "from": "agent-resources/project/tests/e2e/routes.ts.tmpl",
+      "sha256": "b769000b43a797aa866ac953a3d1c5b20cdbdb14a2d27a17ce42d49d6af15d42",
+      "pinned": true
+    },
+    "agent-resources/project/tools/Get-SiteStatus.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/tools/Get-SiteStatus.ps1",
+      "sha256": "4a66e9bc02aca5370290029cae565f3b3698f51496560869df22b1444abe462b",
+      "pinned": true
+    },
+    "agent-resources/project/tools/Invoke-ManagementApi.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/tools/Invoke-ManagementApi.ps1",
+      "sha256": "e932c73f13eff113604a310e3294b93f3fafabb6bf34f3e9dfbd39265d9f618d",
+      "pinned": true
+    },
+    "agent-resources/project/tools/Restart-Site.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/tools/Restart-Site.ps1",
+      "sha256": "5e9a26ce58dd3b59fb3ad37762cb29900a36d02ec7eba356264bc5a1b646133d",
+      "pinned": true
+    },
+    "agent-resources/project/tools/Start-Site.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/tools/Start-Site.ps1",
+      "sha256": "e19c4ca8f0a013812a0bc5d31dda7496f17cb2aefd2558dcb73e01129c3e4b63",
+      "pinned": true
+    },
+    "agent-resources/project/tools/Stop-Site.ps1": {
+      "source": "poc",
+      "from": "agent-resources/project/tools/Stop-Site.ps1",
+      "sha256": "a6c0316a8c0a20197df50094eebce7c3f7d867ff670b7c96caf57edfcfbaedaa",
+      "pinned": true
+    },
+    "agent-resources/settings.json.template": {
+      "source": "poc",
+      "from": "agent-resources/settings.json.template",
+      "sha256": "59633c42d9991efa2073ee53a72aeacad46e714b130584ce685e89d0cbecc145",
+      "pinned": true
+    },
+    "agent-resources/skills/design-conventions/SKILL.md.template": {
+      "source": "poc",
+      "from": "agent-resources/skills/design-conventions/SKILL.md.template",
+      "sha256": "67bec57890f36b6b41c0a328e56649d2cb2fac6acf00ecb88d0ce7da2980542c",
+      "pinned": true
+    },
+    "contract/BUILD-RESOURCES-CONTRACT.md": {
+      "source": "poc",
+      "from": "ingest/BUILD-RESOURCES-CONTRACT.md",
+      "sha256": "346ee27e825dd4ec8c329ee9c3283945d6862a872e97d1a67e7068acbea441e1",
+      "pinned": false
+    },
+    "docs/PITFALLS.md": {
+      "source": "poc",
+      "from": "docs/PITFALLS.md",
+      "sha256": "a8f076d3fff693cc2382ae9544e816cade14d0e9f478ec5e5f3a4b7db4ec7a37",
+      "pinned": false
+    },
+    "docs/poc/HARNESS.md": {
+      "source": "poc",
+      "from": "docs/HARNESS.md",
+      "sha256": "f5ec3340942a05b317f355a1341bb671a90edc9e40294e29f07591eab2e11c51",
+      "pinned": false
+    },
+    "docs/poc/stages/stages.psd1": {
+      "source": "poc",
+      "from": "stages/stages.psd1",
+      "sha256": "d132ec1c8420e4dc3bb5c69aae049b89529e7f3691252802a18db188519a988f",
+      "pinned": true
+    },
+    "docs/PREREQUISITES.md": {
+      "source": "poc",
+      "from": "docs/PREREQUISITES.md",
+      "sha256": "834848e8c50c85f17198a88cf302d0d379cb54cc6284dd25afaa4689da7a68e4",
+      "pinned": false
+    },
+    "fixtures/amc-02/content_model/content-items.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/content_model/content-items.md",
+      "sha256": "45735fa2392b3c454e6202a15ba996552e0377b4da7893f31cea0815cbe5c388",
+      "pinned": true
+    },
+    "fixtures/amc-02/content_model/content-model.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/content_model/content-model.md",
+      "sha256": "8134f96dfe743bd8e3993da1a699d9da1f5d2e7b374aff66c7a9e278874c5cd8",
+      "pinned": true
+    },
+    "fixtures/amc-02/content_model/content-types.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/content_model/content-types.md",
+      "sha256": "2ec411611e2da7d3800051bda9fa0a1d1e3ae0b14fd92a0e137988b7ea716557",
+      "pinned": true
+    },
+    "fixtures/amc-02/content_model/presentation-and-governance.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/content_model/presentation-and-governance.md",
+      "sha256": "a87abcdc9895d7c8067e13d362f4ec6ed473aa3ffc3134b0e3782081a597c171",
+      "pinned": true
+    },
+    "fixtures/amc-02/content_model/taxonomies-and-relationships.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/content_model/taxonomies-and-relationships.md",
+      "sha256": "173fcf42eea7326ce57ff1053cb1ca7e54ba2ca3abc9603dd6fcb1ec410ea2ac",
+      "pinned": true
+    },
+    "fixtures/amc-02/content_model/webpage-items.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/content_model/webpage-items.md",
+      "sha256": "867f4681f316e130ba40cdc6baf2408ab88f1310eb742a93dc7e4605bab22e18",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/ASSET-MANIFEST.json": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/ASSET-MANIFEST.json",
+      "sha256": "187cb3c9adf0f6dba9806a2b7a6a34fc02e8b196e1ce709630bfb45f6061cc3b",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/events/cell-line.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/events/cell-line.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/events/detroit-plant-exterior.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/events/detroit-plant-exterior.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/events/munich-stand.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/events/munich-stand.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/events/rotterdam-reception.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/events/rotterdam-reception.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/events/rovaniemi-winter.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/events/rovaniemi-winter.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/hero/about-assembly-hall.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/hero/about-assembly-hall.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/hero/cta-charging-night.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/hero/cta-charging-night.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/hero/event-experience-yokohama.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/hero/event-experience-yokohama.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/hero/home-aurora-dawn.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/hero/home-aurora-dawn.webp",
+      "sha256": "f924d6bb3332cab5878d79b23eff30887fad2fe16a70ee92122a52fa372ed277",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/hero/home-hero.mp4": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/hero/home-hero.mp4",
+      "sha256": "29ec116b47848350cb6d1fb3627cce4f9cc0937db887e0e6609b6d2cac4d2488",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/logo/amc-lockup.svg": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/logo/amc-lockup.svg",
+      "sha256": "30730f3ecef8eefcf5cf406f7a3fe931d277a5744a9462754656b122d461b8c8",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/logo/amc-wordmark.svg": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/logo/amc-wordmark.svg",
+      "sha256": "9984e18c3d62ca4c2336583223a9b2601766b1e56c41b72d1d772a7c6267904b",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/logo/eu-ai-generated-label.svg": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/logo/eu-ai-generated-label.svg",
+      "sha256": "0f56ba0242cea3494d0d5f03e3ede38f878470f1ac9bf3631c50cadb08ee0eb9",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/logo/favicon.svg": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/logo/favicon.svg",
+      "sha256": "104f03c498587bd94964c8bc77346ea9d6b8e6b9db593a4e491b4657dc7cde6b",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/aurora-charging.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/aurora-charging.png",
+      "sha256": "7c4f52841a16057231ee040344544886e0653f09eb9017aaf84b0a40b5a26f1c",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/aurora-driving-hero.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/aurora-driving-hero.png",
+      "sha256": "7c4f52841a16057231ee040344544886e0653f09eb9017aaf84b0a40b5a26f1c",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/aurora-interior.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/aurora-interior.png",
+      "sha256": "7c4f52841a16057231ee040344544886e0653f09eb9017aaf84b0a40b5a26f1c",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/aurora-material-detail.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/aurora-material-detail.png",
+      "sha256": "7c4f52841a16057231ee040344544886e0653f09eb9017aaf84b0a40b5a26f1c",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/aurora-salt-flat.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/aurora-salt-flat.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/aurora-studio.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/aurora-studio.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/solstice-studio.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/solstice-studio.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/vega-studio.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/vega-studio.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/verge-mountain-pass.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/verge-mountain-pass.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/verge-studio.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/verge-studio.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/zenith-studio-rear.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/zenith-studio-rear.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/models/zenith-studio.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/models/zenith-studio.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/news/bladecore-2-lead.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/news/bladecore-2-lead.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/news/eframe-3-stand.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/news/eframe-3-stand.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/news/prague-showroom.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/news/prague-showroom.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/news/rotterdam-opening.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/news/rotterdam-opening.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/news/warranty-test-rig.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/news/warranty-test-rig.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/news/zenith-reveal-stage.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/news/zenith-reveal-stage.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/anna-kovac-collaboration.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/anna-kovac-collaboration.png",
+      "sha256": "7c4f52841a16057231ee040344544886e0653f09eb9017aaf84b0a40b5a26f1c",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/anna-kovac-working.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/anna-kovac-working.png",
+      "sha256": "012122119b1edb0cc1d85c9b7b2c83ed5eeb6f80d5a3f428b437de2c76e0d4df",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/anna-kovac-workshop-detail.png": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/anna-kovac-workshop-detail.png",
+      "sha256": "7c4f52841a16057231ee040344544886e0653f09eb9017aaf84b0a40b5a26f1c",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/anna-kovac.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/anna-kovac.webp",
+      "sha256": "43f5a8cb11ffdaaa8b2e4a260c687e41a337b5586e4603de51ea1a57d00d8f62",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/chen-hao.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/chen-hao.webp",
+      "sha256": "43f5a8cb11ffdaaa8b2e4a260c687e41a337b5586e4603de51ea1a57d00d8f62",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/lin-wei.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/lin-wei.webp",
+      "sha256": "43f5a8cb11ffdaaa8b2e4a260c687e41a337b5586e4603de51ea1a57d00d8f62",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/people/marta-reyes.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/people/marta-reyes.webp",
+      "sha256": "43f5a8cb11ffdaaa8b2e4a260c687e41a337b5586e4603de51ea1a57d00d8f62",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/tech/bladecore-exploded.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/tech/bladecore-exploded.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/tech/eframe-3-chassis.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/tech/eframe-3-chassis.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/tech/nail-penetration-test.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/tech/nail-penetration-test.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/assets/tech/superhx-cutaway.webp": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/assets/tech/superhx-cutaway.webp",
+      "sha256": "b4f896da55c340d30f09f66ae4485bd6b82d68037f0d191aa3e3fc42719b3eb0",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/DESIGN-PAGE-MAP.json": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/DESIGN-PAGE-MAP.json",
+      "sha256": "475053f5157b43d11e85fab9e32f356d2f071a2403b6d8f55f86674d08cbc77f",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/DESIGN-TOKENS.json": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/DESIGN-TOKENS.json",
+      "sha256": "2c65cef41ecee4dfb11affdaf000ac07ccaf6b695b2c85cea18df282f93cbe47",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/design/about.html": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/design/about.html",
+      "sha256": "8c97b789dfb3d2949d566eb3b150eac1ff9d4756af02918c1b183dbc966fa7d5",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/design/css/amc.css": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/design/css/amc.css",
+      "sha256": "1b16a83a2c8cc189487d7beb3db2d98524a3f5d5a70140947d1f7e2148012207",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/design/home.html": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/design/home.html",
+      "sha256": "98ac3cffdfacfca5b958f4f7d03f9aae40657bfdd5915a581b2b1adcdc12f69e",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/design/js/amc.js": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/design/js/amc.js",
+      "sha256": "a643979d5b2054ddb494a03f61916f13ae783641aa49dc0aa690d8b681b37703",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/design/model-aurora.html": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/design/model-aurora.html",
+      "sha256": "5515ae7802cb5f5bedb0af17999b61f5cdab6d0f57f36dedb297902ae54c46ba",
+      "pinned": true
+    },
+    "fixtures/amc-02/html_design/design/person-anna-kovac.html": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/html_design/design/person-anna-kovac.html",
+      "sha256": "346d2f5ad3f366016494759336ac3a6c85910293a1a8e92c52a8462ba1e18077",
+      "pinned": true
+    },
+    "fixtures/amc-02/prompt.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/prompt.md",
+      "sha256": "d59f4be23dba51a4dab28e06cfb01f19f736656af77bf3b6f303499f25340c03",
+      "pinned": true
+    },
+    "fixtures/amc-02/README.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/README.md",
+      "sha256": "024052e0b2a4f900c13bf1c2a9d0d146c2713b732d9555921688eadb04b6f415",
+      "pinned": true
+    },
+    "fixtures/amc-02/requirements.md": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/requirements.md",
+      "sha256": "296c3c331efab1624d46d0931e0c12520d05f1b52e95dadd54c5092e5f8129af",
+      "pinned": true
+    },
+    "fixtures/amc-02/stage-spec.json": {
+      "source": "poc",
+      "from": "ingest/test/golden/amc-02/stage-spec.json",
+      "sha256": "2189457a327735d77693b7f4c735183be7ea08ba3732e941d87542599091aa22",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_model/content-model.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_model/content-model.md",
+      "sha256": "901512d50155f57c32e3cbcfe553c1992c2c830ce4d97d5376b7779f944bbd56",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_model/content-types.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_model/content-types.md",
+      "sha256": "7a76852c871b3a9b72863d294b5dd1982a442188f03647b465b0cb0e3521c588",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_model/presentation-and-governance.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_model/presentation-and-governance.md",
+      "sha256": "52cca7b08b32043f4d602712295d0d8c938db5b4bf84e2ca8d8c837d61d78186",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_model/webpage-items.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_model/webpage-items.md",
+      "sha256": "5873f52a21fdf3e688200f44ddd07f2c0dbbea56b79cefc2569100a011ca184c",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_source/about.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_source/about.md",
+      "sha256": "c62d535a3f0e4397b04573e784bc1fe836d975a4eefc1fdaab43e979b272e83f",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_source/contact.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_source/contact.md",
+      "sha256": "1c020fcd82dbcf8c5b35d69dbf0f1bee208dac7ecce6e5a4f0ddb7000e325c59",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/content_source/home.md": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/content_source/home.md",
+      "sha256": "79be5556f4869e2d8984c892232d70785185a18320828c096ec6f13d0a6fbddc",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/html_design/ASSET-MANIFEST.json": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/html_design/ASSET-MANIFEST.json",
+      "sha256": "50461e1cd7e564d99d5746b7db426ee693d6fe24846d6f57c40896cacdaf0423",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/html_design/DESIGN-PAGE-MAP.json": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/html_design/DESIGN-PAGE-MAP.json",
+      "sha256": "809fd934d9bb8263899fba5e217a844c7342e7d17d7313b6c20c95c85629a8c4",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/html_design/design/about.html": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/html_design/design/about.html",
+      "sha256": "a6aa364c2c09aa5c9809a3706c7780b94b92157b958db5906456ff22bf934116",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/html_design/design/contact.html": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/html_design/design/contact.html",
+      "sha256": "a7db96ee74e9e347534c250b051c236528bac12a1a3c0e810b873daef0835032",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/html_design/design/css/site.css": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/html_design/design/css/site.css",
+      "sha256": "238ae9278896e73453f3d27c4fea1ce388105913301163ae8f9750d6f8693514",
+      "pinned": true
+    },
+    "fixtures/demo-3page/build_resources/html_design/design/home.html": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/build_resources/html_design/design/home.html",
+      "sha256": "95e358effda8ead84d50f5c4043ef0309fae3b573767c5d691060a9c25616619",
+      "pinned": true
+    },
+    "fixtures/demo-3page/stage-spec.json": {
+      "source": "poc",
+      "from": "fixtures/demo-3page/stage-spec.json",
+      "sha256": "ba9ddc7137012d07450d259ba2bedda15791eab111e00c3c839e58dad5dd979b",
+      "pinned": true
+    },
+    "gates/chrome.mjs": {
+      "source": "poc",
+      "from": "verify/gates/chrome.mjs",
+      "sha256": "5293cb2a438b161e5ed2283ec784fba738a74dbd0e4c76b0fcb039ee73e4e4dd",
+      "pinned": true
+    },
+    "gates/ci-repo.mjs": {
+      "source": "poc",
+      "from": "verify/gates/ci-repo.mjs",
+      "sha256": "27e6a7babc3b6eb7b5985731a9435f410b773e25d10e92682d3b23babc11e4be",
+      "pinned": true
+    },
+    "gates/codegen.mjs": {
+      "source": "poc",
+      "from": "verify/gates/codegen.mjs",
+      "sha256": "a0029616dc5a3332ee230fb8bdb58f784aa420fb76136812479de6ee16a32c6f",
+      "pinned": true
+    },
+    "gates/design.mjs": {
+      "source": "poc",
+      "from": "verify/gates/design.mjs",
+      "sha256": "e9f0c0a51f5e94de546ea6162a3eb54376ddca75f402d33b1176e5bf66a9802c",
+      "pinned": true,
+      "edits": [
+        "comparer path ../design-validation -> ../vendor/design-validation"
+      ]
+    },
+    "gates/e2e-lint.mjs": {
+      "source": "poc",
+      "from": "verify/gates/e2e-lint.mjs",
+      "sha256": "e5ec5dddc2625c931a28bbd25bebc2fdc9407b3769545c7a7540fd517b76dad4",
+      "pinned": true
+    },
+    "gates/lib/chrome-probe.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/chrome-probe.mjs",
+      "sha256": "1b46ec6c97e16870f3e79f2a222b4397c169a35fdfad59ea847602b6074354ef",
+      "pinned": true
+    },
+    "gates/lib/ci-repo.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/ci-repo.mjs",
+      "sha256": "514397aa9050a3321b6f7f195c37ba102e1bca657084219bf0c52823998f7f6b",
+      "pinned": true
+    },
+    "gates/lib/color.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/color.mjs",
+      "sha256": "edd706ed4413fe53d4251d9ed0016fa6e514c99ef7412d8a64eb76a9ff9d91ea",
+      "pinned": true
+    },
+    "gates/lib/css.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/css.mjs",
+      "sha256": "6279c3c2a39283b82edc34f7c5ae4322a84c483e5fd05406aeda89def31bc5f1",
+      "pinned": true
+    },
+    "gates/lib/fs.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/fs.mjs",
+      "sha256": "e59668d0b5f1937f26ed4bdcab4e2a0f442a2603075c86edbf68b653c3041fe4",
+      "pinned": true
+    },
+    "gates/lib/gate.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/gate.mjs",
+      "sha256": "c534d9fd1882e36162b2ee828f855d62761b7eaf02d9296e7712a60fe86e561c",
+      "pinned": true
+    },
+    "gates/lib/html.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/html.mjs",
+      "sha256": "c67186a49173c854d5d4f9202253806c46399e4a2adcdfb1f1f883a8a6fdce30",
+      "pinned": true
+    },
+    "gates/lib/http.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/http.mjs",
+      "sha256": "bf94973c2196560ef9a84f4b7b220457633fcb5ad189ecbf47ae8a19431b2265",
+      "pinned": true
+    },
+    "gates/lib/jsscan.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/jsscan.mjs",
+      "sha256": "f7c271db7d2030f735e7ede05866163aaa5be45ab1c9bde9941b6ef60be7a70f",
+      "pinned": true
+    },
+    "gates/lib/likeness.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/likeness.mjs",
+      "sha256": "6a913ba4ec60e747afd680664964c8afade33e4f29be3f232ad55c61d5153638",
+      "pinned": true
+    },
+    "gates/lib/required-specs.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/required-specs.mjs",
+      "sha256": "2d7bd287a9ffd8971d63a7055415b395857ee6a3612c6e3cd7fc7e4c5900fa8b",
+      "pinned": true
+    },
+    "gates/lib/runner.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/runner.mjs",
+      "sha256": "e4e3d1f48f20d56631da1b36e26609740fd53fa6b187a7f6faa4ac6e75750571",
+      "pinned": true
+    },
+    "gates/lib/search-pages.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/search-pages.mjs",
+      "sha256": "dd78d71276b5e6f91fee0669bc19832d9eb26ae7c7d6225d86a9e44e04116cd9",
+      "pinned": true
+    },
+    "gates/lib/text.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/text.mjs",
+      "sha256": "a4c437c9ac839f4f794304881e417e15f84254804a83efad5d3e1e975e2dd749",
+      "pinned": true
+    },
+    "gates/lib/xml.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/xml.mjs",
+      "sha256": "6ee38720d0c64bc6f8098f9167fef27ab29505e55397c8d1b82f3e346a26e1d7",
+      "pinned": true
+    },
+    "gates/package.json": {
+      "source": "poc",
+      "from": "verify/gates/package.json",
+      "sha256": "e6d614ec398403d01d939a5072ccfe30049ef94fde8db3acbee0a6b82a7a0e09",
+      "pinned": true
+    },
+    "gates/search.mjs": {
+      "source": "poc",
+      "from": "verify/gates/search.mjs",
+      "sha256": "29ffda553e7190d12f2ca8443b91b95e6e23e94a1eed6202db00e19bfc0e49b5",
+      "pinned": true
+    },
+    "gates/smoke.mjs": {
+      "source": "poc",
+      "from": "verify/gates/smoke.mjs",
+      "sha256": "cb3ee64329902bfd3b173be61ec4d6540556afe0b3fcc6acb2fb8bb29d74adad",
+      "pinned": true
+    },
+    "gates/static.mjs": {
+      "source": "poc",
+      "from": "verify/gates/static.mjs",
+      "sha256": "a22ed7cf0cb98cd5c60a34392dd9486e0fc4632d75d0fd74822db61a5f5885a9",
+      "pinned": true
+    },
+    "gates/test/chrome.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/chrome.test.mjs",
+      "sha256": "80086c9a1573f9db7ec1a7804680e5c2f44e39b6ff9a0e8ead4cf9ace7f91fda",
+      "pinned": true,
+      "edits": [
+        "borrow Playwright from vendor/design-validation instead of ingest/"
+      ]
+    },
+    "gates/test/ci-repo.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/ci-repo.test.mjs",
+      "sha256": "920fa9bf9c186348c2c806225c813dc384e2832511033be57b3e1bfbbd01ab24",
+      "pinned": true
+    },
+    "gates/test/codegen.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/codegen.test.mjs",
+      "sha256": "31d978a2a675d07fb42045565f597180800ba4a38a5f26555e51663e6f263b06",
+      "pinned": true
+    },
+    "gates/test/color.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/color.test.mjs",
+      "sha256": "18a8683c397220c87f3275adf93ad1dab27e628a23fd9827063b500636c5dab6",
+      "pinned": true
+    },
+    "gates/test/design.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/design.test.mjs",
+      "sha256": "c5fa59f1bb4e8191f146c6f7303b0c03ca41343b210b89c29b469186f945ce08",
+      "pinned": true
+    },
+    "gates/test/e2e-lint.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/e2e-lint.test.mjs",
+      "sha256": "7e969fa11228e44398e09fa7f30ffcd9b1ff796daeb4d960a37bbcac7acaee7d",
+      "pinned": true
+    },
+    "gates/test/fixtures/design-report-clean.json": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/design-report-clean.json",
+      "sha256": "5dd537ecfaa82e79eed8e81c916d0ad2b1cc51b6fc8e87c214d521906816976c",
+      "pinned": true
+    },
+    "gates/test/fixtures/design-report-findings.json": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/design-report-findings.json",
+      "sha256": "2fe462db6a0c7818a3b927d78ef1ed5a22aa1e9a71bf5eb227a7a8e765b4799c",
+      "pinned": true
+    },
+    "gates/test/fixtures/stage-spec.resolved.json": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/stage-spec.resolved.json",
+      "sha256": "1d6ea44ff351e10835e0f0961de7304e4d890fa228f578ed4eaa8f516f817bcc",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.channel/acmeweb.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.channel/acmeweb.xml",
+      "sha256": "2fb4b516dc4ac81f2dbde105aa185e9a7eefd8c8ae1419328d02caae4277078b",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.class/cms.contentitemcommondata.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.class/cms.contentitemcommondata.xml",
+      "sha256": "21f847b7aec385f23a23394832b2152daf7857eaa10ecc170decb160accfcfa7",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitem/articlespringlaunch.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitem/articlespringlaunch.xml",
+      "sha256": "1dc1c6216c548e7efeb848ec322806fc310c4acb48fccd200a6e6671673d0daf",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitem/herohomebanner.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitem/herohomebanner.xml",
+      "sha256": "0bfd90813576a7fc58245b08f304ea362cb709dee27720f0e50608afd8c280b5",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemcommondata/articlespringlaunch/0000000f-0000-4000-8000-00000000000f_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemcommondata/articlespringlaunch/0000000f-0000-4000-8000-00000000000f_en.xml",
+      "sha256": "4acb6b2f4f6acbf796170d3231067fe725ba7c6e4dbbc200e1c60baccc28fc29",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemcommondata/herohomebanner/00000014-0000-4000-8000-000000000014_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemcommondata/herohomebanner/00000014-0000-4000-8000-000000000014_en.xml",
+      "sha256": "6651530d380c8eb0e844a6b3108f78bc068b9f7058d57878eb709fd30c464c16",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemlanguagemetadata/articlespringlaunch_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemlanguagemetadata/articlespringlaunch_en.xml",
+      "sha256": "5fa13149c1ac89db40a9bd0c8e60ae88667db11629a95b4d3ba44649aa69ea85",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemlanguagemetadata/herohomebanner_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentitemlanguagemetadata/herohomebanner_en.xml",
+      "sha256": "35e52c9e8391ac1c361313b8b8b8b29f11c26a288fb5e12f301e21a15a0f500e",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/cs.xml",
+      "sha256": "d8119fe308f3576b1ad3c9079aef00fb4ba34135c302fd4bee97f6e3e3d28e70",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/de.xml",
+      "sha256": "3b342edf3304f05318450766c0f42ca86374f7a75981e88e5235f8acf2cf2a5d",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/en.xml",
+      "sha256": "cbb2c5757f91cb314c3cb1b02d06fea9c163c15eabfd8ee6dc06c735f06361c1",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.article.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.article.xml",
+      "sha256": "63d381e44fd6365820814192ca5396f2178e1b72aa50185d2cf332b50dee94c4",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.articlepage.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.articlepage.xml",
+      "sha256": "eac9407c079776ae19cae2f4484711d88a940300647fefca8ade8ce12b939197",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.herobanner.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.herobanner.xml",
+      "sha256": "ad2672a9016377adda074e2a4c15e33c16f7d80c01c6b91efa38306578eccacc",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.standardcontentpage.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.standardcontentpage.xml",
+      "sha256": "e07d2a3bedef5e01b4eabec26dd1a71b5d9dd5c1f878eb6ac97ad6d780485021",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.taxonomy/acmetopic.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.taxonomy/acmetopic.xml",
+      "sha256": "de629f11ebc6b10db951bb0d14ec548efa74bcbf9a5673f576b192114b590d55",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/contentitemdata.acme.article/articlespringlaunch_en/00000012-0000-4000-8000-000000000012.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/contentitemdata.acme.article/articlespringlaunch_en/00000012-0000-4000-8000-000000000012.xml",
+      "sha256": "ba6ee1c6ccbd2445887e889b5070e5bafd7a874cc9ba0a9442f8347cf8ab553a",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/contentitemdata.acme.herobanner/herohomebanner_en/00000017-0000-4000-8000-000000000017.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/contentitemdata.acme.herobanner/herohomebanner_en/00000017-0000-4000-8000-000000000017.xml",
+      "sha256": "468974e772fa509d34a0b2f421d5b041e031017693a99f5b5e0fddce8ab4cdbc",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/about-b2.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/about-b2.xml",
+      "sha256": "93b8a878aa6d1b878a1968f9f2771a20125403c541c29ffe2e1349e6e18080b0",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/contact-e5.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/contact-e5.xml",
+      "sha256": "a5f9199411c5cc7e89c06ec197bba6b94a1927c4fe8df244027864d86dbc7259",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/home-a1.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/home-a1.xml",
+      "sha256": "28faa742b5c1456a9484c67329370e3b64d60066ea8957262272be4410e50d07",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/news-c3.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/news-c3.xml",
+      "sha256": "0a2f5065d7dce5cd63d4b168c403c965b2caa63500baacc98e34bf23056fbcf9",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/springlaunch-d4.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/springlaunch-d4.xml",
+      "sha256": "25365c8e3cc380846350ec4b757e206eb15200561411b566e25e7882ad181644",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/about-b2/0000003b-0000-4000-8000-00000000003b_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/about-b2/0000003b-0000-4000-8000-00000000003b_en.xml",
+      "sha256": "eafc1c14e919eba98e4aa4e8a4bd936eb9d5e43d4b4a4a2a596d54e3b0c3d709",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/about-b2/00000044-0000-4000-8000-000000000044_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/about-b2/00000044-0000-4000-8000-000000000044_cs.xml",
+      "sha256": "ac9d441e557feea16c916ae36884ef1ab0fd757a2307e677608bd409a1ef87f8",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/about-b2/0000004b-0000-4000-8000-00000000004b_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/about-b2/0000004b-0000-4000-8000-00000000004b_de.xml",
+      "sha256": "9dc18523cebbcf804a8811d676272f1aaed549a6c085cccf5c0fd88627eed27e",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/contact-e5/00000086-0000-4000-8000-000000000086_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/contact-e5/00000086-0000-4000-8000-000000000086_en.xml",
+      "sha256": "d90591bd2e09975ce64bd0e69bbb65787b5fe357908a4dc63a0b94f647d3843d",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/contact-e5/0000008f-0000-4000-8000-00000000008f_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/contact-e5/0000008f-0000-4000-8000-00000000008f_cs.xml",
+      "sha256": "d0f7249fb25479ce20abe8dcef4c246c44df8f71b6f8a889790471d3c278203b",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/contact-e5/00000096-0000-4000-8000-000000000096_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/contact-e5/00000096-0000-4000-8000-000000000096_de.xml",
+      "sha256": "6a7a1e6ce8f2a1c0db92af6b5a41c7a229fd7d4ec291bca310a4bf7d2baee148",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/home-a1/00000022-0000-4000-8000-000000000022_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/home-a1/00000022-0000-4000-8000-000000000022_en.xml",
+      "sha256": "f3a530c375433569040cbb4dc2cbc990e83ca37c081f85ec8eae44c63d04a078",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/home-a1/0000002b-0000-4000-8000-00000000002b_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/home-a1/0000002b-0000-4000-8000-00000000002b_cs.xml",
+      "sha256": "58fb91e5990d692059d7999f6ee7f140e945819a49acbfe9199b5d0eadb3583d",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/home-a1/00000032-0000-4000-8000-000000000032_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/home-a1/00000032-0000-4000-8000-000000000032_de.xml",
+      "sha256": "795f766bbbdb3f1d16bb929b874e9d371dd9596c517a7fab40410feeb4d1defe",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/news-c3/00000054-0000-4000-8000-000000000054_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/news-c3/00000054-0000-4000-8000-000000000054_en.xml",
+      "sha256": "41785f4aa2cbdb320c7148c4d910298e7e0e537393bce36bc4f691b8c576fbda",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/news-c3/0000005d-0000-4000-8000-00000000005d_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/news-c3/0000005d-0000-4000-8000-00000000005d_cs.xml",
+      "sha256": "5af083cb27ede27632933e37e2406f3050ccbfff582b021b37f773ef9628650c",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/news-c3/00000064-0000-4000-8000-000000000064_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/news-c3/00000064-0000-4000-8000-000000000064_de.xml",
+      "sha256": "5b9c609b897781e7772d897703fb7ac277333f0d364b8067b0d604e1fcdea9dc",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/springlaunch-d4/0000006d-0000-4000-8000-00000000006d_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/springlaunch-d4/0000006d-0000-4000-8000-00000000006d_en.xml",
+      "sha256": "48ed453ca6a2884fd7e45f8c57790f8d50c5d77ad537bc50635963db57711106",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/springlaunch-d4/00000076-0000-4000-8000-000000000076_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/springlaunch-d4/00000076-0000-4000-8000-000000000076_cs.xml",
+      "sha256": "07606a9eeb24b642d302b1d1fd2f199a1fae29d9eaf1a2e77a644c9b2c298b76",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/springlaunch-d4/0000007d-0000-4000-8000-00000000007d_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemcommondata/springlaunch-d4/0000007d-0000-4000-8000-00000000007d_de.xml",
+      "sha256": "91d445010a1fbc882d3a02c9d3d90ace03b6001ed388c4f06fbdf7b80ae3722a",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/about-b2_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/about-b2_cs.xml",
+      "sha256": "3716012fe47be3fb5a0265ed8f86f71cb91b22eced860352c49d278c29646c2c",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/about-b2_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/about-b2_de.xml",
+      "sha256": "e8885997d7589ba36299e04fc9835794ac384a97ca356e466e2e0310dde4101e",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/about-b2_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/about-b2_en.xml",
+      "sha256": "9a4522fcb31736ffda82533b20ed16a2dad7e84b3df4fd40078e53868b9aaf43",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/contact-e5_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/contact-e5_cs.xml",
+      "sha256": "7ed2e4dc97dfba83312ce0ab25e06bf45db5257a2b3c56c1ada407a6c91b7a94",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/contact-e5_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/contact-e5_de.xml",
+      "sha256": "550af4bcbbc4ebfaf1797cb763cc53264a67b56c3a9ce49bb3cfa6f3aba1f15f",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/contact-e5_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/contact-e5_en.xml",
+      "sha256": "2ab7ce5f912c06055947d04fa858adaf8bf375d6e7b17ddc0e4de5d06adfb8ab",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/home-a1_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/home-a1_cs.xml",
+      "sha256": "8d0c129ae7504518df31e60bb72ea9f8fbf1cc523ab84c4c625c5a71883f329f",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/home-a1_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/home-a1_de.xml",
+      "sha256": "2e3e5804292363c4363ed1d56941011012556704a5082687ab690823c97d3adc",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/home-a1_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/home-a1_en.xml",
+      "sha256": "0c9096fc3d3f3ade781198dcd34aa33ef2ba2eab15544098b744330266139cf3",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/news-c3_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/news-c3_cs.xml",
+      "sha256": "5fa90364f5aa35d2e9da94c26fafcc1ad17545a73ade87171f118757632d1fea",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/news-c3_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/news-c3_de.xml",
+      "sha256": "b1bd19886281d7e4581496c80a050f786e3d7b216b44f6579411ad4b8fd0de2d",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/news-c3_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/news-c3_en.xml",
+      "sha256": "a5f48ec61b2342656e323b87443be55fad4663537b3ef26a5597650afd1f8cb4",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/springlaunch-d4_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/springlaunch-d4_cs.xml",
+      "sha256": "c668046c3626c28e05e9b7823d4a62d7c799d34af6c9b57bb567b3d5028a6d0e",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/springlaunch-d4_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/springlaunch-d4_de.xml",
+      "sha256": "037ef6ae60d38e52e93ce6cfd4240b35a52e0a90ae891b1224f0eede827cbb62",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/springlaunch-d4_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitemlanguagemetadata/springlaunch-d4_en.xml",
+      "sha256": "f59a24e6487d39a76021cf1b863a64f814552e5b482b106e4a7a9745069b8bca",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/about-b2.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/about-b2.xml",
+      "sha256": "628f256dcc9780ff4b9bddcb58d2e6c1a7259e5565ea5dee8a7ffe58340897cb",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/contact-e5.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/contact-e5.xml",
+      "sha256": "099fef0af7bc60db62eaa0f5837af32d45a59c8a09baff940257aa2abb19f70a",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/home-a1.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/home-a1.xml",
+      "sha256": "092a0a5ce95fddf699a4a08b1e3dbf636d341b911d1d9a85a20839251e226e82",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/news-c3.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/news-c3.xml",
+      "sha256": "29f529936ffb23e970128019ce18f86e465439649c928e24ce670c32af3997ab",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/springlaunch-d4.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageitem/springlaunch-d4.xml",
+      "sha256": "bcdd9015fe1a7b45a78613d54b4356935c8623aa51183b0d0e403d94c51e67f4",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpagescope/00000019-0000-4000-8000-000000000019.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpagescope/00000019-0000-4000-8000-000000000019.xml",
+      "sha256": "42c7ad189e4e0c76af8be8a985fbbc6863813efa4179d5990c8bfe4bb5332603",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/about-b2/about-b2_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/about-b2/about-b2_cs.xml",
+      "sha256": "b5c07f7e4521463367ddd0733114c10dbf7e94eee5004e1953c5660107beae95",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/about-b2/about-b2_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/about-b2/about-b2_de.xml",
+      "sha256": "196c1a5e2a1c7d4dbd88ccde716ce912e625ed3ba0d1fa6ba5942e41e47d8dbe",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/about-b2/about-b2_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/about-b2/about-b2_en.xml",
+      "sha256": "ca703778888637a2c2b031e6c0efe253db6b83dc159cf4b7a0faab3458c5ed54",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/contact-e5/contact-e5_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/contact-e5/contact-e5_cs.xml",
+      "sha256": "bb79bb950eba4b01081401938bdd56ec9fb532d55cc15eb998198fd51ff60de9",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/contact-e5/contact-e5_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/contact-e5/contact-e5_de.xml",
+      "sha256": "93b948afbfeadb9d701c54a220cac6e8b2e3f401548992e6097f093f867c4e73",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/contact-e5/contact-e5_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/contact-e5/contact-e5_en.xml",
+      "sha256": "d7aab2eef5ac464107b739827844a98e6bce9bceb7965c8eecdd3b1bb86b5d10",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/home-a1/home-a1_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/home-a1/home-a1_cs.xml",
+      "sha256": "2b1452d935b07d6c8fb0f4ad291dfdf1cd358ec046a85b415f9678c5babd6bde",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/home-a1/home-a1_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/home-a1/home-a1_de.xml",
+      "sha256": "26171ba5c195d9a9808cde430014769e4d710fcdf7d4150ebf94eb5ef112e12f",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/home-a1/home-a1_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/home-a1/home-a1_en.xml",
+      "sha256": "c3fdec813b10f18e16289b70438f42bc7737c8215415213b498854fc025e9974",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/news-c3/news-c3_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/news-c3/news-c3_cs.xml",
+      "sha256": "b57604df9019c3c859378e8859fdc36dca63bf84d59f39368164097549a679f1",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/news-c3/news-c3_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/news-c3/news-c3_de.xml",
+      "sha256": "acab641c406e93a608ac330b0ec02cd9d4309d5362dfcf1bc46766ef6d442e1a",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/news-c3/news-c3_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/news-c3/news-c3_en.xml",
+      "sha256": "fda3dda8111430852774d466c100b86aed33a08a8c057a583e140bd0de2219ca",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/springlaunch-d4/springlaunch-d4_cs.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/springlaunch-d4/springlaunch-d4_cs.xml",
+      "sha256": "764e32dcaca68ff24aa1c6df8315e2474ef3d7b0b75dcdf2ce9a637cc9d5afbf",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/springlaunch-d4/springlaunch-d4_de.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/springlaunch-d4/springlaunch-d4_de.xml",
+      "sha256": "1916234595b1b6bc0cf44b5da0a003db6612f15a6eeb8eaef9f7f5c730964218",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/springlaunch-d4/springlaunch-d4_en.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.webpageurlpath/springlaunch-d4/springlaunch-d4_en.xml",
+      "sha256": "ce5b7521437371a0c8ad14285cbd90bd38ccffd46c4498a88202ea17f59b589a",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.websitechannel/acmeweb/000007d2-0000-4000-8000-0000000007d2.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.websitechannel/acmeweb/000007d2-0000-4000-8000-0000000007d2.xml",
+      "sha256": "9f9730e2194db1e39a4d8f4a9845346dc170be5a1d61ec2fef9b5e78edb430b2",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.articlepage/springlaunch-d4_en/00000074-0000-4000-8000-000000000074.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.articlepage/springlaunch-d4_en/00000074-0000-4000-8000-000000000074.xml",
+      "sha256": "f55708d4bd63b30771773f90c49ece9fa71e4ca9454577590e0852cefc034775",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/about-b2_en/00000042-0000-4000-8000-000000000042.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/about-b2_en/00000042-0000-4000-8000-000000000042.xml",
+      "sha256": "dab5f4320afeb76dcb63ac0d283cc0cb8282072300de56d9d1fd58bc3bd9d584",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/contact-e5_en/0000008d-0000-4000-8000-00000000008d.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/contact-e5_en/0000008d-0000-4000-8000-00000000008d.xml",
+      "sha256": "07d03544b47dac52b7abb94e9a9fd6bb2fd480fc9efe9ac7cc2af4b8d0a41c04",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/home-a1_en/00000029-0000-4000-8000-000000000029.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/home-a1_en/00000029-0000-4000-8000-000000000029.xml",
+      "sha256": "c3207599fdce8ab94d5d09960f5aa756b4e925e73962e7e4d8a3b78cb7b967c7",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/news-c3_en/0000005b-0000-4000-8000-00000000005b.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/news-c3_en/0000005b-0000-4000-8000-00000000005b.xml",
+      "sha256": "18039d57c011c4052b4309e23673992fa83d7c7744183b2760e3353b117af0c8",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/appsettings.json": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/appsettings.json",
+      "sha256": "eb4d56ff57e7cdbae62cdfdb43d2ebd86eb5791b27eb613598fb676487c2aba3",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/Program.cs": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/Program.cs",
+      "sha256": "64cd405b25fae201ea099f7ba35a36869deacb1175f8e9083b5dfd4e794eb37f",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/Acme.Web/wwwroot/css/site.css": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/wwwroot/css/site.css",
+      "sha256": "0488b434ae0529af2d92c003b332ee502da9e6677f5bcc8d3b4bc478e37cd116",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/build_resources/html_design/design/about.html": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/build_resources/html_design/design/about.html",
+      "sha256": "efb6e680dac8f5e5db3a79e6eddb39b982c396e54945eb0fd4cee37331ae6cf0",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/build_resources/html_design/design/css/site.css": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/build_resources/html_design/design/css/site.css",
+      "sha256": "b537a00344c94f9d39d5892e37c6b019159c1490d939eebfdc96444f6535f989",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/build_resources/html_design/design/home.html": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/build_resources/html_design/design/home.html",
+      "sha256": "930b92376b2614b7cbf57ee1b1c92605a43d0cb09fa0ea2dc0b5b54be80cbfba",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/accessibility.a11y.spec.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/accessibility.a11y.spec.ts",
+      "sha256": "adc25fc468e175ffb60219f5d6759e47f19cd6508544b666651dd53652891246",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/channels.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/channels.ts",
+      "sha256": "649db2782398b89fa65f47dd386ee8278fbd9c545ee5fa3f8671221b65bb7cfd",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/chrome.page.spec.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/chrome.page.spec.ts",
+      "sha256": "991f840c5c1aeedccd0adfd34fbc56459bc4db702748d28d02513643c886b635",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/languages.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/languages.ts",
+      "sha256": "6caf073ade25b303f9b91ab1f2dcdf54b6d74207b0f584a15037f6667e3aa58b",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/render.page.spec.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/render.page.spec.ts",
+      "sha256": "ea577d79c578a8b040e6899b9d472eebf95e08737821903a5dfb881e38b24e08",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/routes.page.spec.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/routes.page.spec.ts",
+      "sha256": "da46b0ee1ab2b1bd5bc1fc0e0d57de15a7fc3c4db681611d92de29a1e9702c3e",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/routes.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/routes.ts",
+      "sha256": "06cd2158c7f2320ffb6a97418bc05a0862417486179cf9debbd34f589ba50f56",
+      "pinned": true
+    },
+    "gates/test/fixtures/workspace/tests/e2e/seo.page.spec.ts": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/tests/e2e/seo.page.spec.ts",
+      "sha256": "45fdc84b87bb0aa0ea1063ebce7a99bb632e1862ed1349583d2a24b5dcecde08",
+      "pinned": true
+    },
+    "gates/test/gate.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/gate.test.mjs",
+      "sha256": "928001c2c2227b1d204541a5f96b02d0e2056b0faffb90d168b57fbe0aeaa6d9",
+      "pinned": true
+    },
+    "gates/test/helpers/fake-site.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/helpers/fake-site.mjs",
+      "sha256": "6f074c7660949fded0029c7244cbfe3798e5c27efda8ed9e6b1026f86cda8ccb",
+      "pinned": true
+    },
+    "gates/test/helpers/fixture.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/helpers/fixture.mjs",
+      "sha256": "c00af3f42523e578ba00dc809b7b834472c4666bed14c1795d1f2a802ce19053",
+      "pinned": true
+    },
+    "gates/test/jsscan.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/jsscan.test.mjs",
+      "sha256": "f7760ce95a0a7afb658df614e26b75528cd2ddebb78dea9902df1b980e32cd36",
+      "pinned": true
+    },
+    "gates/test/likeness.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/likeness.test.mjs",
+      "sha256": "822034ff274437b64e20e0b4d7acf56da475442e835713a0f03f9ce0dd50ea55",
+      "pinned": true
+    },
+    "gates/test/required-specs.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/required-specs.test.mjs",
+      "sha256": "6f808bb2df8c44322d3af1c5e94fa9d2ac64a8848afe30c001f048e66b2c0a52",
+      "pinned": true,
+      "edits": [
+        "reference path -> packs/_shared/reference/required-specs.md"
+      ]
+    },
+    "gates/test/search.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/search.test.mjs",
+      "sha256": "320c404ef7928cb766efbb3b294ccfb2de1a2f4e1173b4725cd2c803f6b58583",
+      "pinned": true
+    },
+    "gates/test/smoke.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/smoke.test.mjs",
+      "sha256": "dbb7286cac112c4e3723a960b5307da011ed9973b79916e7d37040023f6e4f31",
+      "pinned": true
+    },
+    "gates/test/spec-fixture.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/spec-fixture.test.mjs",
+      "sha256": "3bd3a91e484749a67268a173ccb50a12acede65eb9ee7d4dcb7e0e5fb9d0e80e",
+      "pinned": true,
+      "edits": [
+        "schema path -> schemas/stage-spec.v1.schema.json"
+      ]
+    },
+    "gates/test/static.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/static.test.mjs",
+      "sha256": "64cdb6845fefd4387a96ebfab2a0ac7897c5f4e960e1844884269ac0742bdfcd",
+      "pinned": true
+    },
+    "gates/test/text.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/text.test.mjs",
+      "sha256": "ecd78fd9aaf6cbac2b583d376c682d104b1840b458e650af764433feb0d42fed",
+      "pinned": true
+    },
+    "gates/test/xml.test.mjs": {
+      "source": "poc",
+      "from": "verify/gates/test/xml.test.mjs",
+      "sha256": "6aa05199e5ce59a7ab007530e790d4b387e5fb6a40be89a3ac44ea106e9b3ede",
+      "pinned": true
+    },
+    "packs/_shared/judges/judge-prompt-template.md": {
+      "source": "poc",
+      "from": "scripts/judge-prompt-template.md",
+      "sha256": "b5e71ce576c881fbed84a8888db6def6144e3ae1fef85bae88c7a680de9cb05f",
+      "pinned": true
+    },
+    "packs/_shared/judges/runtime-judge-prompt-template.md": {
+      "source": "poc",
+      "from": "stages/runtime-judge-prompt-template.md",
+      "sha256": "ded2e99eef8a3d94598c794e7c3719158c25ed94d84a9b5e0366a5e679449ee2",
+      "pinned": true
+    },
+    "packs/_shared/reference/required-specs.md": {
+      "source": "poc",
+      "from": "stages/reference/required-specs.md",
+      "sha256": "ed698adff1e6c2281ef18e102c18e439c209e5e2cf9b60ccc9934c3d86806f14",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/package-merge.md.tmpl": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/package-merge.md.tmpl",
+      "sha256": "3dea6c825626e4500ef591873503fb412c98e5639dba0dbf2f4b7d9f245e2d32",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/package-tier-a.md.tmpl": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/package-tier-a.md.tmpl",
+      "sha256": "366c70f3601e180a6b9a7289e0ab0bdab63e4bd38f2fa1fd2ec13b6640a278ed",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/package-translate-builder.md.tmpl": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/package-translate-builder.md.tmpl",
+      "sha256": "970edf7f4c1a899ef077134a20e154d8174123a899fbc864bd6e19f8724a4f78",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/package-translate-client.md.tmpl": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/package-translate-client.md.tmpl",
+      "sha256": "92ef85439976e7078d322a2d0dc4945bb997b1b8bc59b834e17514b211161b3a",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/package-translate-server.md.tmpl": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/package-translate-server.md.tmpl",
+      "sha256": "27425b73918461293ae21577e9c6d290275d8728b14f1827e9f91f7577a1b867",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/reference/tier-a.md": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/reference/tier-a.md",
+      "sha256": "032c8cf8efa7c1c60b9e70fe49556c49f513cf45c1c3301a1d32d11c2d248a6f",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/reference/tier-b.md": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/reference/tier-b.md",
+      "sha256": "f6a8e725f45ebb2d0af9d0ae3566b344e2d01c3f797a82d8ebf76c3b34f5e635",
+      "pinned": true
+    },
+    "packs/kentico.admin-localization/requirements.md.tmpl": {
+      "source": "poc",
+      "from": "stages/06-admin_localization/requirements.md.tmpl",
+      "sha256": "b663df7892fec9f1486059ad45e8e2d9e26806b945a0cfe8292f27327f6210e5",
+      "pinned": true
+    },
+    "packs/kentico.brochure-site/package-code.md.tmpl": {
+      "source": "poc",
+      "from": "stages/02-brochure_site/package-code.md.tmpl",
+      "sha256": "a393ad2c2e8d9d27c452a707c538b24e3378e9f127e0ab9b7af996d0e66b3f21",
+      "pinned": true
+    },
+    "packs/kentico.brochure-site/package-compose-pages.md.tmpl": {
+      "source": "poc",
+      "from": "stages/02-brochure_site/package-compose-pages.md.tmpl",
+      "sha256": "36f2220e0aaea72e0212bdbc955f658f60e7038e2c8516a8d1695ca8c2877d70",
+      "pinned": true
+    },
+    "packs/kentico.brochure-site/package-compose.md.tmpl": {
+      "source": "poc",
+      "from": "stages/02-brochure_site/package-compose.md.tmpl",
+      "sha256": "eaad9b636fcaa7b09cb18847f4469cc71994eb79adb0f5f86e201ef28d712d65",
+      "pinned": true
+    },
+    "packs/kentico.brochure-site/package-content.md.tmpl": {
+      "source": "poc",
+      "from": "stages/02-brochure_site/package-content.md.tmpl",
+      "sha256": "735ba4c23b48239d6260d29067ecaa363f46c7933881312a7d4eeee9811a6c30",
+      "pinned": true
+    },
+    "packs/kentico.brochure-site/package-model.md.tmpl": {
+      "source": "poc",
+      "from": "stages/02-brochure_site/package-model.md.tmpl",
+      "sha256": "4ca6175a912b4245fa5202c7e15e9b505d9cfd8c4b9ddf8b3b4b94251303273b",
+      "pinned": true
+    },
+    "packs/kentico.brochure-site/requirements.md.tmpl": {
+      "source": "poc",
+      "from": "stages/02-brochure_site/requirements.md.tmpl",
+      "sha256": "cfbbed29d81b91d08d6378b12b5831e0325d7c3f751079b54aecb4ffd99471dc",
+      "pinned": true
+    },
+    "packs/kentico.localization/package-plumbing.md.tmpl": {
+      "source": "poc",
+      "from": "stages/03-localization/package-plumbing.md.tmpl",
+      "sha256": "bce39b1b4a50cf28e959a857c280652f787a5d1aa58a01bc52045c1c689102ff",
+      "pinned": true
+    },
+    "packs/kentico.localization/package-translate.md.tmpl": {
+      "source": "poc",
+      "from": "stages/03-localization/package-translate.md.tmpl",
+      "sha256": "bbef2b5a84636dc587351d5fd70a0ac6192a52b795f6739364ad003a6106299e",
+      "pinned": true
+    },
+    "packs/kentico.localization/package-verify.md.tmpl": {
+      "source": "poc",
+      "from": "stages/03-localization/package-verify.md.tmpl",
+      "sha256": "20e768d276ddb9576dc7eb75859ae3935a5dbd9edd83e75db4c0b4244ab6c0cb",
+      "pinned": true
+    },
+    "packs/kentico.localization/requirements.md.tmpl": {
+      "source": "poc",
+      "from": "stages/03-localization/requirements.md.tmpl",
+      "sha256": "bfa8276997db53ccdfa30c0c3017b4e86d2bd689117c472d3dd667fbe3730ec7",
+      "pinned": true
+    },
+    "packs/kentico.multi-channel/package-channel.md.tmpl": {
+      "source": "poc",
+      "from": "stages/04-multi_channel/package-channel.md.tmpl",
+      "sha256": "ce6be1a745ad67ab2aa20da1085476471830208b3f04904883f3aa6d8ccf53e5",
+      "pinned": true
+    },
+    "packs/kentico.multi-channel/package-code.md.tmpl": {
+      "source": "poc",
+      "from": "stages/04-multi_channel/package-code.md.tmpl",
+      "sha256": "f1cace4f84d834eaece50e2a020cb5578b99a814b5e23afbccc755267db13754",
+      "pinned": true
+    },
+    "packs/kentico.multi-channel/package-compose.md.tmpl": {
+      "source": "poc",
+      "from": "stages/04-multi_channel/package-compose.md.tmpl",
+      "sha256": "bb6928a4ae5b3939c849573ed184867511e3018f7ab84d4886993da7b926d70d",
+      "pinned": true
+    },
+    "packs/kentico.multi-channel/package-content.md.tmpl": {
+      "source": "poc",
+      "from": "stages/04-multi_channel/package-content.md.tmpl",
+      "sha256": "c544bb388f6050c33b2ec370658fafaeae301bab874890e888efc618077ed046",
+      "pinned": true
+    },
+    "packs/kentico.multi-channel/reference/second-channel.md": {
+      "source": "poc",
+      "from": "stages/04-multi_channel/reference/second-channel.md",
+      "sha256": "8ed1b5abcdeb3b36c34b993103b118c549752db5aceaf4ccc2acfab754ee1bb4",
+      "pinned": true
+    },
+    "packs/kentico.multi-channel/requirements.md.tmpl": {
+      "source": "poc",
+      "from": "stages/04-multi_channel/requirements.md.tmpl",
+      "sha256": "5dec47a02839d7b28b2447eb33e03e383d4688cd672d9a1b8097dbc9e9e89536",
+      "pinned": true
+    },
+    "packs/kentico.search-maps/package-integrate.md.tmpl": {
+      "source": "poc",
+      "from": "stages/05-integrations/package-integrate.md.tmpl",
+      "sha256": "1423883d8124c6c5c5f86077c8bceabbe6cecce8c774b2a5504f9af1578f86ab",
+      "pinned": true
+    },
+    "packs/kentico.search-maps/package-map.md.tmpl": {
+      "source": "poc",
+      "from": "stages/05-integrations/package-map.md.tmpl",
+      "sha256": "0deeecfdeef74c8326a664f8257bb409ad0fbb14c00b41e1d5ca5ce24e8a5add",
+      "pinned": true
+    },
+    "packs/kentico.search-maps/package-search.md.tmpl": {
+      "source": "poc",
+      "from": "stages/05-integrations/package-search.md.tmpl",
+      "sha256": "78e4804725afe01d3763a632b000b614a1bd8326984a6dda138a10281ac92345",
+      "pinned": true
+    },
+    "packs/kentico.search-maps/reference/lucene-pattern.md": {
+      "source": "poc",
+      "from": "stages/05-integrations/reference/lucene-pattern.md",
+      "sha256": "7e05aca3a037033848f7984b43b5ead57ea31ce2bea2c7019116bd3f599fdac0",
+      "pinned": true
+    },
+    "packs/kentico.search-maps/reference/map-pattern.md": {
+      "source": "poc",
+      "from": "stages/05-integrations/reference/map-pattern.md",
+      "sha256": "e80c43639f7e44865818f9895fb2df33f11b9a4e9cf611474ac4e0542edc32d7",
+      "pinned": true
+    },
+    "packs/kentico.search-maps/requirements.md.tmpl": {
+      "source": "poc",
+      "from": "stages/05-integrations/requirements.md.tmpl",
+      "sha256": "0f70efd5c2469a428964f9139d37ec0d8d745985877bf9c9162d529eed0685df",
+      "pinned": true
+    },
+    "schemas/stage-spec.v1.schema.json": {
+      "source": "poc",
+      "from": "ingest/stage-spec.schema.json",
+      "sha256": "9de4c91ea19ab1db381b9823b7786c345ed100cd67900fcb33237b38d44fc814",
+      "pinned": true
+    },
+    "vendor/design-validation/.gitignore": {
+      "source": "poc",
+      "from": "verify/design-validation/.gitignore",
+      "sha256": "4c517cf275632feca04500288fb0e51e98824cd561a62ee7bc367e35b9cc622e",
+      "pinned": true
+    },
+    "vendor/design-validation/.npmrc": {
+      "source": "poc",
+      "from": "verify/design-validation/.npmrc",
+      "sha256": "f48a1e15c57c9a438b7d4859023cdecbaa00504bf0cff680c77c0142c1b1138a",
+      "pinned": true
+    },
+    "vendor/design-validation/compare.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/compare.ts",
+      "sha256": "ca59f1f4547e6a73ba2ac8e65025f2adffed2ab3e05a144f24f77f73e17a021b",
+      "pinned": true
+    },
+    "vendor/design-validation/interactions.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/interactions.ts",
+      "sha256": "20a15590ba5cb22ba7d15ba39132218c1b58d13db8515cb18f4ef52d4434fd29",
+      "pinned": true
+    },
+    "vendor/design-validation/package-lock.json": {
+      "source": "poc",
+      "from": "verify/design-validation/package-lock.json",
+      "sha256": "28d6f1a34102d7be66b0ae8300e603877eff7adc5eed8dcaddff1a4feae97208",
+      "pinned": true
+    },
+    "vendor/design-validation/package.json": {
+      "source": "poc",
+      "from": "verify/design-validation/package.json",
+      "sha256": "d32503b4ca4c979943728d8441777f378f30547c1c0d09c2ef57e6edc5056473",
+      "pinned": true
+    },
+    "vendor/design-validation/SKILL.md": {
+      "source": "poc",
+      "from": "verify/design-validation/SKILL.md",
+      "sha256": "69ef4e1c729cdff22c81f2b3bcf069fe61d1d282cb5a82f53eac543022c358b6",
+      "pinned": true
+    },
+    "vendor/design-validation/src/analysis/match-trees.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/analysis/match-trees.ts",
+      "sha256": "3f23c200af048c798f9c5f30a9befe61dc1e782d017790d4f98ba786faf6a337",
+      "pinned": true
+    },
+    "vendor/design-validation/src/analysis/semantic-tree.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/analysis/semantic-tree.ts",
+      "sha256": "6eddfeb16c863a70d420e3e7ffb3fb8128c5fe9734822b9abc40c6835de1a4f3",
+      "pinned": true
+    },
+    "vendor/design-validation/src/extraction/browser.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/extraction/browser.ts",
+      "sha256": "e5a5ef45842ecac7d08b42bd226916982ea78db262f51ba4756e4fcfd3d5b6df",
+      "pinned": true
+    },
+    "vendor/design-validation/src/extraction/extract-page.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/extraction/extract-page.ts",
+      "sha256": "adf7942f8c1d49d789bca2cd31521a0a54b00dc51aa03ad0e68e55fa9931fcaf",
+      "pinned": true
+    },
+    "vendor/design-validation/src/extraction/static-server.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/extraction/static-server.ts",
+      "sha256": "d7c8e6c278b73c79c18ee183e2d4b63ec3e4246a53cc57b14289540a26d8432a",
+      "pinned": true
+    },
+    "vendor/design-validation/src/pages.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/pages.ts",
+      "sha256": "eee7f8b523c3bca18581a62e592a1911e947141311f4aa7ee9dc107b0287d62d",
+      "pinned": true
+    },
+    "vendor/design-validation/src/reporting/diff-content.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/reporting/diff-content.ts",
+      "sha256": "4ecd492ac243fa8ce434be10219e33a4ce061389fb51c579518310af7536683d",
+      "pinned": true
+    },
+    "vendor/design-validation/src/reporting/diff-structure.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/reporting/diff-structure.ts",
+      "sha256": "550a30c5c4ad4b296c384cf52ebbfd54c8489ddc73d348d2dc98845f814010af",
+      "pinned": true
+    },
+    "vendor/design-validation/src/reporting/diff-style.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/reporting/diff-style.ts",
+      "sha256": "1f1e23c7bf8e1e82bd1a5fdcb691198d744d09afc321cf79eaa9c42896a7b0c6",
+      "pinned": true
+    },
+    "vendor/design-validation/src/reporting/report.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/reporting/report.ts",
+      "sha256": "d3cc61a79b3901bfa734c50ebba12a6cea7109b9c15ae7f2129bacbb4a6e1d03",
+      "pinned": true
+    },
+    "vendor/design-validation/src/shared/style-values.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/shared/style-values.ts",
+      "sha256": "25cacb97c844feb300e80813d9c0d5f7407ce39a67b69514b2d52d9e1401c40a",
+      "pinned": true
+    },
+    "vendor/design-validation/src/shared/text.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/shared/text.ts",
+      "sha256": "4475c05743ea619261f2b4c71d0c18f34447ec94715e3200996d7137f695991a",
+      "pinned": true
+    },
+    "vendor/design-validation/src/shared/types.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/shared/types.ts",
+      "sha256": "7314874d332af4b3b083c957defe07988671ccb702ea19ff10c2a1739e4d9ed4",
+      "pinned": true
+    },
+    "vendor/design-validation/src/shared/urls.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/src/shared/urls.ts",
+      "sha256": "c084fe068acf0768b08137264328253d9fd383e961f19a9b3f55ec97d995d0de",
+      "pinned": true
+    },
+    "vendor/design-validation/test/match-trees.test.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/test/match-trees.test.ts",
+      "sha256": "84c752db3941c03072b69d550e629a790380707b67c0bbf5355b646806f9e0b9",
+      "pinned": true
+    },
+    "vendor/design-validation/test/semantic-tree.test.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/test/semantic-tree.test.ts",
+      "sha256": "578cffdfd1115d742bd1305d7849dfcfcc7f347561f3d07bc7790a619baeb806",
+      "pinned": true
+    },
+    "vendor/design-validation/test/urls.test.ts": {
+      "source": "poc",
+      "from": "verify/design-validation/test/urls.test.ts",
+      "sha256": "5da8ff41452eaf4f698ca0f85eb736e1b4cc328e91de4b883a05e508869b8872",
+      "pinned": true
+    },
+    "vendor/design-validation/tsconfig.json": {
+      "source": "poc",
+      "from": "verify/design-validation/tsconfig.json",
+      "sha256": "799b7bccf75499a7a87aa6245f6da40adee3eda1f590c0717cfb6858faa18652",
+      "pinned": true
+    }
+  }
+}

@@ -1,0 +1,51 @@
+# Roadmap
+
+Approved 2026-10-20. Full plan: https://claude.ai/artifact/LzScK7KKHBkV55Khpq59ct (private; ask the owner for
+access).
+
+## Decisions
+- The harness is ported from PowerShell to Node (TypeScript, erasable syntax, Node >= 22.18), Windows and macOS.
+- Partner-facing skills ship as the `kentico-foundation-builder` plugin in the official KentiCopilot marketplace;
+  the harness lives here and the skills call the `kfb` CLI.
+- Inputs without HTML design pages get an agent-generated HTML reference; the design comparison then runs at minor
+  severity and the design-token check stays a blocker.
+- The POC (`Kentico/xbyk-foundation-poc`) is left untouched. Its ingest output is an input source and the
+  like-for-like baseline; parity runs use a separate clone at `2e335ae`.
+
+## Phases of the product
+1. **Prepare**: any source (POC ingest run, sales agent CLI run, content-model JSON, markdown, Figma, an existing
+   codebase, notes) is normalised into a versioned **foundation brief** with provenance per item.
+2. **Ready**: a quality gate on the brief (schema, references, coverage, placeholder copy, owner confirmations for
+   detected languages, second channel, content rights, form emails). A build refuses a stale or not-ready brief.
+3. **Build**: compile the brief into `stage-spec.json` per stage, then provisioning and feature packs (stages), gates,
+   judges, fixes and tags.
+
+Feature packs replace the POC's `stages.psd1`; each declares its stages, gates, judges, inputs and the modes it
+supports (`new-project`, `existing-project`, `add-channel`), so forms, marketing automation or commerce can be added
+later without changing the core.
+
+## Milestones
+| M | Scope | Exit | State |
+|---|---|---|---|
+| M0 | Repository bootstrap: carried-over gates, design comparer, templates, agent resources, schema, fixtures; provenance ledger; CI | Gate tests green on Windows and macOS | in progress |
+| M1 | Baseline clone of the POC, stub golden transcripts, `stages.psd1` converted to pack JSON | Normaliser self-test passes | |
+| M2 | Core libraries: templates, spec, Claude runner and result classification, journal and resume, pack loader | Ported tests green on both OSes | |
+| M3 | Pipeline, Node Claude stub, judges, fix loop, checkpoint, resume, revise, report | Stub parity with the POC | |
+| M4 | Provisioning (step 01), PowerShell gates ported to Node, SQL adapter, workspace tools | Real $0 dry run on both OSes; gate replay matches | |
+| M5 | Real parity runs on koukovistas | Parity report committed | |
+| M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | |
+| M7 | Figma, codebase and notes inputs; reference generator | A Figma-only brief reaches a green stage 02 | |
+| M8 | PowerShell-free workspace tools; real macOS run | Green stage 02 on a Mac | |
+| M9 | KentiCopilot plugin, distribution, `kfb doctor` | Marketplace PR; clean-machine walkthrough | |
+| M10 | `kfb adopt` and add-a-channel; partner pilot | One partner, one site, green on their machine | |
+
+Deferred: forms, automation and commerce packs (shape reserved), remote builds, a UI, URL crawling in this tool,
+real-run parity for stages 04-06.
+
+## Open owner decisions
+- Remote and visibility (proposed: `Kentico/xperience-by-kentico-kenticopilot-foundation-tool`, private first),
+  license (MIT assumed, like KentiCopilot) and the CODEOWNERS team.
+- Whether a Kentico license may be stored as a CI secret for a real provisioning job.
+- Names: `kfb`, `@kentico/foundation-tool`, `kentico-foundation-builder`.
+- Whether `sourceUrl` becomes optional in stage-spec v2 (Figma or codebase-only briefs have none).
+- A sample of the Content Modeling MCP output; the canonical feedback MCP URL.

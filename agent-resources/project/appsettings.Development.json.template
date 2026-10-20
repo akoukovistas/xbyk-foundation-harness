@@ -1,0 +1,9 @@
+{
+  "CMSHashStringSalt": "{{HASH_STRING_SALT}}",
+  "ConnectionStrings": {
+    "CMSConnectionString": "{{CONNECTION_STRING}}"
+  },
+  "ManagementApi": {
+    "Secret": "{{MANAGEMENT_API_SECRET}}"
+  }
+}

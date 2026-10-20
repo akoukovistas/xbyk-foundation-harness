@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "xperience-management-mcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@kentico/management-api-mcp@latest"
+      ],
+      "env": {
+        "MANAGEMENT_API_URL": "{{MANAGEMENT_API_URL}}",
+        "MANAGEMENT_API_SECRET": "${MANAGEMENT_API_SECRET}"
+      }
+    }
+  }
+}

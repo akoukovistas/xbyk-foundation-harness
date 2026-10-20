@@ -1,0 +1,115 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; this stage serves {{LANGUAGES}}.
+
+Read `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.
+You are one of several sessions building this project. Do this work package and nothing else.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim copy of every source page. Page text comes from
+  there; never invent, paraphrase or translate copy a file already holds.
+
+Where design and content model disagree, follow the content model and record the difference in
+`docs/design-deviations.md` (design file, model rule, one sentence of reasoning).
+
+## Rules that outlive this stage
+
+1. **Canonical item + thin page wrapper.** Every business object is a reusable content item; the page
+   is a wrapper that references it and carries wrapper fields only.
+2. **`SEORouteKey` on every routable page**, set when the page is created, never backfilled.
+3. **Content-item-first.** Widget properties hold layout choices and genuinely one-off copy; anything
+   that repeats or represents a business object is a content item reached through a selector property.
+4. **Links are selectors**, never hand-typed URL strings in text properties.
+5. Tailwind v4, CSS-first: tokens in `@theme`, no `tailwind.config.js`, no hard-coded colour in a view.
+6. Nothing is done until `pwsh -File scripts/verify.ps1 -Gate static,build,codegen,unit,e2e-lint,boot,smoke` is green.
+   The harness runs e2e, a11y and design itself the moment this package ends and starts a fix pass if they fail;
+   run a browser suite at most once, with a bounded timeout, and never wait on a hung run - report it and finish.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run the site **only** through `pwsh -File tools/Restart-Site.ps1`. **This package owns the
+  build** for its group: the content package running beside you never builds and never restarts.
+- Subagents inherit **neither this session's MCP servers nor any plugin skill**. Hand a subagent
+  content, never a pointer to a tool it cannot reach.
+
+## What this work package owns
+
+Code only. You create no content items and no pages — the content package is creating them right now,
+in the same database — and you change a page only to assign its template (step 5 below). Do not run a content
+query that assumes they exist.
+
+1. **Tailwind theme.** `{{PREFIX}}.Web/Assets/css/site.css` is the only entry point: put the design's
+   tokens in `@theme` (colours, font stacks, radii, container width, spacing scale) taken from the
+   `design-conventions` skill and the design's own stylesheet, not from a screenshot. {{THEME_TOGGLE}}
+   `npm run css:build` after any Razor change, because Tailwind scans `.cshtml` for class names.
+2. **Layout and chrome**: `_Layout.cshtml`, header, navigation, footer, skip link, the theme toggle if
+   the source has one, language switcher stub. `build_resources/html_design/CHROME-REFERENCE.json` is the live
+   header as a visitor meets it: at 1024/1280/1440/1920 px whether the desktop menu or the hamburger shows, each
+   item's position and line count, and every hover dropdown's links and image cards (images under
+   `html_design/assets/menu/`). Match it: the same breakpoint, panels with the same links and cards, a panel that
+   touches its trigger, no theme toggle or breadcrumb bar live does not have. The `chrome` gate measures exactly this. Navigation resolves from the page tree, never from a hard-coded list.
+3. **Page templates, sections and widgets** for every archetype the design shows. Register each in
+   the six places a component must be named; the generated `RegistrationCompletenessTests` will tell
+   you which one you missed. Default Page Builder composition is authored once, on the detail
+   templates, so a new detail page arrives composed.
+   **Behaviour the design's scripts provide.** `build_resources/html_design/SCRIPT-REFERENCE.md` lists what the
+   source site's JavaScript does: scroll-in animation libraries (AOS, WOW and the like) and the `data-aos`-style
+   attributes that say which elements animate and how, carousels and their options. The design files do not run
+   those scripts; the build must. Reproduce each in `site.js` and the stylesheet (an IntersectionObserver adding a
+   class is enough for scroll-in motion; honour `prefers-reduced-motion`). The `design` gate scrolls each archetype
+   page and fails a build whose sections do not animate in where the design's do.
+4. **Live-site UI strings** that no content field carries go in `{{PREFIX}}.Web/Resources` `.resx`,
+   never as literals in a view. A string handed to `site.js` travels through a `data-` attribute.
+5. **SEO plumbing**: `<title>`/meta/canonical/Open Graph from the SEO schema fields through
+   `IPageMetadata` (not `ViewData`, which does not survive a template result); `/robots.txt` naming
+   the sitemap; `/sitemap.xml` built from the page tree minus the routes marked out of the sitemap.
+6. **Internal URLs** are resolved, never composed: the platform's relative path is a tilde form and
+   concatenating it produces `https://host~/about`.
+7. **xunit tests** for retrieval, mapping, routing and view-model logic, plus the generated
+   `RegistrationCompletenessTests` that asserts every page type is named in all six lists.
+8. **Write `docs/page-composition.md`**: which template, sections and widgets each archetype uses, and the
+   template identifier each page type takes (the compose packages assign templates from it).
+
+## Order of work
+
+Writing the code is what takes the time, not building it, so the widgets are written in parallel.
+
+1. **Orientation, before any code.** Load the `kentico-web-development` skills `page-builder-widgets`,
+   `page-builder-structure` and `content-retrieval`, and look up in the Kentico Docs MCP the APIs you are about to
+   use (component registration attributes, `IContentRetriever`, page URL retrieval, Page Builder options). A
+   session that writes code without them is sent back for a review after it finishes, which costs more than this.
+2. **The shared kit, yourself.** Content retrieval services, view-model bases and shared partials, the widget
+   identifiers, the six registration lists, `_Layout.cshtml` with the chrome skeleton, the `@theme` tokens, and
+   **one complete widget** as the reference for the rest. Then `pwsh -File tools/Restart-Site.ps1`: the first
+   build is green before anything fans out.
+3. **The remaining widgets, in parallel.** Hand them to two or three subagents (Agent tool) at once, each a
+   disjoint set of three to seven widgets grouped by page area. Give each the reference widget's files, the
+   conventions from the skills written out (a subagent has no skills and no MCP), and the design files and
+   generated content types its widgets need. A subagent writes only its own widgets' files: it never edits a shared
+   file (the registration lists, `.resx`, `Program.cs`, `site.css`, `_Layout.cshtml`), never builds and never
+   restarts the site, and returns the registration entries and UI-string keys its widgets need. While they work,
+   write the templates, sections, SEO plumbing, URL resolution and tests yourself.
+4. **Merge once.** Add the returned registration entries and UI strings, then `npm run css:build`,
+   `pwsh -File tools/Restart-Site.ps1` and fix what the compiler reports.
+5. **See your work.** The content package creates pages without a Page Builder template, and a page without one
+   returns 500. Once your templates are registered, assign each page that already exists its template through the
+   Management API (the mapping you wrote in `docs/page-composition.md`) so you can check the rendering and run
+   `smoke`. Do not wait for pages that do not exist yet: the compose packages assign any page still without one.
+
+Finish with `npm run css:build`, `pwsh -File tools/Restart-Site.ps1` and `dotnet test` green.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

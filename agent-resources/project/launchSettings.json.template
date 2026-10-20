@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "{{PROJECT_NAME}}.Web": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "{{BINDING_URLS}}",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

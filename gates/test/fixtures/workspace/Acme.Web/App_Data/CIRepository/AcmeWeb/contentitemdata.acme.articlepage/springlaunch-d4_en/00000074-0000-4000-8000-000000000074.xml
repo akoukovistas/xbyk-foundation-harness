@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.acme.articlepage>
+  <Lede>
+    <![CDATA[Spring launch]]>
+  </Lede>
+  <ContentItemDataCommonDataID>
+    <GUID>0000006d-0000-4000-8000-00000000006d</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>SpringLaunch-d4</CodeName>
+      <GUID>0000001e-0000-4000-8000-00000000001e</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>00000075-0000-4000-8000-000000000075</ContentItemDataGUID>
+</contentitemdata.acme.articlepage>

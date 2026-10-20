@@ -1,0 +1,60 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; the site now serves {{LANGUAGES}}. Every language variant has
+just been authored by a separate session. You are the session that makes the site true in all of them.
+
+Read `CLAUDE.md` and `docs/localization.md` first.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the localized mirrors carry the same
+  filenames as the primary design:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy, per locale.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- You own the build: `pwsh -File tools/Restart-Site.ps1` is the only way to build or run the site.
+- Content fixes: Kentico Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- After the last content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **Completeness sweep.** For every route and every language the channel serves, confirm a *published*
+   variant exists with its own copy. A 200 is not evidence: a page with no variant answers with the
+   fallback language's content and the same status. Check `<html lang>` and a string only that language
+   has. Fix what is missing rather than reporting it.
+2. **Route-key integrity.** Every variant of a route carries the same `SEORouteKey`; every
+   `WebPageUrlPath` in the channel is unique across languages; the slug policy holds at every segment.
+3. **Switcher and hreflang.** From every page, the switcher reaches the counterpart of the *same route
+   key* in every other language, and only where that counterpart is published. The hreflang set on a
+   page lists exactly those counterparts plus itself.
+4. **Unsupported language 404s** rather than falling back.
+5. **Playwright specs**, iterating `tests/e2e/routes.ts`, `channels.ts` and `languages.ts` with
+   `for (const route of routes) { test(...) }` — never a loop inside one test body. This stage adds:
+   - `localization.page.spec.ts` — route x language: 200, `<html lang>` equals the culture, a
+     per-language marker string is present, the switcher resolves by route key, and an unsupported
+     language 404s;
+   - and every stage-02 spec still passes, now iterating every language.
+6. **Accessibility in every language.** `npm run test:a11y` must be clean per language: `html-has-lang`,
+   `valid-lang` and `landmark-unique` see a different value in each, and the footer's link block and
+   language switcher need accessible names that differ **in each language separately**.
+7. **Design comparison per locale.** Run the design comparer against the localized mirror for each
+   archetype representative and the language it belongs to, and fix the site, not the design.
+8. **`pwsh -File scripts/verify.ps1` green**, then a final `--kxp-ci-store` with the site stopped.
+9. **Finish `docs/localization.md`**: the completeness table, the human-review list the translation
+   packages produced, and any source-copy gap you filled.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemlanguagemetadata>
+  <ContentItemLanguageMetadataContentItemID>
+    <CodeName>News-c3</CodeName>
+    <GUID>0000001d-0000-4000-8000-00000000001d</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemLanguageMetadataContentItemID>
+  <ContentItemLanguageMetadataContentLanguageID>
+    <CodeName>cs</CodeName>
+    <GUID>000003ea-0000-4000-8000-0000000003ea</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemLanguageMetadataContentLanguageID>
+  <ContentItemLanguageMetadataDisplayName>Novinky</ContentItemLanguageMetadataDisplayName>
+  <ContentItemLanguageMetadataGUID>00000063-0000-4000-8000-000000000063</ContentItemLanguageMetadataGUID>
+  <ContentItemLanguageMetadataLatestVersionStatus>2</ContentItemLanguageMetadataLatestVersionStatus>
+</cms.contentitemlanguagemetadata>

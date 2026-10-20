@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC — Averon Motor Company</title>
+<meta name="description" content="AMC builds electric and super hybrid cars for people who drive further. 800 km on one charge.">
+<link rel="icon" href="../assets/logo/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/amc.css?v=1">
+<script src="js/amc.js" defer></script>
+
+<!-- GTM container hook — replace GTM-XXXXXXX at build time.
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;
+j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})
+(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+-->
+
+<!-- JSON-LD for the standard content page type (home variant): Organization + WebSite -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://averonmotor.com/en/#organization",
+      "name": "AMC",
+      "legalName": "Averon Motor Company",
+      "alternateName": "Averon Motor Company",
+      "url": "https://averonmotor.com/en/",
+      "logo": "https://averonmotor.com/en/logo/amc-lockup.svg",
+      "foundingDate": "2009",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Detroit",
+        "addressRegion": "Michigan",
+        "addressCountry": "CN"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://averonmotor.com/en/#website",
+      "url": "https://averonmotor.com/en/",
+      "name": "AMC",
+      "publisher": { "@id": "https://averonmotor.com/en/#organization" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- GTM noscript hook
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+-->
+
+<a class="visually-hidden" href="#main">Skip to content</a>
+
+<!-- ==========================================================
+     NAVIGATION COMPONENT — sticky header, mega panels, hamburger drawer.
+     Panels open on click and close on outside click or Escape (js/amc.js).
+     ========================================================== -->
+<header class="header">
+  <div class="header__inner">
+    <a class="header__logo" href="home.html">
+      <img src="../assets/logo/amc-wordmark.svg" alt="AMC — Averon Motor Company">
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul class="nav__list">
+        <li class="nav__item">
+          <button class="nav__link" type="button" data-panel="panel-models" aria-expanded="false" aria-controls="panel-models">Models</button>
+          <div class="megapanel" id="panel-models" hidden>
+            <div class="megapanel__inner">
+              <div>
+                <h3>Horizon Series — electric</h3>
+                <ul>
+                  <li><a href="model-aurora.html">AMC Aurora EV</a></li>
+                  <li><a href="model-zenith.html">AMC Zenith EV</a></li>
+                  <li><a href="model-vega.html">AMC Vega EV</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Meridian Series — super hybrid</h3>
+                <ul>
+                  <li><a href="model-verge.html">AMC Verge HX-i</a></li>
+                  <li><a href="model-solstice.html">AMC Solstice HX-i</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Browse</h3>
+                <ul>
+                  <li><a href="home.html#models">All models</a></li>
+                </ul>
+              </div>
+              <div class="megapanel__promo">
+                <img class="ph ph--16x9" src="../assets/models/zenith-studio-rear.webp" alt="AMC Zenith EV, three-quarter rear, studio white" loading="lazy" decoding="async" width="800" height="450">
+                <a class="link-arrow" href="model-zenith.html">New Zenith EV</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav__item">
+          <button class="nav__link" type="button" data-panel="panel-technology" aria-expanded="false" aria-controls="panel-technology">Technology</button>
+          <div class="megapanel" id="panel-technology" hidden>
+            <div class="megapanel__inner">
+              <div>
+                <h3>Battery</h3>
+                <ul>
+                  <li><a href="technology-bladecore.html">AMC BladeCore</a></li>
+                  <li><a href="technology-charging.html">Charging</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Powertrain</h3>
+                <ul>
+                  <li><a href="technology-superhx.html">AMC SuperHX</a></li>
+                  <li><a href="technology-eframe-3.html">AMC e-Frame 3</a></li>
+                </ul>
+              </div>
+              <div>
+                <h3>More</h3>
+                <ul>
+                  <li><a href="about.html#leadership">The people behind it</a></li>
+                </ul>
+              </div>
+              <div class="megapanel__promo">
+                <img class="ph ph--16x9" src="../assets/tech/bladecore-exploded.webp" alt="BladeCore battery pack, exploded view" loading="lazy" decoding="async" width="800" height="450">
+                <a class="link-arrow" href="technology-bladecore.html">AMC BladeCore</a>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="nav__item"><a class="nav__link" href="about.html">About</a></li>
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <div class="header__utility">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">◐</button>
+      </div>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ==========================================================
+       WIDGET 1 — Hero banner · variant (a) campaign
+       Full-bleed image, scrim bottom-up, ONE CTA.
+       ========================================================== -->
+  <section class="hero hero--campaign hero--video">
+    <video class="hero__video" autoplay muted loop playsinline poster="../assets/hero/home-aurora-dawn.webp" aria-label="AMC Aurora EV arriving on a coastal road at dawn">
+      <source src="../assets/hero/home-hero.mp4" type="video/mp4">
+      <img src="../assets/hero/home-aurora-dawn.webp" alt="AMC Aurora EV on a coast road at dawn, three-quarter front">
+    </video>
+    <div class="hero__scrim"></div>
+    <div class="hero__inner">
+      <img class="hero__lockup" src="../assets/logo/amc-lockup.svg" alt="AMC — Averon Motor Company">
+      <span class="eyebrow">Horizon Series</span>
+      <h1 class="hero__title">Further, quietly</h1>
+      <p class="hero__lede">800 km on one charge. Charge to 80% in 22 minutes.</p>
+      <a class="btn btn--primary" href="home.html#models">Explore the models</a>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       WIDGET 6 — Spec strip · variant (a) light, hairline rules
+       ========================================================== -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="specs specs--3 specs--light">
+        <div class="spec">
+          <span class="spec__value">800<span class="spec__unit">km</span></span>
+          <span class="spec__label">Range, WLTP</span>
+        </div>
+        <div class="spec">
+          <span class="spec__value">22<span class="spec__unit">min</span></span>
+          <span class="spec__label">10–80% charge</span>
+        </div>
+        <div class="spec">
+          <span class="spec__value">3.8<span class="spec__unit">s</span></span>
+          <span class="spec__label">0–100 km/h</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       Featured model blocks — full-bleed, alternating sides.
+       Every product block ends in exactly two CTAs. Never three.
+       ========================================================== -->
+  <section class="feature feature--showcase">
+    <div class="feature__media">
+      <img class="ph ph--fill" src="../assets/models/aurora-salt-flat.webp" alt="AMC Aurora EV in side profile on a salt flat at golden hour" loading="lazy" decoding="async">
+    </div>
+    <div class="feature__copy">
+      <span class="eyebrow">Horizon Series · EV</span>
+      <h2>AMC Aurora EV</h2>
+      <p class="feature__descriptor">The long-distance saloon. 800 km, no stops planned.</p>
+      <span class="feature__price">from €45,900</span>
+      <div class="btn-pair">
+        <a class="link-arrow" href="model-aurora.html">Discover more</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature feature--showcase feature--reverse">
+    <div class="feature__media">
+      <img class="ph ph--fill" src="../assets/models/verge-mountain-pass.webp" alt="AMC Verge HX-i on a mountain pass under overcast sky" loading="lazy" decoding="async">
+    </div>
+    <div class="feature__copy">
+      <span class="eyebrow">Meridian Series · HX-i</span>
+      <h2>AMC Verge HX-i</h2>
+      <p class="feature__descriptor">No range, no compromise. 120 km electric, 1,050 km total.</p>
+      <span class="feature__price">from €38,400</span>
+      <div class="btn-pair">
+        <a class="link-arrow" href="model-verge.html">Discover more</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       WIDGET 2 — Card grid · variant (a) model cards.
+       Filter tabs are live — see js/amc.js.
+       ========================================================== -->
+  <section class="section" id="models">
+    <div class="container" data-collection>
+      <div class="section-head">
+        <span class="eyebrow">All models</span>
+        <h2>Pick your horizon</h2>
+        <p>Full electric or super hybrid. Same platform, same cells, same six-year warranty.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Filter models by powertrain">
+        <button class="tabs__tab" type="button" role="tab" aria-selected="true" data-filter-group="powertrain" data-filter-value="all">All</button>
+        <button class="tabs__tab" type="button" role="tab" aria-selected="false" data-filter-group="powertrain" data-filter-value="electric">Electric</button>
+        <button class="tabs__tab" type="button" role="tab" aria-selected="false" data-filter-group="powertrain" data-filter-value="super-hybrid">Super Hybrid</button>
+      </div>
+
+      <div class="grid grid--3">
+        <article class="card card--model" id="aurora" data-item data-powertrain="electric">
+          <img class="ph ph--16x9 card__media" src="../assets/models/aurora-studio.webp" alt="AMC Aurora EV, three-quarter front, studio white" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="model-aurora.html">AMC Aurora EV</a></h3>
+            <p class="card__text">The long-distance saloon. 800 km.</p>
+            <div class="card__foot">
+              <span class="card__price">from €45,900</span>
+              <a class="link-arrow" href="model-aurora.html">Discover more</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--model" id="zenith" data-item data-powertrain="electric">
+          <img class="ph ph--16x9 card__media" src="../assets/models/zenith-studio.webp" alt="AMC Zenith EV, three-quarter front, studio white" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="model-zenith.html">AMC Zenith EV</a></h3>
+            <p class="card__text">The flagship SUV. Seven seats, 720 km.</p>
+            <div class="card__foot">
+              <span class="card__price">from €58,900</span>
+              <a class="link-arrow" href="model-zenith.html">Discover more</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--model" id="vega" data-item data-powertrain="electric">
+          <img class="ph ph--16x9 card__media" src="../assets/models/vega-studio.webp" alt="AMC Vega EV, three-quarter front, studio white" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="model-vega.html">AMC Vega EV</a></h3>
+            <p class="card__text">The compact one. 480 km, city-sized.</p>
+            <div class="card__foot">
+              <span class="card__price">from €29,900</span>
+              <a class="link-arrow" href="model-vega.html">Discover more</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--model" id="verge" data-item data-powertrain="super-hybrid">
+          <img class="ph ph--16x9 card__media" src="../assets/models/verge-studio.webp" alt="AMC Verge HX-i, three-quarter front, studio white" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="model-verge.html">AMC Verge HX-i</a></h3>
+            <p class="card__text">120 km electric, 1,050 km total.</p>
+            <div class="card__foot">
+              <span class="card__price">from €38,400</span>
+              <a class="link-arrow" href="model-verge.html">Discover more</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--model" id="solstice" data-item data-powertrain="super-hybrid">
+          <img class="ph ph--16x9 card__media" src="../assets/models/solstice-studio.webp" alt="AMC Solstice HX-i, three-quarter front, studio white" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="model-solstice.html">AMC Solstice HX-i</a></h3>
+            <p class="card__text">The estate. 95 km electric, 980 km total.</p>
+            <div class="card__foot">
+              <span class="card__price">from €41,200</span>
+              <a class="link-arrow" href="model-solstice.html">Discover more</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-transition"></div>
+
+  <!-- ==========================================================
+       WIDGET 2 — Card grid · variant (e) tech cards
+       ========================================================== -->
+  <section class="section" id="technology">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Technology</span>
+        <h2>What's underneath</h2>
+      </div>
+
+      <div class="grid grid--3">
+        <article class="card card--tech">
+          <img class="ph ph--16x9 card__media" src="../assets/tech/bladecore-exploded.webp" alt="BladeCore battery pack, exploded view" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="technology-bladecore.html">AMC BladeCore</a></h3>
+            <p class="card__text">Cell-to-pack LFP. 8% more energy in the same floor, and it takes a nail without burning.</p>
+            <div class="card__foot"><a class="link-arrow" href="technology-bladecore.html">Discover more</a></div>
+          </div>
+        </article>
+
+        <article class="card card--tech">
+          <img class="ph ph--16x9 card__media" src="../assets/tech/superhx-cutaway.webp" alt="SuperHX drive unit cutaway with copper accents" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="technology-superhx.html">AMC SuperHX</a></h3>
+            <p class="card__text">Electric first, engine second. 120 km before a drop of fuel is used.</p>
+            <div class="card__foot"><a class="link-arrow" href="technology-superhx.html">Discover more</a></div>
+          </div>
+        </article>
+
+        <article class="card card--tech">
+          <img class="ph ph--16x9 card__media" src="../assets/tech/eframe-3-chassis.webp" alt="e-Frame 3 rolling chassis seen from above" loading="lazy" decoding="async" width="800" height="450">
+          <div class="card__body">
+            <h3 class="card__title"><a href="technology-eframe-3.html">AMC e-Frame 3</a></h3>
+            <p class="card__text">One platform, five cars. 800-volt architecture on every trim.</p>
+            <div class="card__foot"><a class="link-arrow" href="technology-eframe-3.html">Discover more</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<!-- ==========================================================
+     FOOTER COMPONENT
+     ========================================================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__brand">
+      <img class="footer__wordmark" src="../assets/logo/amc-wordmark.svg" alt="AMC">
+      <p class="footer__tagline">Averon Motor Company</p>
+    </div>
+
+    <div class="footer__cols">
+      <div>
+        <h2>Models</h2>
+        <ul>
+          <li><a href="model-aurora.html">AMC Aurora EV</a></li>
+          <li><a href="model-zenith.html">AMC Zenith EV</a></li>
+          <li><a href="model-vega.html">AMC Vega EV</a></li>
+          <li><a href="model-verge.html">AMC Verge HX-i</a></li>
+          <li><a href="model-solstice.html">AMC Solstice HX-i</a></li>
+          <li><a href="home.html#models">All models</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Technology</h2>
+        <ul>
+          <li><a href="technology-bladecore.html">AMC BladeCore</a></li>
+          <li><a href="technology-charging.html">Charging</a></li>
+          <li><a href="technology-superhx.html">AMC SuperHX</a></li>
+          <li><a href="technology-eframe-3.html">AMC e-Frame 3</a></li>
+          <li><a href="about.html#leadership">The people behind it</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Company</h2>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="about.html#leadership">People</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <img class="footer__ai-label" src="../assets/logo/eu-ai-generated-label.svg" alt="Fully AI-generated content" width="107" height="34"><span class="copy">© 2026 Averon Motor Company · Detroit, Michigan, United States</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ==========================================================
+     COOKIE CONSENT — surfaced through the shared layout on every page.
+     Dismissed choice is kept for the session (js/amc.js).
+     ========================================================== -->
+<div class="cookie" data-cookie role="dialog" aria-label="Cookie consent" hidden>
+  <div class="cookie__inner">
+    <p class="cookie__text">We use cookies to run the site and to measure how it is used. Non-essential cookies stay off until you accept them.</p>
+    <div class="btn-pair">
+      <button class="btn btn--primary btn--small" type="button" data-consent="all">Accept all</button>
+      <button class="btn btn--ghost btn--small" type="button" data-consent="essential">Reject non-essential</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

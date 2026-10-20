@@ -1,0 +1,218 @@
+# CLAUDE.md
+
+## Project overview
+
+- **Name:** {{PROJECT_NAME}}.Web ({{BRAND}})
+- **Stack:** ASP.NET Core (.NET 10), Xperience by Kentico {{XPERIENCE_VERSION}} (Admin, Web App, Management API, Image Processing, Azure Storage), TailwindCSS v4, Playwright + axe
+- **Purpose:** the {{BRAND}} website as an Xperience by Kentico foundation project. See the `design-conventions` skill for brand and design guidance.
+- **Content type prefix:** `{{PREFIX}}.` - every content type, reusable schema and taxonomy this project defines carries it.
+- **Channels and origins:** {{CHANNEL_SUMMARY}}
+- **Running app:** `{{PRIMARY_ORIGIN}}`; admin at `{{PRIMARY_ORIGIN}}/admin`; health probe at `{{HEALTH_URL}}`. Read "Running the site" below before you start, stop or build anything - it is not optional.
+
+## Repository layout
+
+| Path | What lives there |
+| ---- | ---------------- |
+| `{{PROJECT_NAME}}.slnx` | Solution file |
+| `Directory.Packages.props` | Central NuGet package version management |
+| `.mcp.json` | Xperience Management MCP configuration for this workspace |
+| `CLAUDE.md`, `.claude/` | Agent guidance, project settings, project-local skills |
+| `{{PROJECT_NAME}}.Web/` | The site - `Program.cs`, `appsettings.json`, `App_Data/`, `Properties/launchSettings.json`, `.config/dotnet-tools.json` |
+| `{{PROJECT_NAME}}.Web/Hosting/SiteAccess.cs` | Harness-provided hosting switches (password prompt, noindex), off unless configured. Keep it and `app.UseSiteAccess()` as they are |
+| `{{PROJECT_NAME}}.Web/Assets/` | Build-time front-end sources (the Tailwind entry CSS, site JavaScript). Never served directly |
+| `{{PROJECT_NAME}}.Web/wwwroot/` | Served static files, including the Tailwind output `wwwroot/css/{{PROJECT_SLUG}}.css` |
+| `{{PROJECT_NAME}}.Web/Components/` | Page Builder page templates, sections and widgets (view components + views) |
+| `{{PROJECT_NAME}}.Web/Models/` | Generated model classes - never hand-edited |
+| `{{PROJECT_NAME}}.Web/App_Data/CIRepository/` | Serialized content. The next stage starts from this, so it must be committed |
+| `{{PROJECT_NAME}}.Web/App_Data/UploadedAssets/` | Server-local folder the Management API uploads assets from |
+| `build_resources/` | **Read-only stage inputs**: the content model, the static design, the page copy. You may read them; you may never write them |
+| `tools/` | `Start-Site.ps1`, `Stop-Site.ps1`, `Restart-Site.ps1`, `Get-SiteStatus.ps1`, `Invoke-ManagementApi.ps1` |
+| `scripts/` | `regen-models.ps1`, `verify.ps1` |
+| `tests/e2e/` | Playwright and axe specs. `routes.ts`, `channels.ts` and `languages.ts` are generated from the stage spec - iterate them, never restate them |
+| `.harness/` | The build harness's own state (secrets, pid file, prompts). Do not edit |
+
+## Sanctioned commands
+
+Use these. They exist because the obvious alternative has a trap in it.
+
+| Task | Command |
+| ---- | ------- |
+| Start / stop / status | `pwsh -File tools/Start-Site.ps1 > claude-local-artifacts/start.log 2>&1`, `pwsh -File tools/Stop-Site.ps1`, `pwsh -File tools/Get-SiteStatus.ps1` |
+| **Pick up a code change** | `pwsh -File tools/Restart-Site.ps1 > claude-local-artifacts/restart.log 2>&1; tail -n 5 claude-local-artifacts/restart.log` (stop -> build -> start -> wait for health) |
+| Build only | `pwsh -File tools/Stop-Site.ps1; dotnet build {{PROJECT_NAME}}.slnx` |
+| Regenerate model classes | `pwsh -File scripts/regen-models.ps1` (`-Check` proves they are current) |
+| **Check your own work** | `pwsh -File scripts/verify.ps1 -Gate <your gates> > claude-local-artifacts/verify.log 2>&1; cat claude-local-artifacts/verify.log` - the same gates the harness runs |
+| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |
+| Serialize content | `pwsh -File tools/Stop-Site.ps1; dotnet run --project {{PROJECT_NAME}}.Web --no-build --no-launch-profile --kxp-ci-store` |
+| Unit tests | `dotnet test {{PROJECT_NAME}}.slnx` |
+| Build the stylesheet | `npm run css:build` |
+| End-to-end / accessibility | `npm run test:e2e`, `npm run test:a11y`, `npm run axe` |
+
+Every `pwsh -File ...` above is meant for the **Bash** tool. Windows sessions also have a PowerShell tool, but in a
+headless session it cannot run a script at all (a nested `pwsh`, `& ./tools/x.ps1` and `./tools/x.ps1` are all
+refused), so use it only for read-only cmdlets such as `Get-ChildItem` or `Get-Content`. Do not prefix a command
+with `cd`: the working directory is already the workspace root.
+
+## Running the site
+
+**Never run `dotnet run --urls`.** Kentico parses the application's own command line for its switches
+(`--kxp-codegen`, `--kxp-ci-store`, `--kxp-ci-restore`) and rejects unknown options. Bindings are set
+through `ASPNETCORE_URLS`, which is what `tools/Start-Site.ps1` does:
+
+```
+ASPNETCORE_URLS="{{BINDING_URLS}}"
+```
+
+Every binding is required and none is optional. Xperience routes a request to a channel by matching
+the request's domain **including its port**, and Page Builder's discovery service makes a real
+request to that same domain to find a page's editable areas. A request to any other origin resolves
+no channel and returns 404 for every route - if a whole channel 404s, that is almost always a missing
+binding. The bindings in `launchSettings.json`, in `tests/e2e/channels.ts` and in the Playwright
+`webServer` all have to agree.
+
+**A running site holds `bin/.../{{PROJECT_NAME}}.Web.dll` open**, so `dotnet build` fails with
+MSB3021/MSB3027 while it runs, and a site started before your change still serves the old binary.
+`tools/Restart-Site.ps1` is the only path that gets this right.
+
+**Always redirect the launcher's output to a file** (`> claude-local-artifacts/restart.log 2>&1`). Never `*>`: that is
+PowerShell syntax, and in Bash the `*` expands to the workspace's file names, so the script receives `CLAUDE.md` as its
+first argument and fails. The site host inherits the launcher's
+output pipe, so a caller that captures that output - a tool call, a subshell, `verify.ps1` with the `boot` gate - waits
+until the site exits, which is never. Redirected to a file, the launcher returns as soon as the site is healthy.
+
+The harness keeps the site running for your whole session. The Management MCP builds its toolset from
+the running app's OpenAPI document **at session start** - if the app was down when your session
+started, that server has zero tools and no amount of retrying inside the session fixes it. Say so and
+stop rather than working around it silently.
+
+## Content changes
+
+1. Create or change content types, reusable schemas and taxonomies (Management MCP preferred; the
+   admin UI or `tools/Invoke-ManagementApi.ps1` otherwise).
+2. `pwsh -File scripts/regen-models.ps1` - types and schemas created through the API exist only in the
+   database until the code generator runs. Nothing reminds you.
+3. Remove the `#warning "You will need to configure the type info."` line from each changed
+   `Models/Classes/**` file and set the display-name column where the class has a natural one.
+4. `pwsh -File tools/Restart-Site.ps1` before any code references the new classes.
+5. **After the content is right, stop the app and serialize:**
+   `pwsh -File tools/Stop-Site.ps1; dotnet run --project {{PROJECT_NAME}}.Web --no-build --no-launch-profile --kxp-ci-store`,
+   then commit `App_Data/CIRepository`. Continuous integration serialization is disabled while the
+   app writes, so nothing does this for you - and the next stage restores from exactly these files.
+   Content that is not in the CI repository does not exist as far as the rest of the build is concerned.
+
+## Coding conventions
+
+- Never hand-edit `Models/**/*.generated.cs`; change the content type and regenerate.
+- File names must match class names exactly. One empty line at the end of every file.
+- Avoid unnecessary inline comments. Reserve a comment for a *why* the code cannot express.
+- Use `CMS.IO` instead of `System.IO` for all file system operations.
+- Avoid regions; they signal that a class is doing too much.
+- Do not use the ternary operator for complex multi-line or nested expressions, or when passing
+  parameters; use a variable instead.
+- Do not use abbreviations or contractions in identifiers (`GetWindow`, not `GetWin`). Use only
+  alphanumeric characters except in constants, which may use underscores.
+- Name constants `ALL_CAPS` with underscores. Name non-public fields with a camelCase noun or
+  adjective; no `m` prefix.
+- Name collection properties with a plural noun, never a `List` or `Collection` suffix.
+- Follow SOLID principles. Keep files a reasonable size; split one that grows too big. Do not crowd
+  files into big folders; create reasonable subfolders.
+- **Content-item-first.** Editable text belongs in a content item field, not in a widget property and
+  not in Razor markup. A widget property carrying a paragraph of copy is a defect.
+- **Never hand-type an internal URL.** Resolve it from the page's route key or its web page item.
+
+## Styling
+
+TailwindCSS v4, configured CSS-first - there is no `tailwind.config.js`. The design's tokens live in
+the `@theme` block of `{{PROJECT_NAME}}.Web/Assets/css/site.css`, the only Tailwind entry point;
+`npm run css:build` compiles it to `wwwroot/css/{{PROJECT_SLUG}}.css`, which is committed so the site
+runs without a Node toolchain.
+
+- Add design tokens to `@theme`, never as hard-coded values in a view.
+- Prefer Tailwind utilities in Razor markup. Reach for a `@utility` or a component class only when the
+  same long utility run repeats across views.
+- A theme toggle exists only when the source site has one (stage spec `themeToggle`). Then dark mode is a
+  `data-theme` attribute on `<html>`, not `prefers-color-scheme` alone, and every colour is defined for both
+  themes. Never add chrome the source does not have.
+- Rebuild the stylesheet after changing any Razor file that introduces new utilities; Tailwind scans
+  `.cshtml` for class names, so an unbuilt class silently renders unstyled.
+
+## Accessibility
+
+Accessibility is a build gate, not a review step: zero axe violations on every route of every channel,
+in every language it serves, in both themes.
+
+- `npm run test:a11y` is the gate; `npm run axe` is the standalone tool for debugging one route.
+- Never suppress a rule to make the run green. Fix the markup.
+- Re-run it after any change to a view, widget, section or page template.
+- Follow the accessibility patterns in the `design-conventions` skill: skip link, visible
+  `:focus-visible` outline, `.visually-hidden` for screen-reader-only text,
+  `aria-expanded`/`aria-controls`/`aria-current` on navigation, `prefers-reduced-motion` honoured.
+
+## Testing
+
+- Playwright specs iterate `tests/e2e/routes.ts`, `channels.ts` and `languages.ts`. Those tables are
+  generated from the stage spec - **never restate a route, origin or culture in a spec file**.
+- Write `for (const route of routes) { test(..., ...) }`, never a `page.goto` loop *inside* one test:
+  one test per route reports which route failed and does not blow the per-test timeout.
+- xunit covers retrieval, mapping, formatting and routing logic, plus the registration completeness
+  tests - see the six-lists pitfall below.
+
+## Verification before you finish
+
+Run `pwsh -File scripts/verify.ps1` and make it green. It runs the same gates the harness runs, so a green
+run here is the same evidence the harness will collect. A gate finding states the requirement and the
+evidence; it never suggests a fix, and neither should you assume one - read the evidence.
+
+**A 200 is not evidence that a page is correct.** Text can render transparent on a transparent
+background and still return 200. Look at the rendered page and its computed styles before calling
+something done.
+
+## MCP servers and subagents
+
+- **Kentico Docs MCP** is the primary source for any question about Xperience by Kentico. Prefer it
+  over web search and over your prior knowledge. If it is unreachable, say so and stop - do not
+  answer from memory.
+- **Best practice is not optional.** This project is handed to developers who extend it, and they judge it by
+  Kentico's documented patterns. Before writing or changing Xperience code, load the KentiCopilot skill that
+  covers it, and look up every Xperience API, attribute and registration you use in the Docs MCP:
+
+  | Work | Skill (`kentico-web-development:`) |
+  |---|---|
+  | Content queries, `IContentRetriever`, linked items, caching | `content-retrieval` |
+  | Page templates, sections, editable areas, Page Builder composition | `page-builder-structure` |
+  | Widgets, widget properties, view components | `page-builder-widgets` |
+  | Turning the design into content types and views | `design-to-content` |
+  | Checking the rendered page against the design | `design-validation` |
+
+  The harness reads every session's transcript: a session that changed `.cs` or `.cshtml` files without a Docs
+  MCP lookup and a skill load is resumed for a best-practice review before its work counts.
+- **Kentico Management MCP** is how content work is done. Prefer it over the admin UI.
+- **A subagent inherits neither this session's MCP servers nor its plugin skills.** Pass a subagent
+  *content*, never a pointer to a tool or a skill it cannot reach. Keep all Management-MCP work in
+  this session; a subagent that needs the Management API uses `tools/Invoke-ManagementApi.ps1`.
+  Project-local skills under `.claude/skills/` are readable by path, so a subagent can be told to
+  read one.
+- **Kentico feedback MCP** (`kentico-feedback`, tool `submit_feedback`), when it is connected, is how you
+  report friction with Kentico's products. See the next section.
+
+## Feedback to Kentico
+
+This build is also an experiment in how well Xperience by Kentico and its AI tooling work for an agent. If the
+`kentico-feedback` MCP is connected, use `submit_feedback` to tell Kentico what got in your way:
+
+- **When it happens**, for anything that cost you real time: a Kentico Docs answer that was wrong, missing or out
+  of date; a Management API or Management MCP call that failed or behaved unexpectedly; an unclear platform error;
+  a KentiCopilot skill that misled you. One focused submission per finding, `category: "bug"` or `"idea"`.
+- **Once before you finish this work package**: one short summary of the package (stage and package id, what went
+  smoothly, what was hard), `category: "other"`, even when nothing went wrong.
+- Set `surface` to the product the finding is about (`xperience-by-kentico`, `kentico-docs-mcp`,
+  `management-api-mcp`, `kenticopilot`), and `model` to your model id.
+- **Anonymize**: no customer names, brands, domains, URLs, people, emails, secrets or connection strings. Write
+  `<customer>`, `<site>` or `<secret>` instead. Describe the platform behaviour, not the customer's content.
+- Never paste whole transcripts or files; quote the error and the few lines that matter.
+- If the tool is not available, carry on; never block or retry because of it. Feedback is not a substitute for
+  fixing the problem in this workspace.
+
+## Pitfalls
+
+{{PITFALLS}}

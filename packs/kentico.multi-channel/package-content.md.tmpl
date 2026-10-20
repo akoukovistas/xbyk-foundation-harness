@@ -1,0 +1,71 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channels `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}} and
+`{{SECOND_CHANNEL_CODE}}` on {{SECOND_CHANNEL_ORIGIN}}. Primary language {{PRIMARY_LANGUAGE}}; the
+instance serves {{LANGUAGES}}.
+
+Read `CLAUDE.md`, `docs/multi-channel.md` and `.harness/reference/04-multi_channel/second-channel.md`.
+You are one of several sessions; do this package only.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy for every new market page. Asset
+  inventory: `build_resources/html_design/ASSET-MANIFEST.json`; read the manifest, never the binaries.
+
+## Rules that outlive this stage
+
+1. **Reuse means referencing the same content item.** The reuse plan names, per route, whether the page
+   is `shared` (its canonical items already exist and are referenced again) or `new`. Copying an item
+   and editing its text is faked reuse and is detected: two same-type items more than 85% textually
+   similar with different code names are a finding.
+2. **Structural invariance.** No new content type, schema or taxonomy. If a market page seems to need
+   one, it does not — compose it from what exists and record the decision.
+3. **`SEORouteKey` is the same string in both channels** for the same route.
+4. **Links are selectors.** A page selector is channel-scoped, so an item that holds one is authored per
+   channel; an item that holds none is shared across both.
+5. Nothing is done until `pwsh -File scripts/verify.ps1` is green.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- **This package never builds and never restarts the site.** A code package owns
+  `tools/Restart-Site.ps1`. Connection refused means the site is mid-restart: wait and retry.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- Subagents inherit neither MCP servers nor plugin skills; hand them content and the wrapper script.
+
+## What this work package owns
+
+Database content for `{{SECOND_CHANNEL_CODE}}`, and nothing else.
+
+1. **Shared pages first.** For every route the reuse plan marks `shared`, author the page wrapper in the
+   second channel so that it **references the canonical items the first channel already uses**. The
+   wrapper's own fields (page name, SEO title and description, teaser) are authored for this channel and
+   may differ; the items behind them are the same rows.
+2. **New market items** only where the plan says `new`: the market's own home content, contact and
+   location records, the market offer, and any channel-scoped item that holds a page selector.
+3. **Assets**: reuse the existing asset rows wherever the design reuses the image. Upload only what is
+   genuinely new, through the Management API's server-local asset upload, and copy the response object
+   through verbatim as the field value.
+4. **Every page** is created with its `SEORouteKey`, published in every language the channel serves, and
+   moved to its place — a newly created page lands first among its siblings.
+5. **Check the reuse ratio yourself** before finishing: count the second channel's pages that reference
+   at least one item the first channel also references, divide by the number of second-channel pages,
+   and compare with {{spec:secondChannel.reuse.minSharedRatio}}. If you are below it, the fix is to
+   reference more existing items — never to duplicate.
+6. **Write `docs/multi-channel.md`'s reuse table**: route, `shared` or `new`, the canonical items it
+   references, and the computed ratio.
+
+Do not compose Page Builder zones — the compose package does that once both halves exist.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

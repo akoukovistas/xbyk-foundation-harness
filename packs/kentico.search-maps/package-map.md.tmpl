@@ -1,0 +1,72 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channel `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}}; the instance serves
+{{LANGUAGES}}. {{LOCATION_COUNT}} location records are an **input**, in
+`build_resources/locations.json`.
+
+Read `CLAUDE.md` and **`.harness/reference/05-integrations/map-pattern.md`** before writing a line.
+You are one of two concurrent code sessions. Do this package only.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the locations page's design:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy.
+- `build_resources/locations.json` — the location records: name, address, latitude, longitude, the
+  `source` each coordinate came from and its confidence.
+
+## Rules that outlive this stage
+
+1. **You never geocode.** Not at build time, not at request time, not "just to fill a gap". Coordinates
+   are an input; a record whose coordinates are null stays null and gets a documented empty state. Any
+   request to a geocoding service from the site is a failure, and a test asserts that none is made.
+2. **Third-party front-end libraries are vendored**, never loaded from a CDN: the map library lives
+   under `{{PREFIX}}.Web/wwwroot/lib/<library>/` with a `README.md` recording its version, source URL
+   and licence.
+3. **Configuration is not content.** Tile endpoint, tile subdomains, maximum zoom, default centre and
+   the attribution string live in `appsettings.json`. Initial centre, initial zoom and any filter are
+   widget properties. There is no map-settings content type.
+4. **The page works without JavaScript.** The list of locations is rendered server-side and complete on
+   its own; the map is an enhancement over it.
+5. Nothing is done until `pwsh -File scripts/verify.ps1` is green.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- **This package never builds and never restarts the site.** The search package owns
+  `tools/Restart-Site.ps1` for this group. Write your files; the integrate package builds them.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **A location content type and its items**, seeded from `build_resources/locations.json` — one item
+   per record, with the address as given and the coordinates exactly as given. Never round, never
+   "correct", never look one up.
+2. **The locations page** in every channel and language: a server-rendered list of every record, with
+   the address and whatever contact details the source carries, in a stable order.
+3. **The map**: the vendored library initialised over OpenStreetMap raster tiles, one marker per record
+   that has coordinates, markers built from escaped server-serialised data and never from
+   editor-authored HTML. Selecting a record in the list recentres the map and opens that record's popup.
+4. **Attribution is always rendered**, visibly, as the tile provider requires — it is not a widget
+   property and not optional. Do not set a restrictive `Referrer-Policy` that would break tile requests.
+5. **Empty states.** No coordinates anywhere: the map is replaced by the list plus one sentence saying
+   the source site published no coordinates. Some records without coordinates: they appear in the list,
+   are marked as not mapped, and the map centres on the configured default.
+6. **A `noscript` message** that says the list below is complete.
+7. **Playwright spec `locations.page.spec.ts`** (the integrate package runs the suite; you write the
+   spec): the list is complete with JavaScript disabled; the marker count equals the record count;
+   the attribution is present; and `page.route` observes **no request to any geocoding host**.
+8. **Write `docs/integrations.md`'s map half**: where coordinates come from, the configuration
+   boundary, the vendoring rule and the empty-state behaviour.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

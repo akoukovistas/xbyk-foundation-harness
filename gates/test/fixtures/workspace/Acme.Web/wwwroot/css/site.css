@@ -1,0 +1,9 @@
+@theme{--font-sans:"Inter Tight","Helvetica Neue",sans-serif;--color-ink:#14243a;--color-primary:#b63a16;--color-accent:#f2a83a}
+body{font-family:"Inter Tight","Helvetica Neue",sans-serif;color:#14243a;background:#f6f7f9}
+h1{font-family:"Inter Tight",sans-serif;color:#b63a16}
+h2{color:#14243a}
+.container{max-width:1200px;margin-inline:auto}
+.button{background:#b63a16;color:#ffffff}
+.card{background:#e7eaf0;border:1px solid #566170}
+.badge{background:#f2a83a;color:#111827}
+.footer{background:#14243a;color:#e7eaf0}

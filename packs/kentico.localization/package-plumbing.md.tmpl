@@ -1,0 +1,74 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; this stage adds {{LANGUAGES}}.
+Localization mode `{{spec:localization.mode}}`, slug policy `{{spec:localization.slugPolicy}}`.
+
+Read `CLAUDE.md` first, and `docs/content-bootstrapping.md` and `docs/page-composition.md` — the site
+already exists and this stage adds an axis to it. You are one of several sessions; do this package only.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the localized design mirrors carry
+  the same filenames under a locale folder:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy, with a `<locale>/` subfolder per language
+  that the source site itself publishes. Where a locale folder exists the copy is **ported verbatim**;
+  where it does not, the copy is machine-translated and must be flagged for human review.
+
+## Rules that outlive this stage
+
+1. **Suppression is presentation; divergence is a defect.** Every field is authored in every language,
+   including fields a language's template chooses not to print. There is no "shared across languages"
+   switch, so a value that must not diverge is re-entered identically.
+2. **`SEORouteKey` never translates.** It is the route's identity across languages and channels.
+3. **Canonical item + thin page wrapper**, unchanged: a translation is a language variant of the
+   existing item, never a second item.
+4. **Links are selectors**, never hand-typed URL strings — a translated path typed into text breaks the
+   moment a slug changes.
+5. Nothing is done until `pwsh -File scripts/verify.ps1` is green.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run the site **only** through `pwsh -File tools/Restart-Site.ps1`. This package owns the build.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- After a content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.
+- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.
+
+## What this work package owns
+
+Plumbing, before any translation exists. The per-language packages start when you finish.
+
+1. **Content languages.** Create every language in {{LANGUAGES}} with its exact culture, mark exactly
+   one as default, and give every non-primary language its fallback. Add each language the channel
+   serves to the channel.
+2. **URL shape.** The channel's primary language carries no path prefix; every other language is served
+   under its language code. Decide nothing here that `{{spec:localization.slugPolicy}}` already decides.
+3. **Slug policy.** `containers-only` translates container segments and leaves leaf slugs alone; `all`
+   translates both; `none` keeps source slugs. Whatever the policy, a route is fully consistent at every
+   segment it owns — never an English container with a translated leaf.
+4. **hreflang and the language switcher**, both resolved through `SEORouteKey`: the switcher links only
+   to a *published* counterpart, and the hreflang set is the group of variants sharing a route key. No
+   mapping content type and no alternate-language reference field — a second source of truth for route
+   identity is a defect.
+5. **Unsupported language 404s.** A request for a language the channel does not serve must not fall back
+   to another language with a 200.
+6. **Live-site UI strings**: add a `.resx` sibling per language for
+   `{{PREFIX}}.Web/Resources/SharedResources.resx`, still keyed the same way; a string handed to
+   `site.js` travels through a `data-` attribute because the script cannot know the request's language.
+7. **Write `docs/localization.md`**: the language table, the slug policy and its consequences, the
+   route-key rule, the switcher and hreflang mechanism, and the 404 rule.
+
+Do not author a single translated content variant — the per-language packages own those rows.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

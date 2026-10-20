@@ -1,0 +1,81 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; this stage serves {{LANGUAGES}}.
+
+Read `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.
+You are one of several sessions building this project. Do this work package and nothing else.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; archetype representatives:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim copy of every source page. Page text comes from
+  there; never invent, paraphrase or translate copy a file already holds.
+
+Where design and content model disagree, follow the content model and record the difference in
+`docs/design-deviations.md` (design file, model rule, one sentence of reasoning).
+
+## Rules that outlive this stage
+
+1. **Canonical item + thin page wrapper.** Every business object is a reusable content item; the page
+   is a wrapper that references it and carries wrapper fields only.
+2. **`SEORouteKey` on every routable page**, set when the page is created, never backfilled. It is the
+   route's identity across languages and channels; hreflang, the switcher and counterpart lookups all
+   resolve through it.
+3. **Content-item-first.** Widget properties hold layout choices and genuinely one-off copy; anything
+   that repeats or represents a business object is a content item reached through a selector property.
+4. **Links are selectors**, never hand-typed URL strings in text properties.
+5. Tailwind v4, CSS-first: tokens in `@theme`, no `tailwind.config.js`, no hard-coded colour in a view.
+6. Nothing is done until `pwsh -File scripts/verify.ps1 -Gate static,build,codegen,unit,ci-store` is green. The harness
+   runs every other gate itself the moment this package ends.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run the site **only** through `pwsh -File tools/Restart-Site.ps1`. A running site holds
+  `bin/**/{{PREFIX}}.Web.dll` and a bare `dotnet build` then fails with MSB3021/MSB3027.
+- Content work goes through the Kentico Management MCP, or through
+  `pwsh -File tools/Invoke-ManagementApi.ps1` (same API, bearer read from `.harness/secrets.json`).
+- After any content change, with the site stopped:
+  `dotnet run --no-build --no-launch-profile --kxp-ci-store`. The harness commits; you never do.
+- Subagents inherit **neither this session's MCP servers nor any plugin skill**. Hand a subagent
+  content, never a pointer to a tool it cannot reach; keep Management-MCP work in this session.
+
+## What this work package owns
+
+You own the content model and the build. Packages `{{PREFIX}}` code and content start only when you
+finish, and they assume everything below exists.
+
+1. **Channel scope.** Widen the website channel's root scope to every page type the model declares. A
+   new channel's root scope allows nothing and the symptom is silence — pages simply cannot be created.
+2. **Reusable field schemas**, before any content type: `{{PREFIX}}.SEOFields` (SEO title <= 60 chars,
+   SEO description <= 160, route key, no-index, canonical override, social image, exclude-from-sitemap)
+   and `{{PREFIX}}.TeaserFields` (teaser title, summary, image, date). Schema fields accept only text,
+   long text, rich text and taxonomy.
+3. **Taxonomies and terms** from `content_model`, before the types that reference them.
+4. **Canonical reusable content types**, then **page content types** (each with both schemas applied).
+   A page type must not declare a page-type reference field — the Management API cannot populate one.
+5. **Code generation**, in this order and with these switches, then a restart:
+   `ReusableFieldSchemas` (needs `--namespace`), `ReusableContentTypes`, `PageContentTypes` (both
+   without `--namespace`), each with `--type` and `--skip-confirmation`. The generator prints its
+   error and still exits 0 — read the output, not the exit code. Never hand-edit `*.generated.cs`.
+6. **`Program.cs` after codegen, never before**: name every Page Builder-capable page type in
+   `PageBuilderOptions.ContentTypeNames` (a type missing there has no Page Builder and no error).
+7. **Write `docs/content-bootstrapping.md`**: the schemas, the types, the taxonomies, the order they
+   must be created in, and the exact codegen commands.
+
+Finish with `pwsh -File tools/Restart-Site.ps1` and `dotnet build` green, the CI repository stored, and
+`docs/content-bootstrapping.md` written. Do not create pages, templates, sections, widgets or content
+items — later packages own those.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

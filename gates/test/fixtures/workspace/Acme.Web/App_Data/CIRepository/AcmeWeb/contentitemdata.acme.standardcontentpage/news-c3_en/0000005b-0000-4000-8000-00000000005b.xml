@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.acme.standardcontentpage>
+  <Lede>
+    <![CDATA[News]]>
+  </Lede>
+  <ContentItemDataCommonDataID>
+    <GUID>00000054-0000-4000-8000-000000000054</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>News-c3</CodeName>
+      <GUID>0000001d-0000-4000-8000-00000000001d</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>0000005c-0000-4000-8000-00000000005c</ContentItemDataGUID>
+</contentitemdata.acme.standardcontentpage>

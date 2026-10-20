@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "stageId": "02-brochure_site",
+  "stageNumber": "02",
+  "enabled": true,
+  "prefix": "Acme",
+  "brand": "Acme Ltd",
+  "sourceUrl": "https://example.invalid/",
+  "primaryLanguage": "en-US",
+  "languages": [
+    { "culture": "en-US", "displayName": "English", "isPrimary": true, "source": "primary" },
+    { "culture": "cs-CZ", "displayName": "Czech", "isPrimary": false, "fallback": "en-US", "source": "detected", "mode": "port" },
+    { "culture": "de-DE", "displayName": "German", "isPrimary": false, "fallback": "en-US", "source": "user", "mode": "translate" }
+  ],
+  "channels": [
+    {
+      "codeName": "AcmeWeb",
+      "displayName": "Acme web",
+      "portRole": "primary",
+      "origin": "http://localhost:5099",
+      "primaryLanguage": "en-US",
+      "languages": ["en-US", "cs-CZ", "de-DE"],
+      "domainHint": "example.invalid"
+    }
+  ],
+  "reusableSchemas": ["Acme.SEOFields", "Acme.TeaserFields"],
+  "contentTypes": [
+    { "codeName": "Acme.StandardContentPage", "displayName": "Standard content page", "kind": "page", "archetype": "inner", "pageBuilder": true },
+    { "codeName": "Acme.ArticlePage", "displayName": "Article page", "kind": "page", "archetype": "article", "pageBuilder": true },
+    { "codeName": "Acme.Article", "displayName": "Article", "kind": "reusable", "expectedItemCount": 1 },
+    { "codeName": "Acme.HeroBanner", "displayName": "Hero banner", "kind": "reusable", "expectedItemCount": 1 }
+  ],
+  "taxonomies": [{ "codeName": "AcmeTopic", "displayName": "Acme topic", "terms": ["workshop", "product"] }],
+  "pageBuilder": {
+    "templates": [
+      { "codeName": "Acme.Templates.Home", "displayName": "Home" },
+      { "codeName": "Acme.Templates.Inner", "displayName": "Inner" },
+      { "codeName": "Acme.Templates.Article", "displayName": "Article" }
+    ],
+    "sections": [{ "codeName": "Acme.Sections.Plain", "displayName": "Plain" }],
+    "widgets": [{ "codeName": "Acme.Widgets.HeroBanner", "displayName": "Hero banner" }]
+  },
+  "designFiles": [
+    { "archetype": "home", "file": "design/home.html" },
+    { "archetype": "inner", "file": "design/about.html" }
+  ],
+  "contentModelDocs": ["content-model.md", "content-types.md", "webpage-items.md", "presentation-and-governance.md"],
+  "contentSource": { "dir": "content_source", "pageCount": 5 },
+  "routes": [
+    {
+      "routeKey": "home",
+      "archetype": "home",
+      "channel": "AcmeWeb",
+      "pageType": "Acme.StandardContentPage",
+      "template": "Acme.Templates.Home",
+      "parentRouteKey": null,
+      "navOrder": 1,
+      "inSitemap": true,
+      "container": false,
+      "variants": {
+        "en-US": { "path": "/", "title": "Acme Ltd — engineered simply", "designFile": "design/home.html", "contentSource": "home.md" },
+        "cs-CZ": { "path": "/cs", "title": "Acme Ltd — jednoduše navrženo" },
+        "de-DE": { "path": "/de", "title": "Acme Ltd — einfach konstruiert" }
+      }
+    },
+    {
+      "routeKey": "about",
+      "archetype": "inner",
+      "channel": "AcmeWeb",
+      "pageType": "Acme.StandardContentPage",
+      "template": "Acme.Templates.Inner",
+      "parentRouteKey": "home",
+      "navOrder": 2,
+      "inSitemap": true,
+      "container": false,
+      "variants": {
+        "en-US": { "path": "/about", "title": "About Acme", "designFile": "design/about.html", "contentSource": "about.md" },
+        "cs-CZ": { "path": "/cs/o-nas", "title": "O nás" },
+        "de-DE": { "path": "/de/ueber-uns", "title": "Über uns" }
+      }
+    },
+    {
+      "routeKey": "news",
+      "archetype": "container",
+      "channel": "AcmeWeb",
+      "pageType": "Acme.StandardContentPage",
+      "template": "Acme.Templates.Inner",
+      "parentRouteKey": "home",
+      "navOrder": 3,
+      "inSitemap": false,
+      "container": true,
+      "variants": {
+        "en-US": { "path": "/news", "title": "News" },
+        "cs-CZ": { "path": "/cs/novinky", "title": "Novinky" },
+        "de-DE": { "path": "/de/neuigkeiten", "title": "Neuigkeiten" }
+      }
+    },
+    {
+      "routeKey": "news/spring-launch",
+      "archetype": "article",
+      "channel": "AcmeWeb",
+      "pageType": "Acme.ArticlePage",
+      "template": "Acme.Templates.Article",
+      "parentRouteKey": "news",
+      "navOrder": 1,
+      "inSitemap": true,
+      "container": false,
+      "variants": {
+        "en-US": { "path": "/news/spring-launch", "title": "Spring launch", "contentSource": "spring-launch.md" },
+        "cs-CZ": { "path": "/cs/novinky/spring-launch", "title": "Jarní uvedení" },
+        "de-DE": { "path": "/de/neuigkeiten/spring-launch", "title": "Frühjahrsstart" }
+      }
+    },
+    {
+      "routeKey": "contact",
+      "archetype": "inner",
+      "channel": "AcmeWeb",
+      "pageType": "Acme.StandardContentPage",
+      "template": "Acme.Templates.Inner",
+      "parentRouteKey": "home",
+      "navOrder": 4,
+      "inSitemap": true,
+      "container": false,
+      "variants": {
+        "en-US": { "path": "/contact", "title": "Contact Acme", "contentSource": "contact.md" },
+        "cs-CZ": { "path": "/cs/kontakt", "title": "Kontakt" },
+        "de-DE": { "path": "/de/kontakt", "title": "Kontakt" }
+      }
+    }
+  ],
+  "expected": {
+    "pageItemsPerChannel": { "AcmeWeb": 5 },
+    "routesPerChannelLanguage": { "AcmeWeb": 5 },
+    "reusableItemsMin": 2,
+    "contentTypeCodeNames": ["Acme.StandardContentPage", "Acme.ArticlePage", "Acme.Article", "Acme.HeroBanner"],
+    "taxonomyCodeNames": ["AcmeTopic"]
+  },
+  "acceptance": [
+    { "id": "A-02-01", "text": "One website channel AcmeWeb exists and serves the three declared languages", "gate": "ci-xml", "check": "channels(AcmeWeb)", "severity": "blocker" },
+    { "id": "A-02-02", "text": "Every declared language exists with its culture, one default and a fallback", "gate": "ci-xml", "check": "languages()", "severity": "blocker" },
+    { "id": "A-02-03", "text": "The channel holds exactly five page items", "gate": "ci-xml", "check": "pageItemCount(AcmeWeb)==5", "severity": "blocker" },
+    { "id": "A-02-04", "text": "Siblings in the page tree have distinct explicit orders", "gate": "ci-xml", "check": "tree(AcmeWeb)", "severity": "blocker" },
+    { "id": "A-02-05", "text": "Every route is served at the path the spec gives and no URL path is used twice", "gate": "ci-xml", "check": "urlPaths(AcmeWeb)", "severity": "blocker" },
+    { "id": "A-02-06", "text": "Every page variant is published in every language the channel serves", "gate": "ci-xml", "check": "published(AcmeWeb)", "severity": "blocker" },
+    { "id": "A-02-07", "text": "SEORouteKey is populated and unique on all five page items", "gate": "ci-xml", "check": "routeKeys(AcmeWeb)", "severity": "blocker" },
+    { "id": "A-02-08", "text": "Every content type and taxonomy the model declares exists", "gate": "ci-xml", "check": "contentTypes()", "severity": "blocker" },
+    { "id": "A-02-09", "text": "Every routable page has a page template and uses only declared widgets and sections", "gate": "ci-xml", "check": "templates(AcmeWeb)", "severity": "blocker" },
+    { "id": "A-02-10", "text": "No non-layout widget property holds page copy", "gate": "ci-xml", "check": "contentItemFirst()", "severity": "blocker" },
+    { "id": "A-02-11", "text": "No widget property or field holds a hand-typed internal URL", "gate": "ci-xml", "check": "hardCodedUrls()", "severity": "blocker" },
+    { "id": "A-02-12", "text": "No secret, password or license literal appears in a committed appsettings file", "gate": "static", "check": "appsettings-secrets", "severity": "blocker" },
+    { "id": "A-02-13", "text": "Every route answers 200 with its own title, its declared language and a canonical link", "gate": "smoke", "check": "routes()", "severity": "blocker" },
+    { "id": "A-02-14", "text": "robots.txt names a sitemap that resolves", "gate": "smoke", "check": "robots()", "severity": "blocker" },
+    { "id": "A-02-15", "text": "The sitemap lists exactly the routes that belong in it", "gate": "smoke", "check": "sitemap()", "severity": "blocker" },
+    { "id": "A-02-16", "text": "No test navigates inside a loop and every required spec file exists", "gate": "unit", "check": "no-navigation-in-loop required-specs", "severity": "blocker" },
+    { "id": "A-02-17", "text": "The compiled stylesheet carries the design's typography, palette and container width", "gate": "design", "check": "token-bar", "severity": "minor" },
+    { "id": "A-02-18", "text": "The site reads as the Acme Ltd brand", "gate": "judge", "severity": "blocker" },
+    { "id": "A-02-19", "text": "Headings are painted and nothing overflows horizontally at 360, 768 and 1280 pixels", "gate": "runtime-judge", "severity": "blocker" }
+  ],
+  "invariantsFromPreviousStages": [],
+  "notes": [
+    "Hand-written fixture for verify/gates/test. The workspace beside it is a trimmed Continuous Integration repository in the shape the DevEx benchmark commits: one channel, three languages, five page items, fifteen URL paths and fifteen common-data rows."
+  ]
+}

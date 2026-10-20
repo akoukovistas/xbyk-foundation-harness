@@ -1,0 +1,72 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}} — {{LANGUAGE}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}. **This session authors one language: {{LANGUAGE}}
+({{LANGUAGE_DISPLAY}}).** Other languages are being authored right now by sibling sessions; their rows
+are disjoint from yours, which is why you may run at the same time.
+
+Read `CLAUDE.md` and `docs/localization.md` (the previous package wrote it) before starting.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the {{LANGUAGE}} mirror uses the
+  same filenames as the primary design:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy. **If `content_source/{{LANGUAGE}}/` holds
+  a file for a page, that text is the translation** — port it verbatim, do not re-translate it. Only
+  where the source site has no such page do you translate from the primary language, and every page you
+  translate is listed for human review.
+
+## Rules that outlive this stage
+
+1. **Suppression is presentation; divergence is a defect.** Author every field of every item in
+   {{LANGUAGE}}, including fields this language's template does not print. A required numeric value, a
+   marketing name or a currency amount is re-entered identically rather than translated.
+2. **`SEORouteKey` never translates.** Leave it exactly as the primary variant has it.
+3. A translation is a **language variant of the existing item**, never a new item. Creating a second
+   item is the single most expensive mistake available here: it breaks the switcher, doubles the
+   content model and shows up as faked reuse.
+4. **Links are selectors.** Never type a translated path into a text field.
+5. Marketing and product names stay untranslated unless the source site itself translates them.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- **This package never builds and never restarts the site.** If a call fails with connection refused,
+  wait and retry — a sibling package owns `tools/Restart-Site.ps1`.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`. Language variants use
+  `create-variant`/`update-variant` for content items and `create-language-variant`/
+  `update-language-variant` for pages — the two groups name the action differently.
+- A variant patch that changes fields publishes in the same call; a display-name-only patch publishes
+  nothing. `content-items list --json` carries `versionStatus`, so a listing proves publication.
+- Subagents inherit neither MCP servers nor plugin skills. Fan out per content type or per page family,
+  and hand each subagent the copy it needs plus `tools/Invoke-ManagementApi.ps1` — never a pointer to
+  the MCP.
+
+## What this work package owns
+
+Every {{LANGUAGE}} row, and nothing else.
+
+1. **Every reusable content item** gets a published {{LANGUAGE}} variant with every field authored.
+2. **Every page** gets a published {{LANGUAGE}} variant: page name, SEO title (<= 60 chars), SEO
+   description (<= 160), teaser fields, and the URL slug that `{{spec:localization.slugPolicy}}`
+   prescribes. `SEORouteKey` is copied unchanged.
+3. **Page Builder composition** is per language variant: a widget whose property holds one-off copy
+   needs that copy in {{LANGUAGE}} too. Reference properties keep pointing at the same items.
+4. **Verify as you go**: for each page, confirm the variant reads back with
+   `versionStatus` published and that the path is the one the policy prescribes. A page that answers
+   with a 200 in {{LANGUAGE}} may still be serving the fallback language.
+5. **Report**: append to `docs/localization.md` a table of pages ported verbatim from
+   `content_source/{{LANGUAGE}}/` versus pages machine-translated, and list every machine-translated
+   page under a "human review required" heading. Do not quietly present a translation as a port.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

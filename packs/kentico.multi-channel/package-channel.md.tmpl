@@ -1,0 +1,66 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Existing channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+**New channel `{{SECOND_CHANNEL_CODE}}` ({{SECOND_CHANNEL_NAME}}) on {{SECOND_CHANNEL_ORIGIN}}**, kind
+`{{spec:secondChannel.kind}}`. Primary language {{PRIMARY_LANGUAGE}}; the instance serves {{LANGUAGES}}.
+
+Read `CLAUDE.md`, `docs/content-bootstrapping.md` and `.harness/reference/04-multi_channel/second-channel.md`
+before starting. You are one of several sessions; do this package only.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; the second channel's archetype
+  representatives:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the verbatim source copy for any new market page.
+
+## Rules that outlive this stage
+
+1. **A channel is not a language.** A second channel has its own page items, its own tree and its own
+   origin; it does not add a column to an existing page's language variants.
+2. **Structural invariance.** This stage adds no content type, no reusable field schema, no taxonomy,
+   no template, no section and no widget. If the second channel appears to need one, the need is a
+   composition problem — record it in `docs/multi-channel.md` and solve it with composition.
+3. **Reuse means referencing the same content item.** Copying an item and editing it is the failure
+   this stage is checked for.
+4. **`SEORouteKey` is the same string in both channels** for the same route, and unique within each.
+5. Nothing is done until `pwsh -File scripts/verify.ps1` is green.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run **only** through `pwsh -File tools/Restart-Site.ps1`. This package owns the build.
+- Content work: Kentico Management MCP, or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- After a content change, site stopped: `dotnet run --no-build --no-launch-profile --kxp-ci-store`.
+- Subagents inherit neither MCP servers nor plugin skills.
+
+## What this work package owns
+
+1. **Create the website channel** `{{SECOND_CHANNEL_CODE}}` with display name
+   `{{SECOND_CHANNEL_NAME}}`, its primary language, and the domain **including the port** that
+   {{SECOND_CHANNEL_ORIGIN}} names. Xperience routes a request to a channel by matching the host
+   *including its port*; a request to any other origin resolves no channel and 404s every route.
+2. **Widen the new channel's root scope** to the page types the model declares. A new channel's root
+   scope allows nothing, and the symptom is silence — nothing can be created at the root.
+3. **Confirm the binding.** The application must listen on both origins. If the second origin does not
+   answer, the channel is unreachable and nothing later in this stage can be verified.
+4. **Create the page tree** for the second channel: the structural nodes and the page items the reuse
+   plan lists, parents before children, each with its `SEORouteKey` (the same key the first channel uses
+   for the same route) and its explicit sibling order — a new page lands first among its siblings, so
+   move it after creating it. Leave the fields and composition to the later packages.
+5. **Write `docs/multi-channel.md`**: the channel table (code name, origin, languages, primary), why
+   this is a channel and not a language, the reuse plan with its target ratio, and the structural
+   invariance rule.
+
+Do not write Razor, do not author item fields and do not compose Page Builder zones.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

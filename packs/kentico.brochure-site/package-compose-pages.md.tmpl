@@ -1,0 +1,59 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}, shard {{PAGE_SHARD_LABEL}}
+
+Project prefix `{{PREFIX}}`. Website channel `{{CHANNEL_CODE}}` ({{CHANNEL_NAME}}) on {{CHANNEL_ORIGIN}}.
+Primary language {{PRIMARY_LANGUAGE}}; this stage serves {{LANGUAGES}}.
+
+Read `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.
+The code and the content both exist now. Page composition is split across several sessions running at the same
+time, one per group of pages; **this session composes only the pages listed below**. Another session after you
+writes the tests, makes any code change the pages need, serializes the content and checks every page.
+
+## Your pages
+
+{{PAGE_SHARD}}
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — authoritative for **appearance**; each page's design file is named above.
+- `build_resources/content_source` — the verbatim copy of every source page; page text comes from there.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. Use the PowerShell tool only for
+  read-only cmdlets. Do not prefix a command with `cd`: the working directory is already the workspace root.
+- Content work goes through the Management MCP or `pwsh -File tools/Invoke-ManagementApi.ps1`.
+- **The site is shared with the other compose sessions and must stay up.** Never build, restart or stop it
+  (`tools/Restart-Site.ps1`, `dotnet build`, `dotnet run`), never run `--kxp-ci-store`, and never edit code, views,
+  styles or tests: those belong to the session after you.
+- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.
+
+## What you do
+
+0. **Every one of your pages has its Page Builder template** before you compose it. The content package created the
+   pages without one and the code package assigned templates to the pages that existed when it finished; assign it to
+   any of yours still without one, from the templates the code package registered (`docs/page-composition.md` names
+   the template per page type; the Management API lists the registered ones per content type).
+1. **Page Builder composition of your pages**, page by page, in design order. Load the
+   `kentico-web-development:page-builder-structure` and `page-builder-widgets` skills first. Widgets do not go onto
+   a page directly: add the section, then read the page-builder configuration response for the `zones[].id` GUID
+   (the editable-areas response does not carry it), then add the widget to that zone id. A widget property holds a
+   layout choice or a genuinely one-off sentence — every repeated or business-object value is a reference to a
+   content item. No text property holds a hand-typed internal URL.
+2. **Each page as its design, 1:1.** Serve `build_resources/html_design` (for example
+   `npx http-server build_resources/html_design -p 0`) and compare each of your pages rendered at 1440 px, scrolled
+   to the bottom, with its design file. Every section the design shows, with its photos, logos, links and
+   background images, is on the built page in the same arrangement, and nothing the design does not show is added.
+3. **A change only code can make** (a widget or section that does not exist, a template that renders something the
+   design does not show) is not yours to make. Write it to `docs/compose-requests/{{SESSION_KEY}}.md`: the page, what
+   the design shows, what the build does, and the component involved. Compose everything else.
+4. Finish with a list of your pages in `docs/compose-requests/{{SESSION_KEY}}.md` under "Composed", one line each:
+   done, or what is left and why.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}

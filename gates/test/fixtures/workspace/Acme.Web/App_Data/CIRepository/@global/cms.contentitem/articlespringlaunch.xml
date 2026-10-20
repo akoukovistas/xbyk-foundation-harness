@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemContentTypeID>
+    <CodeName>Acme.Article</CodeName>
+    <GUID>00000010-0000-4000-8000-000000000010</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>00000bb9-0000-4000-8000-000000000bb9</ContentItemGUID>
+  <ContentItemIsReusable>True</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>ArticleSpringLaunch</ContentItemName>
+</cms.contentitem>

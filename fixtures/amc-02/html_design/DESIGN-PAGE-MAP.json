@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "design-page-map",
+  "note": "Hand-written for the golden fixture. Ingest generates this file from the crawl; this copy pins the shape and covers only the four archetype representatives the trimmed fixture ships.",
+  "primaryLocale": "en-US",
+  "locales": ["en-US"],
+  "pages": [
+    { "pageId": "page-001", "url": "https://www.averonmotor.com/", "path": "/", "locale": "en-US", "family": "home", "archetypeHint": "home", "designFile": "design/home.html", "slugCandidate": "home", "routeKeyCandidate": "home", "title": "AMC - Averon Motor Company", "localeFiles": {} },
+    { "pageId": "page-002", "url": "https://www.averonmotor.com/about", "path": "/about", "locale": "en-US", "family": "about", "archetypeHint": "inner", "designFile": "design/about.html", "slugCandidate": "about", "routeKeyCandidate": "about", "title": "About AMC", "localeFiles": {} },
+    { "pageId": "page-003", "url": "https://www.averonmotor.com/models/aurora-ev", "path": "/models/aurora-ev", "locale": "en-US", "family": "models-detail", "archetypeHint": "detail", "designFile": "design/model-aurora.html", "slugCandidate": "aurora-ev", "routeKeyCandidate": "models/aurora-ev", "title": "AMC Aurora EV", "localeFiles": {} },
+    { "pageId": "page-004", "url": "https://www.averonmotor.com/about/anna-kovac", "path": "/about/anna-kovac", "locale": "en-US", "family": "about-detail", "archetypeHint": "person", "designFile": "design/person-anna-kovac.html", "slugCandidate": "anna-kovac", "routeKeyCandidate": "about/anna-kovac", "title": "Anna Kovac", "localeFiles": {} }
+  ]
+}
