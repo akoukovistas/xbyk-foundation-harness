@@ -131,3 +131,15 @@ First pass is the first journal result of each gate before any fix pass (gates t
 | D-11 | Gate command lines differ (`cmd.exe /d /s /c npm ...` vs `npm ...`); verdicts are unaffected. |
 | D-12 | Run budget cap: POC 1200, Node 1200 USD. |
 | D-13 | Concurrent gates get the same environment as sequential ones in Node; no verdict changed in the T2 replay. |
+
+## Afterwards: resumed to green (2026-10-21)
+
+On the owner's decision (R2 accepted, then improve), the Node workspace was resumed with one more fix pass
+(`kfb resume <workspace> --max-fix-attempts 1`; the run folder was snapshotted first as `<run>-r2-snapshot`). All
+completed work packages were kept; the gates re-ran, the design gate's likeness blocker was fixed in one pass
+(347 s), every gate passed, both judges passed, and the stage was checkpointed as `stage-02-green`. This was also
+the first real exercise of `kfb resume`.
+
+The resume did not keep the original `--stage 02` selection and started stage 05; it was stopped before any stage-05
+session ran. The POC behaves the same (POC #9, item 9); the port will record the selected stages and default a resume
+to them (D-15).
