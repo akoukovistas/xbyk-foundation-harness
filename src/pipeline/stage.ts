@@ -202,7 +202,8 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
   }
   const sessions = await renderStage(ctx, stage, stageId, spec, evidencePath);
 
-  // verify.ps1 in the workspace runs these same gates.
+  // verify.ps1 in the workspace runs these same gates through `kfb gate`, which resolves them from the same pack set
+  // (packsDir + profile) and gate scripts (gateScriptRoot) as this run (src/cli/commands/gate.ts).
   await writeJsonFile(path.join(ctx.workspacePath, '.harness', 'current-stage.json'), {
     stageId,
     stageNumber,
@@ -212,6 +213,9 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
     evidencePath,
     harnessRoot: ctx.harnessRoot,
     runPath: ctx.runDir,
+    packsDir: ctx.packsDir ?? null,
+    profile: ctx.profile ?? null,
+    gateScriptRoot: ctx.gateScriptRoot,
   });
 
   // -------------------------------------------------------------- site + mcp ---

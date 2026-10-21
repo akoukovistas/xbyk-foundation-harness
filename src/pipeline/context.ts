@@ -83,6 +83,9 @@ export interface PipelineContext {
   /** Where node gate scripts (`gates/<id>.mjs`) resolve; default the harness root. */
   gateScriptRoot: string;
   packSet: PackSet;
+  /** Where packSet was loaded from and with which profile; written to .harness/current-stage.json for `kfb gate`. */
+  packsDir?: string;
+  profile?: string;
   /** What the journal's stage-start `manifest` names: the pack folder or the profile file. */
   manifestLabel: string;
   dryRun: boolean;
