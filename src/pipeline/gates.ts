@@ -29,7 +29,7 @@ import { convertToMinorResult, gateBlockerCount, gatePassed } from './gate-resul
 const NODE_SCRIPT_ALIAS: Record<string, string> = { 'ci-xml': 'ci-repo' };
 
 /** Save-GateResult: writes gate-<id>.json and returns the result. */
-async function saveGateResult(result: GateResult, outPath: string): Promise<GateResult> {
+export async function saveGateResult(result: GateResult, outPath: string): Promise<GateResult> {
   await writeJsonFile(outPath, result);
   return result;
 }
@@ -47,6 +47,14 @@ export function resolveNodeGateScript(gateId: string, scriptRoot: string, declar
     if (isFile(file)) return file;
   }
   return null;
+}
+
+/**
+ * The environment every gate gets (D-13): the workspace's management API secret, which runtime gates and their child
+ * processes need. The pipeline and `kfb gate` both build it here, so a builder's self-check runs exactly what the run does.
+ */
+export function gateRunEnvironment(managementApiSecret: string): Record<string, string> {
+  return { MANAGEMENT_API_SECRET: managementApiSecret };
 }
 
 export interface RunGateOptions {
@@ -195,7 +203,7 @@ export async function runGateSet(ctx: PipelineContext, options: GateSetOptions):
       outPath: path.join(gateDirectory, `gate-${gateId}.json`),
       minor: minor.has(gateId),
       definition,
-      env: { MANAGEMENT_API_SECRET: ctx.managementApiSecret },
+      env: gateRunEnvironment(ctx.managementApiSecret),
       scriptRoot: ctx.gateScriptRoot,
       runBuiltinGate: ctx.workspaceSide.runBuiltinGate,
       warn: ctx.log.warn,

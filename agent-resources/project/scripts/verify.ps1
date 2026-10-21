@@ -7,8 +7,10 @@
 .DESCRIPTION
     Reads .harness/current-stage.json, which the harness writes when a stage
     starts: the stage id, the resolved stage spec, the gate list and where gate
-    results belong. Every gate is the harness's own Invoke-StageGate.ps1 - there
-    is no second implementation that could disagree with it.
+    results belong. Every gate is the harness's own gate runner - there is no
+    second implementation that could disagree with it: `kfb gate` when the
+    harness is the Node foundation tool (<harnessRoot>/bin/kfb.mjs), else the
+    PowerShell harness's scripts/Invoke-StageGate.ps1.
 
     Run this before you finish. A gate finding names the requirement and the
     evidence; it never suggests a fix.
@@ -30,6 +32,8 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+# kfb gate exits 1 for a red gate; that is a verdict, not an error of this script.
+$PSNativeCommandUseErrorActionPreference = $false
 
 $workspacePath = Split-Path -Path $PSScriptRoot -Parent
 $stagePath = Join-Path $workspacePath '.harness/current-stage.json'
@@ -38,8 +42,16 @@ if (-not (Test-Path -LiteralPath $stagePath -PathType Leaf)) {
 }
 $stage = Get-Content -LiteralPath $stagePath -Raw -Encoding UTF8 | ConvertFrom-Json
 
+# The Node harness runs a gate as `node bin/kfb.mjs gate`; the PowerShell harness through Invoke-StageGate.ps1.
+$kfbScript = Join-Path $stage.harnessRoot 'bin/kfb.mjs'
 $gateScript = Join-Path $stage.harnessRoot 'scripts/Invoke-StageGate.ps1'
-if (-not (Test-Path -LiteralPath $gateScript -PathType Leaf)) {
+$useKfb = Test-Path -LiteralPath $kfbScript -PathType Leaf
+if ($useKfb) {
+    $node = Get-Command -Name 'node' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $node) {
+        throw "Node.js is not on PATH; the build harness at $($stage.harnessRoot) runs its gates with node."
+    }
+} elseif (-not (Test-Path -LiteralPath $gateScript -PathType Leaf)) {
     throw "The build harness is not reachable at $($stage.harnessRoot); cannot run the gates."
 }
 
@@ -55,8 +67,20 @@ $failedGates = [System.Collections.Generic.List[string]]::new()
 foreach ($gateId in $gatesToRun) {
     Write-Information "--- gate $gateId" -InformationAction Continue
     $outPath = Join-Path $stage.evidencePath "gates/gate-$gateId.json"
-    & $gateScript -Gate $gateId -WorkspacePath $workspacePath -SpecPath $stage.specPath `
-        -OutPath $outPath -StageId $stage.stageId -RepositoryRoot $stage.harnessRoot | Out-Null
+    if ($useKfb) {
+        # kfb gate writes gate-<id>.json to the same place. Its stdout is one JSON summary (exit 0 passed, 1 blocker,
+        # 2 harness error); its stderr (warnings) goes straight to this console.
+        $summaryText = & $node.Source $kfbScript gate --workspace $workspacePath --gate $gateId --json
+        $kfbExitCode = $LASTEXITCODE
+        if ($kfbExitCode -notin 0, 1) {
+            $reason = try { ($summaryText -join "`n" | ConvertFrom-Json).error } catch { $null }
+            if (-not $reason) { $reason = "kfb gate exited $kfbExitCode" }
+            throw "verify.ps1: gate $gateId could not run: $reason"
+        }
+    } else {
+        & $gateScript -Gate $gateId -WorkspacePath $workspacePath -SpecPath $stage.specPath `
+            -OutPath $outPath -StageId $stage.stageId -RepositoryRoot $stage.harnessRoot | Out-Null
+    }
     $result = Get-Content -LiteralPath $outPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $results.Add($result)
 

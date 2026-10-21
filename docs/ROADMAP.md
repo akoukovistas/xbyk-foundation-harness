@@ -80,7 +80,11 @@ through `tools/parity/known-differences.ts`):
 
 Still open from this list:
 - Static gate: skip gitignored paths in general (POC #11), not just the named folders.
-- `kfb doctor` (preflight as its own command) and `kfb gate` (run one gate from the CLI; reproduce commands would then
-  name it).
-- The workspace's `scripts/verify.ps1` still calls the POC's `scripts/Invoke-StageGate.ps1` under the harness root,
-  which this repository does not have, and still stops at the first failed gate unless `-ContinueOnFailure`.
+- `kfb doctor` (preflight as its own command).
+- Gate reproduce commands could name `kfb gate --gate <id>` instead of the gate script.
+- The workspace's `scripts/verify.ps1` still stops at the first failed gate unless `-ContinueOnFailure` (POC
+  behaviour, kept).
+
+Done 2026-10-21 after R2: D-20 `kfb gate`, which the workspace's `scripts/verify.ps1` now calls (in R2 it called the
+POC's missing `scripts/Invoke-StageGate.ps1`, so builders could not self-verify); D-21 `kfb resume` keeps a recorded
+dry run.

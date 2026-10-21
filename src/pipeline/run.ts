@@ -230,6 +230,8 @@ export interface RunScope {
   profile?: string;
   maxFixAttempts?: number;
   maxRunBudgetUsd?: number;
+  /** The Claude stub stands in for every session. A resume keeps a recorded dry run unless --dry-run is given. */
+  dryRun?: boolean;
   /** What came from the recorded run rather than this call, for the log. */
   fromRecord: string[];
 }
@@ -261,6 +263,8 @@ export function resolveRunScope(options: BuildOptions, previous: Partial<RunReco
     profile: pick(options.profile, text(previous?.profile), 'profile'),
     maxFixAttempts: pick(options.maxFixAttempts, number(previous?.maxFixAttempts), 'fix attempts'),
     maxRunBudgetUsd: pick(options.maxRunBudgetUsd, number(previous?.maxRunBudgetUsd), 'run budget'),
+    // A dry-run workspace holds stub output; resuming it with real sessions would spend money on a fake site.
+    dryRun: options.dryRun ?? (previous?.dryRun === true ? (fromRecord.push('dry run'), true) : undefined),
     fromRecord,
   };
 }
@@ -320,7 +324,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   const sqlServer = options.sqlServer ?? '(localdb)\\MSSQLLocalDB';
   const xperienceVersion = options.xperienceVersion ?? '31.8.4';
   const licenseFile = options.licenseFile ?? process.env.XBYK_LICENSE_FILE ?? '';
-  const dryRun = options.dryRun ?? false;
+  const dryRun = scope.dryRun ?? false;
 
   const parameterSet = resume ? 'Resume' : 'FromBuildResources';
   await writeJsonFile(path.join(runDir, 'run.json'), {
@@ -449,6 +453,8 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
       harnessRoot,
       gateScriptRoot: options.gateScriptRoot ?? harnessRoot,
       packSet,
+      packsDir,
+      profile: scope.profile,
       manifestLabel: scope.profile ? path.join(packsDir, '_profiles', `${scope.profile}.json`) : packsDir,
       dryRun,
       model: options.model,

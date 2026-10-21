@@ -8,6 +8,7 @@ import { after, describe, it } from 'node:test';
 
 import { getJournalEvents, writeJournalEvent, type JournalRecord } from '../../src/core/journal.ts';
 import { readJsonFile } from '../../src/core/json.ts';
+import { parseBuildArguments } from '../../src/cli/commands/build.ts';
 import { resolveRunScope, type RunRecord } from '../../src/pipeline/run.ts';
 import { loadScenarios, runScenario, type Scenario, type ScenarioRun } from './parity-harness.ts';
 
@@ -197,5 +198,26 @@ describe('a resume defaults to the scope the run recorded (D-15)', () => {
     assert.deepEqual([revision.stages, revision.recordedStages], [['02'], ['02', '03']]);
     const fresh = resolveRunScope({ mode: 'build' }, null);
     assert.deepEqual([fresh.stages, fresh.profile, fresh.fromRecord], [undefined, undefined, []]);
+  });
+});
+
+describe('a resume keeps the dry-run mode the run recorded', () => {
+  it('stays on the stub when the run was a dry run and the resume does not say', () => {
+    // kfb resume without --dry-run must never turn a dry-run workspace into real Claude sessions.
+    const options = parseBuildArguments('resume', ['demo-workspace']);
+    assert.equal(options.dryRun, undefined);
+    const scope = resolveRunScope(options, { dryRun: true });
+    assert.equal(scope.dryRun, true);
+    assert.ok(scope.fromRecord.includes('dry run'));
+  });
+
+  it('keeps a real run real, and an explicit --dry-run wins over the record', () => {
+    const real = resolveRunScope(parseBuildArguments('resume', ['ws']), { dryRun: false });
+    assert.equal(real.dryRun ?? false, false);
+    assert.ok(!real.fromRecord.includes('dry run'));
+    assert.equal(resolveRunScope(parseBuildArguments('resume', ['ws', '--dry-run']), { dryRun: false }).dryRun, true);
+    // A record from before dryRun was honoured, or no record at all: the resume's own option decides.
+    assert.equal(resolveRunScope({ mode: 'resume' }, null).dryRun, undefined);
+    assert.equal(resolveRunScope({ mode: 'build', dryRun: true }, null).dryRun, true);
   });
 });

@@ -101,8 +101,11 @@
     "agent-resources/project/scripts/verify.ps1": {
       "source": "poc",
       "from": "agent-resources/project/scripts/verify.ps1",
-      "sha256": "aad8c96626762adb13110cc5f5bf5cbd0fbf9b19f5467b34855f3d512fa828db",
-      "pinned": true
+      "sha256": "4f22c39a719cc41f81e765517e4ec23856ea6eb2ef25abeff7db63f76c6d9f83",
+      "pinned": true,
+      "edits": [
+        "Runs each gate through node <harnessRoot>/bin/kfb.mjs gate when the harness is this tool (the POC's scripts/Invoke-StageGate.ps1 does not exist here, so builders could not self-verify: 84 failed calls in R2); keeps the POC path otherwise. D-20."
+      ]
     },
     "agent-resources/project/SiteAccess.cs.template": {
       "source": "poc",

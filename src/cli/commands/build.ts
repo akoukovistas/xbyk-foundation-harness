@@ -75,7 +75,9 @@ export const BUILD_USAGE = `Usage:
   --revise-brief <file>        resume only, with one green --stage: the owner's revision brief
 
 kfb resume defaults --stage, --languages, --second-channel, --profile, --max-fix-attempts and --max-run-budget-usd
-to what the run recorded in run.json; an option given to the resume wins and is recorded for the next one.
+to what the run recorded in run.json; an option given to the resume wins and is recorded for the next one. A resume
+also keeps the run's --dry-run: a dry-run workspace is never resumed into real Claude sessions (there is no option to
+turn it off), and --dry-run on the resume of a real run switches it to the stub.
 
 Exit codes: 0 every stage green, 1 a stage is not green, 2 harness error.`;
 
@@ -115,7 +117,8 @@ export function parseBuildArguments(mode: 'build' | 'resume', args: string[]): B
     secondChannel: values['second-channel'],
     stages: values.stage,
     profile: values.profile,
-    dryRun: values['dry-run'] ?? false,
+    // Undefined when not given: a resume then keeps the run's recorded mode (a dry-run workspace stays on the stub).
+    dryRun: values['dry-run'],
     model: values.model,
     effort: values.effort as Effort | undefined,
     maxFixAttempts,

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { loadPackSet, PackError } from '../packs/loader.ts';
 import { compileCommand, confirmCommand, initCommand, prepareCommand, readyCommand } from './commands/brief.ts';
 import { buildCommand } from './commands/build.ts';
+import { gateCommand } from './commands/gate.ts';
 
 export const EXIT = { ok: 0, notGreen: 1, harnessError: 2 } as const;
 
@@ -74,6 +75,10 @@ const commands: Record<string, Command> = {
   resume: {
     summary: 'Continue an interrupted build in its workspace, or revise a green stage (resume <workspace>; --help)',
     run: (args) => buildCommand('resume', args),
+  },
+  gate: {
+    summary: 'Run the active stage gates in a workspace as the build does (gate --workspace <dir> [--gate <id,...>] [--json]; --help)',
+    run: gateCommand,
   },
   packs: {
     summary: 'List or validate the feature packs (packs list|validate [--profile <id>])',
