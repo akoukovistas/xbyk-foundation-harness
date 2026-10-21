@@ -33,7 +33,7 @@ later without changing the core.
 | M3 | Pipeline, Node Claude stub, judges, fix loop, checkpoint, resume, revise, report | Stub parity with the POC | done 2026-10-20: all five scenarios equal end to end on Windows |
 | M4 | Provisioning (step 01), PowerShell gates ported to Node, SQL adapter, workspace tools | Real $0 dry run on both OSes; gate replay matches | Windows done: real $0 dry runs, integration test, T2 replay (13/13 gates equal on koukovistas, parity/reports/t2-koukovistas-2026-10-20.md); left: macOS |
 | M5 | Real parity runs on koukovistas | Parity report committed | done 2026-10-21: owner accepted R2 (6/7; harness at parity, red outcome = builder variance on one page), parity/reports/r2-koukovistas-2026-10-21.md |
-| M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | |
+| M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | done 2026-10-21 (part 1 brief/readiness, part 2 compile + sales-cli/content-model/markdown adapters); left: R-10, `kfb model` (P2 loop), real compile on a sales-cli crawl |
 | M7 | Figma, codebase and notes inputs; reference generator | A Figma-only brief reaches a green stage 02 | |
 | M8 | PowerShell-free workspace tools; real macOS run | Green stage 02 on a Mac | |
 | M9 | KentiCopilot plugin, distribution, `kfb doctor` | Marketplace PR; clean-machine walkthrough | |
