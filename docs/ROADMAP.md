@@ -88,3 +88,12 @@ Still open from this list:
 Done 2026-10-21 after R2: D-20 `kfb gate`, which the workspace's `scripts/verify.ps1` now calls (in R2 it called the
 POC's missing `scripts/Invoke-StageGate.ps1`, so builders could not self-verify); D-21 `kfb resume` keeps a recorded
 dry run.
+
+## Agent-interface gaps found while drafting the plugin (2026-10-21)
+The `kentico-foundation-builder` plugin draft (KentiCopilot repo, local branch `feature/kentico-foundation-builder`)
+works around these; close them before M9:
+- `kfb build --detach` and `kfb status [--json]` (skills detach with Start-Process/nohup and read the journal today).
+- `--json` for `prepare` and `compile`.
+- A runs root outside the package (`--runs-root` or a user directory), so `npx` installs don't write into the npm cache.
+- A command to resolve brief conflicts instead of hand-editing `readiness/CONFLICTS.json`.
+- `kfb package` (handover) and `kfb generate-references` (M7).
