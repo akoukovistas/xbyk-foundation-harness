@@ -197,6 +197,18 @@
       "sha256": "f39a8427efa8b35415ff06135bca3cea3cded613615aa048ffefcbc6a04909f1",
       "pinned": true
     },
+    "compile/poc/prompts/P2-content-model-modeler.md": {
+      "source": "poc",
+      "from": "ingest/prompts/P2-content-model-modeler.md",
+      "sha256": "5550327d2235b4ea1ff725abd333c9d59896e4c97eeb94301775f0e2330c8fe1",
+      "pinned": true
+    },
+    "compile/poc/prompts/P2-content-model-verifier.md": {
+      "source": "poc",
+      "from": "ingest/prompts/P2-content-model-verifier.md",
+      "sha256": "8b1e5d857e3274b65b006b118f1e18c9528cb2157e95378886a27e1ddbb115ab",
+      "pinned": true
+    },
     "compile/poc/prompts/P3-design-conventions.md": {
       "source": "poc",
       "from": "ingest/prompts/P3-design-conventions.md",
@@ -213,6 +225,84 @@
       "source": "poc",
       "from": "ingest/prompts/P5-stage-delta.md",
       "sha256": "c750e57ef3920027bf0cf82add0e2067869086ccd9f8da68cf4a846ca8b09254",
+      "pinned": true
+    },
+    "compile/poc/references/content-model.schema.json": {
+      "source": "poc",
+      "from": "ingest/references/content-model.schema.json",
+      "sha256": "3462dc62e7ad6852f659a3fe8efa30ee45125bbc1e93a0ca302bfcd87a143a16",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/agents/content-model-verifier.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/agents/content-model-verifier.md",
+      "sha256": "26842620594ee8b890fc4422167a516b22848a3754ce7fa3e0afd76354189b6f",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/agents/content-modeler.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/agents/content-modeler.md",
+      "sha256": "d236853f8c21eb586f986fac49c1f4b6f79db8f4244e7d889b91b459735e024d",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/evaluation-rubric.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/evaluation-rubric.md",
+      "sha256": "72ffad72db9aa4f958f78e155747b3a3f0066e7c415c2ca06a657a78673188d4",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/knowledge-pack.json": {
+      "source": "poc",
+      "from": "ingest/references/content-model/knowledge-pack.json",
+      "sha256": "cfafcb296b20a6a73f9fc15233a9d2aaa0995b3b941fa55d768de5b9cb5b6abd",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/migration-and-population.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/migration-and-population.md",
+      "sha256": "826701bae3c7ee98537cdb97461e589c8cc7ea781e723447d22a984792244005",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/official-resources.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/official-resources.md",
+      "sha256": "14d54664c8300eed6bd68c70faa699c44766e8ba9efe31423bce7a37cfd61fdc",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/SKILL.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/SKILL.md",
+      "sha256": "48a5e6a371851418124363a38181a29ce5c6f5651de525ebd26b24c6338cac35",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/workflow-design-decisions.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/workflow-design-decisions.md",
+      "sha256": "8e4281fc364d288ce0e46577150d5491d61939fce7f06697f78a7ab9acd8d9be",
+      "pinned": true
+    },
+    "compile/poc/references/content-model/xperience-rules.md": {
+      "source": "poc",
+      "from": "ingest/references/content-model/xperience-rules.md",
+      "sha256": "dcfba48b62894254d17061f34255e1a9a1909f4541285b29e7eebf523ec53cbe",
+      "pinned": true
+    },
+    "compile/poc/references/guardrails.md": {
+      "source": "poc",
+      "from": "ingest/references/guardrails.md",
+      "sha256": "a5e077f51f654867e183529c0d2b19f5bb30396b51081df72fe1ee43703ab01d",
+      "pinned": true
+    },
+    "compile/poc/samples/P2-content-model-modeler.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P2-content-model-modeler.json",
+      "sha256": "5319e17671a652726844e8ece302412378e80124374c8406b6c076e5d806493c",
+      "pinned": true
+    },
+    "compile/poc/samples/P2-content-model-verifier.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P2-content-model-verifier.json",
+      "sha256": "4b6b5a771317612a049150f610e8d7917a3f59da41695d7bf77bcf6421dca87d",
       "pinned": true
     },
     "compile/poc/samples/P3-design-conventions.md": {
@@ -309,6 +399,12 @@
       "source": "poc",
       "from": "ingest/test/samples/README.md",
       "sha256": "fd79c36637af67cb0be48be5b97cdb2f734f3afb6b8715746f69c2a01889a362",
+      "pinned": true
+    },
+    "compile/poc/scripts/apply-selector-limits.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/apply-selector-limits.mjs",
+      "sha256": "bc1f07333d1497a0fa4bc193f653bde80ba7983cb4fc0eeda29b3bd7539acf75",
       "pinned": true
     },
     "compile/poc/scripts/assemble-stage.mjs": {
@@ -423,6 +519,18 @@
       "source": "poc",
       "from": "ingest/scripts/render-webpage-items.mjs",
       "sha256": "4205fed74b3d0738cadfa5021ee9b479e93b2fc9ccbfa5ad7a91c222560c0dd8",
+      "pinned": true
+    },
+    "compile/poc/scripts/vendor/content-model/render-content-model.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/vendor/content-model/render-content-model.mjs",
+      "sha256": "84f4794f9b649224099630e714110ea00ef9727697203d2a621a5686452d37de",
+      "pinned": true
+    },
+    "compile/poc/scripts/vendor/content-model/validate-content-model.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/vendor/content-model/validate-content-model.mjs",
+      "sha256": "603875a840457653321718dd17b0302594df5c544ed97cebbcbef59ca9919c9c",
       "pinned": true
     },
     "compile/poc/scripts/write-site-profile.mjs": {
