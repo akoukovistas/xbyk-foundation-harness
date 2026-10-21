@@ -1,0 +1,11 @@
+{
+ "https://www.northwind-studio.example/api/data.json": "assets/data--fedcbafedcba.json",
+ "https://www.northwind-studio.example/assets/css/print.css": "assets/print--b2c3d4e5f6a1.css",
+ "https://www.northwind-studio.example/assets/css/site.css": "assets/site--a1b2c3d4e5f6.css",
+ "https://www.northwind-studio.example/assets/fonts/northwind-sans.woff2": "assets/northwind-sans--0a1b2c3d4e5f.woff2",
+ "https://www.northwind-studio.example/assets/img/hero.png": "assets/hero--112233445566.png",
+ "https://www.northwind-studio.example/assets/img/logo.svg": "assets/logo--5d4c3b2a1f0e.svg",
+ "https://www.northwind-studio.example/assets/img/team.png": "assets/team--665544332211.png",
+ "https://www.northwind-studio.example/assets/js/app.js": "assets/app--abcdefabcdef.js",
+ "https://www.northwind-studio.example/assets/missing.bin": "assets/asset--0f0f0f0f0f0f.bin"
+}

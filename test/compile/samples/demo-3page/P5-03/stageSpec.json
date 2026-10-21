@@ -1,0 +1,18 @@
+{
+  "enabled": false,
+  "disabledReason": "no additional language was requested or detected, so there is nothing to localize",
+  "localization": { "enabled": false, "mode": "none", "slugPolicy": "containers-only", "languages": [] },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md"
+  ],
+  "invariantsFromPreviousStages": ["A-02-02", "A-02-03"],
+  "acceptance": [
+    { "text": "The NorthwindWeb channel still serves exactly 1 language, en-US, and all 3 routes keep their stage 02 paths.", "gate": "ci-xml", "check": "languageCount(NorthwindWeb)==1", "severity": "blocker" }
+  ],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test: the owner confirmed no extra language, so stage 03 is disabled."
+  ]
+}

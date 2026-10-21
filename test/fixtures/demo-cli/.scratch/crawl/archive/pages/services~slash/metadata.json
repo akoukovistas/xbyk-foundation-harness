@@ -1,0 +1,10 @@
+{
+  "url": "https://www.northwind-studio.example/services/",
+  "requestedUrl": "https://www.northwind-studio.example/services/",
+  "capturedAt": "2026-10-21T08:00:00.000Z",
+  "incomingLocalUrls": [],
+  "warnings": [],
+  "timings": {
+    "totalMs": 1200
+  }
+}

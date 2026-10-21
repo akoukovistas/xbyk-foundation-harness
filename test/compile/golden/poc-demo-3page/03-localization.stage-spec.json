@@ -1,0 +1,152 @@
+{
+  "acceptance": [
+    {
+      "check": "languageCount(NorthwindWeb)==1",
+      "gate": "ci-xml",
+      "id": "A-03-01",
+      "severity": "blocker",
+      "text": "The NorthwindWeb channel still serves exactly 1 language, en-US, and all 3 routes keep their stage 02 paths."
+    }
+  ],
+  "brand": "Northwind Bikes",
+  "channels": [
+    {
+      "codeName": "NorthwindWeb",
+      "displayName": "Northwind Bikes",
+      "domainHint": "northwind-bikes.example",
+      "languages": [
+        "en-US"
+      ],
+      "portRole": "primary",
+      "primaryLanguage": "en-US"
+    }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md"
+  ],
+  "contentSource": {
+    "dir": "content_source",
+    "pageCount": 3
+  },
+  "contentTypes": [],
+  "designFiles": [
+    {
+      "archetype": "home",
+      "file": "design/home.html"
+    },
+    {
+      "archetype": "inner",
+      "file": "design/about.html"
+    }
+  ],
+  "disabledReason": "no additional language was requested or detected, so there is nothing to localize",
+  "enabled": false,
+  "expected": {
+    "contentTypeCodeNames": [],
+    "pageItemsPerChannel": {
+      "NorthwindWeb": 3
+    },
+    "routesPerChannelLanguage": {
+      "NorthwindWeb:en-US": 3
+    },
+    "taxonomyCodeNames": []
+  },
+  "invariantsFromPreviousStages": [
+    "A-02-02",
+    "A-02-03"
+  ],
+  "languages": [
+    {
+      "culture": "en-US",
+      "isPrimary": true,
+      "source": "primary"
+    }
+  ],
+  "localization": {
+    "enabled": false,
+    "languages": [],
+    "mode": "none",
+    "slugPolicy": "containers-only"
+  },
+  "notes": [
+    "Sample answer for the demo-3page golden compile test: the owner confirmed no extra language, so stage 03 is disabled."
+  ],
+  "prefix": "Northwind",
+  "primaryLanguage": "en-US",
+  "reusableSchemas": [
+    "Northwind.SEOFields",
+    "Northwind.TeaserFields"
+  ],
+  "routes": [
+    {
+      "archetype": "home",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 1,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "home",
+      "template": "Northwind.Templates.Home",
+      "variants": {
+        "en-US": {
+          "contentSource": "home.md",
+          "designFile": "design/home.html",
+          "path": "/",
+          "sourceUrl": "https://northwind-bikes.example/",
+          "title": "Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 2,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "about",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "about.md",
+          "designFile": "design/about.html",
+          "path": "/about",
+          "slug": "about",
+          "sourceUrl": "https://northwind-bikes.example/about",
+          "title": "About Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 3,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "contact",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "contact.md",
+          "designFile": "design/contact.html",
+          "path": "/contact",
+          "slug": "contact",
+          "sourceUrl": "https://northwind-bikes.example/contact",
+          "title": "Contact Northwind Bikes"
+        }
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceUrl": "https://northwind-bikes.example",
+  "stageId": "03-localization",
+  "stageNumber": "03",
+  "taxonomies": []
+}

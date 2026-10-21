@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "search": {
+    "enabled": true,
+    "scope": "all-pages",
+    "seedTerms": ["northwind", "bicycles", "workshop"]
+  },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md",
+    "integrations.md"
+  ],
+  "invariantsFromPreviousStages": ["A-02-02", "A-02-03", "A-02-04"],
+  "acceptance": [
+    { "text": "Exactly 1 Lucene index exists, for NorthwindWeb en-US, with its own analyzer.", "gate": "ci-xml", "check": "searchIndexCount()==1", "severity": "blocker" },
+    { "text": "The index definition is declared in code and provisioned on first run with a definitionHash; no call to GetIndex appears in provisioning code.", "gate": "static", "severity": "blocker" },
+    { "text": "SetAnalyzerLuceneVersion(LuceneVersion.LUCENE_48) is called for the analyzer, and AddKenticoLucene is registered in the same change as the package reference.", "gate": "static", "severity": "blocker" },
+    { "text": "All 3 published page items are indexed, and /search itself is not.", "gate": "search", "severity": "blocker" },
+    { "text": "A /search page exists with paging, snippets, a zero-result state and an error state.", "gate": "e2e", "severity": "blocker" },
+    { "text": "Each of the seed terms northwind, bicycles and workshop returns at least 1 result, and a nonsense query returns the zero state rather than an error.", "gate": "smoke", "severity": "blocker" },
+    { "text": "No result href contains a tilde; every one is a resolved absolute path.", "gate": "smoke", "severity": "blocker" },
+    { "text": "The site has no location records, so no map is rendered on any of the 3 pages and no request goes to a tile or geocoding service.", "gate": "e2e", "severity": "blocker" },
+    { "text": "No content type, schema, taxonomy or template was removed or renamed; search additions are additive only.", "gate": "ci-xml", "check": "structuralSetsExtendOnlySince(02-brochure_site)", "severity": "blocker" },
+    { "text": "/search answers 200 with a unique title and is linked from the header on all 3 pages.", "gate": "smoke", "severity": "blocker" },
+    { "text": "Search reads as part of the Northwind Bikes site rather than bolted on: result cards use the typography and spacing of the static design.", "gate": "judge", "severity": "blocker" }
+  ],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test. The brief has no locations, so stage 05 is search only."
+  ]
+}

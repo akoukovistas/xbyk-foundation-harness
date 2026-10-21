@@ -18,6 +18,7 @@ and milestones: `docs/ROADMAP.md`. What was carried over and from where: `PROVEN
 | `schemas/`, `contract/` | Stage-spec schema and the build-resources contract every input must satisfy |
 | `agent-resources/` | Templates rendered into the generated workspace (CLAUDE.md, .mcp.json, settings, project files) |
 | `vendor/design-validation/` | Pinned design comparer. Never edit; wrap it |
+| `compile/poc/` | The POC ingest scripts, prompts (P3/P4/P5) and sample answers `kfb compile` drives (`src/compile/`), pinned verbatim; wrap them, do not edit |
 | `fixtures/` | `demo-3page` (dry-run input), `amc-02` (contract golden) |
 | `stub/` | `claude-stub.mjs`: the dry-run stand-in for the Claude CLI (same contract as the POC's stub) |
 | `tools/` | Repository maintenance scripts (provenance ledger) |

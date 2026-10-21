@@ -1,0 +1,27 @@
+@charset "utf-8";
+@import url("print--b2c3d4e5f6a1.css") print;
+/* Northwind Studio - synthetic fixture stylesheet */
+@font-face { font-family: "Northwind Sans"; src: url("northwind-sans--0a1b2c3d4e5f.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Northwind Sans"; src: url("northwind-sans--0a1b2c3d4e5f.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "fontello"; src: url("northwind-sans--0a1b2c3d4e5f.woff2") format("woff2"); }
+:root { --brand: #0b5fff; --ink: #1a1a2e; --paper: #ffffff; --muted: #6b7280; --accent: #ff7a00; --wash: #f4f6fb; --line: #e5e7eb; --deep: #0a2540; --container: 1200px; --font-body: "Northwind Sans", Arial, sans-serif; }
+html, body { font-family: var(--font-body); color: var(--ink); background: var(--paper); font-size: 16px; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--deep); }
+h1 { font-size: 48px; }
+h2 { font-size: 2rem; }
+a { color: var(--brand); }
+a:hover { color: #0846c4; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.site-footer { background: var(--deep); color: #ffffff; }
+.site-footer a { color: rgb(255, 255, 255); }
+.btn-primary { background-color: var(--accent); color: #fff; border-radius: 6px; }
+.services-band { background: var(--wash); }
+.cards li { border: 1px solid var(--line); color: var(--muted); }
+.meta { color: var(--muted); }
+.hero { background: url("hero--112233445566.png") center / cover no-repeat; color: #ffffff; }
+.icon { font-family: "fontello"; }
+.badge { background-color: hsl(150, 60%, 40%); }
+.notice { background-color: rgba(0, 0, 0, 0.5); }
+@media (max-width: 768px) { .container { max-width: 100%; } h1 { font-size: 32px; } }
+@media (min-width: 1440px) { .wide-wrapper { max-width: 1400px; } }

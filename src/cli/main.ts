@@ -65,7 +65,7 @@ const commands: Record<string, Command> = {
     run: confirmCommand,
   },
   compile: {
-    summary: 'Turn a ready brief into stage specs and print the stage plan (compile --brief <dir> [--preview])',
+    summary: 'Turn a ready brief into stage specs and print the stage plan (compile --brief <dir> [--preview] [--dry-run] [--responses <dir>])',
     run: compileCommand,
   },
   build: {

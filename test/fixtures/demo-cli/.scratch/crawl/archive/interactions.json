@@ -1,0 +1,14 @@
+[
+ {
+  "action": "hover",
+  "target": "li.has-children > a",
+  "changes": [
+   {
+    "element": "ul.sub-menu",
+    "attribute": "class",
+    "after": "sub-menu is-open"
+   }
+  ],
+  "visibleLinksDelta": 2
+ }
+]

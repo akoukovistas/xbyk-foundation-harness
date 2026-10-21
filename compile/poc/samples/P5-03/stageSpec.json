@@ -1,0 +1,37 @@
+{
+  "enabled": true,
+  "localization": {
+    "enabled": true,
+    "mode": "port",
+    "slugPolicy": "containers-only",
+    "languages": ["cs-CZ"]
+  },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "content-items.md",
+    "webpage-items.md",
+    "taxonomies-and-relationships.md",
+    "presentation-and-governance.md",
+    "localization-and-channels.md"
+  ],
+  "invariantsFromPreviousStages": ["A-02-02", "A-02-05", "A-02-11"],
+  "acceptance": [
+    { "text": "Every one of the 13 routes has a cs-CZ variant, and the channel serves exactly 2 languages.", "gate": "ci-xml", "check": "variantCount(LumenWeb,cs-CZ)==13 && languageCount(LumenWeb)==2", "severity": "blocker" },
+    { "text": "SEOFieldsRouteKey is identical between the en-US and cs-CZ variant of every route; it is the hreflang join key and must not be translated.", "gate": "ci-xml", "check": "routeKeysMatchAcrossLanguages(LumenWeb)", "severity": "blocker" },
+    { "text": "The primary language en-US carries no path prefix, and every cs-CZ path begins with /cs/.", "gate": "smoke", "severity": "blocker" },
+    { "text": "4 routes are ported verbatim from content_source/cs/ and 9 are machine-translated and flagged for review; no ported page differs by a word from its source file.", "gate": "judge", "severity": "blocker" },
+    { "text": "Every translatable field is authored in both languages: no field falls back, and no cs-CZ page renders an en-US string.", "gate": "e2e", "severity": "blocker" },
+    { "text": "Each of the 13 pages emits hreflang alternates for en-US and cs-CZ plus x-default, and each alternate resolves to 200.", "gate": "smoke", "severity": "blocker" },
+    { "text": "The language switcher on every page links to the same route key in the other language, never to the other language's home page.", "gate": "e2e", "severity": "blocker" },
+    { "text": "A request for a third language, for example /de/about, returns 404 rather than falling back to English.", "gate": "smoke", "severity": "blocker" },
+    { "text": "/sitemap.xml lists 26 URLs: 13 routes in 2 languages, all returning 200.", "gate": "smoke", "severity": "blocker" },
+    { "text": "Container slugs are translated and proper nouns are not: the slug policy is containers-only, so /cs/sluzby/alpha keeps alpha.", "gate": "ci-xml", "check": "slugPolicyHolds(containers-only)", "severity": "minor" },
+    { "text": "No content type, reusable schema, taxonomy, template, section or widget was added, removed or renamed by this stage.", "gate": "ci-xml", "check": "structuralSetsUnchangedSince(02-brochure_site)", "severity": "blocker" },
+    { "text": "Both language variants of every page render at 360, 768 and 1280 without horizontal overflow.", "gate": "design", "severity": "blocker" }
+  ],
+  "notes": [
+    "Czech copy exists on the source site for 4 of the 13 routes (home, about, services, services/alpha); the crawl captured all four. The other 9 have no Czech source and are marked mode: translate in the spec, which is what flags them for human review.",
+    "The Czech slugs on the source site differ from the English ones (o-nas, sluzby); the route key is what joins them, which is why it is never translated."
+  ]
+}

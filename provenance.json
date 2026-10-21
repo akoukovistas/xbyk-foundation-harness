@@ -191,6 +191,246 @@
       "sha256": "67bec57890f36b6b41c0a328e56649d2cb2fac6acf00ecb88d0ce7da2980542c",
       "pinned": true
     },
+    "compile/poc/OWNER-DEFAULTS.md": {
+      "source": "poc",
+      "from": "ingest/OWNER-DEFAULTS.md",
+      "sha256": "f39a8427efa8b35415ff06135bca3cea3cded613615aa048ffefcbc6a04909f1",
+      "pinned": true
+    },
+    "compile/poc/prompts/P3-design-conventions.md": {
+      "source": "poc",
+      "from": "ingest/prompts/P3-design-conventions.md",
+      "sha256": "655af19ac53ce19f4b34a6a84bef04c594a8e38dece396771686209b6fd657a4",
+      "pinned": true
+    },
+    "compile/poc/prompts/P4-spec-writer.md": {
+      "source": "poc",
+      "from": "ingest/prompts/P4-spec-writer.md",
+      "sha256": "dd5b028740aed1dd3e9a9d8c8df4d670793b8b565544107947819719c781c8ba",
+      "pinned": true
+    },
+    "compile/poc/prompts/P5-stage-delta.md": {
+      "source": "poc",
+      "from": "ingest/prompts/P5-stage-delta.md",
+      "sha256": "c750e57ef3920027bf0cf82add0e2067869086ccd9f8da68cf4a846ca8b09254",
+      "pinned": true
+    },
+    "compile/poc/samples/P3-design-conventions.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P3-design-conventions.md",
+      "sha256": "70dcbd09cc2f721352efc8e51392f7ec13471d7bf85614a82f86e73c8d9562e7",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/documents/content-items.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/documents/content-items.md",
+      "sha256": "67fc6f4d29b97c1ad9dd876fb9f169b917d88cf1a9ad333a2f33ac20f596928f",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/documents/content-model.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/documents/content-model.md",
+      "sha256": "3c3e66e67907c5ebc803fd7efec8e3f64a56e1f2c2496dd744da7952e129677b",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/documents/content-types.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/documents/content-types.md",
+      "sha256": "1384804d40d93e0b73cfe52be944cd648adf6070d63a105527c1932c593c8ae1",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/documents/presentation-and-governance.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/documents/presentation-and-governance.md",
+      "sha256": "4b0ec30a1c583552dd9c5ae44e8f388ee35e123a11706e8f4422dc59d8b34e28",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/documents/taxonomies-and-relationships.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/documents/taxonomies-and-relationships.md",
+      "sha256": "1da34613f63e3666feac21ecaff41c8222886744eb0271eee3b14bbf60cb98a6",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/documents/webpage-items.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/documents/webpage-items.md",
+      "sha256": "e823ddb9508fc6bfe5eec561367d1d09498bad0f41e8565fd98c2d1f9b6b0f93",
+      "pinned": true
+    },
+    "compile/poc/samples/P4-spec-writer/stageSpec.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P4-spec-writer/stageSpec.json",
+      "sha256": "a3228863b5524feb428c46881df5d5f02d4efbad42ece947f224c60e3c90aae8",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-03/documents/localization-and-channels.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-03/documents/localization-and-channels.md",
+      "sha256": "79c57573c26a7ad0eae74d7b3f12c7f4c2abb104378396fe2a950c1bf01b77f6",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-03/stageSpec.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-03/stageSpec.json",
+      "sha256": "806f6410e548865849dc86932727b5d005a4a32d04f7406793c63b70e54e15b7",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-04/documents/localization-and-channels.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-04/documents/localization-and-channels.md",
+      "sha256": "41d445eb79a26bf3a0216f7d3b0012241a53fbd5b199ce3363306727267f0b93",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-04/stageSpec.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-04/stageSpec.json",
+      "sha256": "07e97f8aca0a1a831129f1eec0b0266431a1998d43abdec57278a8b23933c3c3",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-05/documents/integrations.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-05/documents/integrations.md",
+      "sha256": "0feb4b5307e0498fddb75cc8b05682a49c953c1d822dd9a3357e52ba5e359444",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-05/stageSpec.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-05/stageSpec.json",
+      "sha256": "568985f5503f0a96d1c9d2447a1d9774838ea24d1baf1780012034101e3ea0ce",
+      "pinned": true
+    },
+    "compile/poc/samples/P5-06/stageSpec.json": {
+      "source": "poc",
+      "from": "ingest/test/samples/P5-06/stageSpec.json",
+      "sha256": "c09ce389de02fe73860221d19b90c6c365777c2981a15f169c3558c0b36d8a19",
+      "pinned": true
+    },
+    "compile/poc/samples/README.md": {
+      "source": "poc",
+      "from": "ingest/test/samples/README.md",
+      "sha256": "fd79c36637af67cb0be48be5b97cdb2f734f3afb6b8715746f69c2a01889a362",
+      "pinned": true
+    },
+    "compile/poc/scripts/assemble-stage.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/assemble-stage.mjs",
+      "sha256": "d03291198078d1a085c913b4f35fc48e57868970ee877d467fc0326bf1457c36",
+      "pinned": true
+    },
+    "compile/poc/scripts/check-acceptance.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/check-acceptance.mjs",
+      "sha256": "d151c0d7707a3e4da86142bc257151d5dbac7be148d072871c86e95133d56911",
+      "pinned": true
+    },
+    "compile/poc/scripts/check-build-resources.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/check-build-resources.mjs",
+      "sha256": "d6585d70ce37647323f9767131e3c497651a6e51633ee67f8747ca6a2d45d709",
+      "pinned": true
+    },
+    "compile/poc/scripts/check-design-conventions.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/check-design-conventions.mjs",
+      "sha256": "bd172107c247c79ae7c95a8dad064bc30f1eeb83db6b15a7e30afeef5e8e363e",
+      "pinned": true
+    },
+    "compile/poc/scripts/check-spec-literals.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/check-spec-literals.mjs",
+      "sha256": "a52fd4a9fa36ede388fc10ee5eb91ba8a529866c5c8a77593784d2db1ff63f27",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/assets.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/assets.mjs",
+      "sha256": "c03388c6d23caf10db6c942e5bb323845b1fb840dcf19b4bc74eb06e0ff7bcf7",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/checks.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/checks.mjs",
+      "sha256": "2c72326c38de1cb921dc5c8606789f14c9b616e78c56e5421fe4db27ab4bbc1b",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/cli.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/cli.mjs",
+      "sha256": "3b368410c4c20dee28327927fc18d9015ab8c97dbe51f64e8ca058c62c57eaa9",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/color.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/color.mjs",
+      "sha256": "a3d0ba0c043e5fd60dad7749f467363f49255cd0eee878d1bb725460a2997fb1",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/http.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/http.mjs",
+      "sha256": "69ba2c17f22c46bdbdcc6d75434d15195f18988f02f7671cd4d8088a23e8d8fc",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/io.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/io.mjs",
+      "sha256": "e962b21f6cff63b9f7a1aa7f79c1cb0d2d5441c63e4db349d244e0588743d17a",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/locale.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/locale.mjs",
+      "sha256": "b1fe6df9b55e3d5526a6215edd67ac82e46fca102e6b0c57841a77670ee112ab",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/schema.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/schema.mjs",
+      "sha256": "7267b5ae9e16e09781b637b19d693c60fd7b5cdb23ae9c1be04bd76317c0c5a4",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/scope.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/scope.mjs",
+      "sha256": "611cc8fba29cc447392818dc1781acc3a026f0b8163bb606f9d55ec53de5f570",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/text.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/text.mjs",
+      "sha256": "16fdfa1f25f869529db0fda47b458e997c175e31999ffef518c418f280de8dc0",
+      "pinned": true
+    },
+    "compile/poc/scripts/lib/url.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/lib/url.mjs",
+      "sha256": "f6ab589ea37569800c5a7866ddbe6a490601de37a8855bb961668851275e79bb",
+      "pinned": true
+    },
+    "compile/poc/scripts/render-asset-table.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/render-asset-table.mjs",
+      "sha256": "95a7bbd2f7f86d1569f67ae8929348cff01306288555bead208118a1932190e2",
+      "pinned": true
+    },
+    "compile/poc/scripts/render-prompt.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/render-prompt.mjs",
+      "sha256": "0c75dafd4590d2730ad1980e02c96919315de8dfbdfcee397bb4587e5143fbec",
+      "pinned": true
+    },
+    "compile/poc/scripts/render-webpage-items.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/render-webpage-items.mjs",
+      "sha256": "4205fed74b3d0738cadfa5021ee9b479e93b2fc9ccbfa5ad7a91c222560c0dd8",
+      "pinned": true
+    },
+    "compile/poc/scripts/write-site-profile.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/write-site-profile.mjs",
+      "sha256": "f488301dff4e9a28077ce61ab1da013bcac89075a197ba7ba6188df9572fdbd6",
+      "pinned": true
+    },
     "contract/BUILD-RESOURCES-CONTRACT.md": {
       "source": "poc",
       "from": "ingest/BUILD-RESOURCES-CONTRACT.md",

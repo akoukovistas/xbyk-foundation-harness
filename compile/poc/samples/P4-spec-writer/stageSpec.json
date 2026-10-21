@@ -1,0 +1,95 @@
+{
+  "reusableSchemas": ["Lumen.SEOFields", "Lumen.TeaserFields"],
+  "contentTypes": [
+    { "codeName": "Lumen.SEOFields", "displayName": "SEO fields", "kind": "schema" },
+    { "codeName": "Lumen.TeaserFields", "displayName": "Teaser fields", "kind": "schema" },
+    { "codeName": "Lumen.Service", "displayName": "Service", "kind": "reusable", "archetype": "detail", "expectedItemCount": 3 },
+    { "codeName": "Lumen.NewsArticle", "displayName": "News article", "kind": "reusable", "archetype": "article", "expectedItemCount": 3 },
+    { "codeName": "Lumen.Terminal", "displayName": "Terminal", "kind": "reusable", "archetype": "location", "expectedItemCount": 3 },
+    { "codeName": "Lumen.ImageAsset", "displayName": "Image asset", "kind": "reusable", "expectedItemCount": 18 },
+    { "codeName": "Lumen.VideoAsset", "displayName": "Video asset", "kind": "reusable", "expectedItemCount": 1 },
+    { "codeName": "Lumen.DocumentAsset", "displayName": "Document asset", "kind": "reusable", "expectedItemCount": 0 },
+    { "codeName": "Lumen.StandardContentPage", "displayName": "Standard content page", "kind": "page", "archetype": "inner", "expectedItemCount": 5, "pageBuilder": true },
+    { "codeName": "Lumen.ListingPage", "displayName": "Listing page", "kind": "page", "archetype": "listing", "expectedItemCount": 2, "pageBuilder": true },
+    { "codeName": "Lumen.ServicePage", "displayName": "Service page", "kind": "page", "archetype": "detail", "expectedItemCount": 3, "pageBuilder": true },
+    { "codeName": "Lumen.NewsArticlePage", "displayName": "News article page", "kind": "page", "archetype": "detail", "expectedItemCount": 3, "pageBuilder": true },
+    { "codeName": "Lumen.SearchPage", "displayName": "Search page", "kind": "page", "archetype": "search", "expectedItemCount": 0, "pageBuilder": true }
+  ],
+  "taxonomies": [
+    { "codeName": "LumenCargoClass", "displayName": "Cargo class", "terms": ["container", "bulk", "reefer"] },
+    { "codeName": "LumenTopic", "displayName": "News topic", "terms": ["terminal", "fleet", "river-conditions", "service"] }
+  ],
+  "pageBuilder": {
+    "templates": [
+      { "codeName": "Lumen.Templates.Home", "displayName": "Home", "description": "Full-bleed, no breadcrumb, no page body" },
+      { "codeName": "Lumen.Templates.Inner", "displayName": "Inner", "description": "Renders the page Body between widget zones" },
+      { "codeName": "Lumen.Templates.Listing", "displayName": "Listing", "description": "Hero plus one card grid reading the branch" },
+      { "codeName": "Lumen.Templates.Detail", "displayName": "Detail", "description": "Four default placements, authored once on the template" }
+    ],
+    "sections": [
+      { "codeName": "Lumen.Sections.Plain", "displayName": "Plain" },
+      { "codeName": "Lumen.Sections.Container", "displayName": "Container" },
+      { "codeName": "Lumen.Sections.Wash", "displayName": "Wash" }
+    ],
+    "widgets": [
+      { "codeName": "Lumen.Widgets.Hero", "displayName": "Hero" },
+      { "codeName": "Lumen.Widgets.CardGrid", "displayName": "Card grid" },
+      { "codeName": "Lumen.Widgets.StatStrip", "displayName": "Stat strip" },
+      { "codeName": "Lumen.Widgets.MediaBand", "displayName": "Media band" },
+      { "codeName": "Lumen.Widgets.TerminalList", "displayName": "Terminal list" },
+      { "codeName": "Lumen.Widgets.CallToAction", "displayName": "Call to action" }
+    ]
+  },
+  "routes": [
+    { "routeKey": "home", "pageType": "Lumen.StandardContentPage", "template": "Lumen.Templates.Home", "variants": { "en-US": { "title": "Lumen Works" } } },
+    { "routeKey": "about", "pageType": "Lumen.StandardContentPage", "template": "Lumen.Templates.Inner", "variants": { "en-US": { "title": "About" } } },
+    { "routeKey": "contact", "pageType": "Lumen.StandardContentPage", "template": "Lumen.Templates.Inner", "variants": { "en-US": { "title": "Contact" } } },
+    { "routeKey": "locations", "pageType": "Lumen.StandardContentPage", "template": "Lumen.Templates.Inner", "variants": { "en-US": { "title": "Locations" } } },
+    { "routeKey": "deferred", "pageType": "Lumen.StandardContentPage", "template": "Lumen.Templates.Inner", "variants": { "en-US": { "title": "Fleet tracker" } } },
+    { "routeKey": "services", "pageType": "Lumen.ListingPage", "template": "Lumen.Templates.Listing", "variants": { "en-US": { "title": "Services" } } },
+    { "routeKey": "services/alpha", "pageType": "Lumen.ServicePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Alpha barge line" } } },
+    { "routeKey": "services/beta", "pageType": "Lumen.ServicePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Beta bulk transfer" } } },
+    { "routeKey": "services/gamma", "pageType": "Lumen.ServicePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Gamma cold chain" } } },
+    { "routeKey": "news", "pageType": "Lumen.ListingPage", "template": "Lumen.Templates.Listing", "variants": { "en-US": { "title": "News" } } },
+    { "routeKey": "news/first-post", "pageType": "Lumen.NewsArticlePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Lumen Works opens the Bratislava reefer terminal" } } },
+    { "routeKey": "news/second-post", "pageType": "Lumen.NewsArticlePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Second push boat converted to HVO" } } },
+    { "routeKey": "news/third-post", "pageType": "Lumen.NewsArticlePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Winter low water closed the Elbe leg for nine days" } } },
+    { "routeKey": "news/fourth-post", "pageType": "Lumen.NewsArticlePage", "template": "Lumen.Templates.Detail", "variants": { "en-US": { "title": "Booking desk moves to a single-window form" } } }
+  ],
+  "designFiles": [
+    { "archetype": "home", "file": "design/home.html" },
+    { "archetype": "inner", "file": "design/about.html" },
+    { "archetype": "listing", "file": "design/services.html" },
+    { "archetype": "detail", "file": "design/alpha.html" },
+    { "archetype": "location", "file": "design/locations.html" }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "content-items.md",
+    "webpage-items.md",
+    "taxonomies-and-relationships.md",
+    "presentation-and-governance.md"
+  ],
+  "expected": { "reusableItemsMin": 28 },
+  "acceptance": [
+    { "text": "13 page items exist in the LumenWeb channel, and every one of them renders a designed page.", "gate": "ci-xml", "check": "pageItemCount(LumenWeb)==13", "severity": "blocker" },
+    { "text": "SEOFieldsRouteKey is populated and unique on all 13 page items.", "gate": "ci-xml", "check": "routeKeysPopulated(LumenWeb) && routeKeysUnique(LumenWeb)", "severity": "blocker" },
+    { "text": "No reusable content type has a slug field, and no route is derived from a hub item.", "gate": "ci-xml", "check": "noSlugFieldOnReusableTypes()", "severity": "blocker" },
+    { "text": "Exactly 3 Lumen.Service, 3 Lumen.NewsArticle and 3 Lumen.Terminal items exist.", "gate": "ci-xml", "check": "itemCount(Lumen.Service)==3 && itemCount(Lumen.NewsArticle)==3 && itemCount(Lumen.Terminal)==3", "severity": "blocker" },
+    { "text": "Every service page and every article page references exactly one canonical item, and no canonical item is referenced by two pages.", "gate": "ci-xml", "check": "canonicalReferencesAreOneToOne()", "severity": "blocker" },
+    { "text": "The home services grid renders 3 cards in tree order, and each card title matches its page's TeaserFieldsTitle exactly.", "gate": "e2e", "severity": "blocker" },
+    { "text": "The three terminal telephone numbers +420 234 567 890, +31 10 123 4567 and +421 2 5555 1212 appear on /locations, each exactly once.", "gate": "e2e", "severity": "blocker" },
+    { "text": "EUR 480 per TEU appears identically on / and on /services/alpha.", "gate": "e2e", "severity": "blocker" },
+    { "text": "Every Lumen.ImageAsset item has non-empty ImageAssetAltText, including the three whose source images carried none.", "gate": "ci-xml", "check": "everyItemFieldPopulated(Lumen.ImageAsset, ImageAssetAltText)", "severity": "blocker" },
+    { "text": "/robots.txt names the sitemap, and /sitemap.xml lists exactly 13 URLs, all of which return 200.", "gate": "smoke", "severity": "blocker" },
+    { "text": "No widget property holds more than 120 characters of body copy; every paragraph comes from a content item.", "gate": "ci-xml", "check": "maxWidgetLiteralLength()<=120", "severity": "blocker" },
+    { "text": "Every page renders at 360, 768 and 1280 without horizontal overflow and with visible body text.", "gate": "design", "severity": "blocker" },
+    { "text": "The site reads as the Lumen Works brand: the blue accent, the Sora typeface and the quiet editorial tone of the source, rather than a generic template.", "gate": "judge", "severity": "blocker" },
+    { "text": "The primary navigation disclosure opens its three-link panel on click and closes again, as it does on the source site.", "gate": "runtime-judge", "severity": "minor" }
+  ],
+  "notes": [
+    "The news topic taxonomy is inferred from three article subjects; no topic label appears anywhere on the source site. The verifier raised this as a minor finding and it is recorded in taxonomies-and-relationships.md rather than silently kept.",
+    "/deferred is a page item with an empty body: its vessel rows arrive from a client-side feed and nothing on it is authored."
+  ]
+}

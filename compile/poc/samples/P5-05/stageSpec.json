@@ -1,0 +1,109 @@
+{
+  "enabled": true,
+  "search": {
+    "enabled": true,
+    "scope": "all-pages",
+    "listingFamily": "news-listing",
+    "seedTerms": [
+      "barge",
+      "rotterdam",
+      "reefer",
+      "terminal"
+    ]
+  },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "content-items.md",
+    "webpage-items.md",
+    "taxonomies-and-relationships.md",
+    "presentation-and-governance.md",
+    "localization-and-channels.md",
+    "integrations.md"
+  ],
+  "invariantsFromPreviousStages": [
+    "A-02-02",
+    "A-02-04",
+    "A-03-02",
+    "A-04-03",
+    "A-04-04"
+  ],
+  "acceptance": [
+    {
+      "text": "One Lucene index exists per channel and language: 3 in total (LumenWeb en-US, LumenWeb cs-CZ, LumenDE en-US), each with its own analyzer.",
+      "gate": "ci-xml",
+      "check": "searchIndexCount()==3",
+      "severity": "blocker"
+    },
+    {
+      "text": "Index definitions are declared in code and provisioned on first run with a definitionHash; no index is edited in place, and no call to GetIndex appears in provisioning code.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "SetAnalyzerLuceneVersion(LuceneVersion.LUCENE_48) is called for every analyzer, and AddKenticoLucene is registered in the same change as the package reference.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "Every published page item except /search itself, the containers and any no-index page is indexed; the document count per index equals the page count minus those exclusions.",
+      "gate": "search",
+      "severity": "blocker"
+    },
+    {
+      "text": "A /search page exists per channel and language, with type facets, paging, snippets, a zero-result state and an error state, all with localized labels.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "text": "Each of the seed terms barge, rotterdam, reefer and terminal returns at least one result, and a nonsense query returns the zero state rather than an error.",
+      "gate": "smoke",
+      "severity": "blocker"
+    },
+    {
+      "text": "No result href contains a tilde; every one is a resolved absolute path.",
+      "gate": "smoke",
+      "severity": "blocker"
+    },
+    {
+      "text": "3 Lumen.Terminal items render on /locations with the coordinates from locations.json: 50.0705,14.4166 for Prague, 51.8955,4.4102 for Rotterdam and 48.1395,17.1352 for Bratislava.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "text": "The map renders exactly 3 markers, one per terminal record, and page.route observes no request to any geocoding service during the test.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "text": "Leaflet is served from wwwroot/lib/leaflet with a README naming its version and licence; no script tag on any page points at a CDN.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "OpenStreetMap attribution renders on the map on every page that shows one, and the tile URL, subdomains, maxZoom and default centre come from appsettings rather than from code.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "text": "/locations lists all 3 terminals with their addresses and telephone numbers in plain HTML, with JavaScript disabled.",
+      "gate": "e2e",
+      "severity": "blocker"
+    },
+    {
+      "text": "No content type, schema, taxonomy or template was removed or renamed; search and map additions are additive only.",
+      "gate": "ci-xml",
+      "check": "structuralSetsExtendOnlySince(04-multi_channel)",
+      "severity": "blocker"
+    },
+    {
+      "text": "Search and the map read as part of the site rather than bolted on: result cards use the same card component as the listings, and the map sits inside the same content column as the terminal list.",
+      "gate": "judge",
+      "severity": "blocker"
+    }
+  ],
+  "notes": [
+    "All three terminals have coordinates from the source site's own JSON-LD, so the map has no empty state to exercise here. The empty state is specified anyway, because a rerun against a site without structured data would need it and discovering that mid-build is expensive.",
+    "Search scope is all-pages rather than the news listing alone: the site has 13 pages across 4 families, and a search restricted to news would return nothing for three quarters of the corpus."
+  ]
+}

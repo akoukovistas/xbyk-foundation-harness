@@ -1,0 +1,13 @@
+{
+  "url": "https://www.northwind-studio.example/",
+  "capturedPages": 7,
+  "assets": 9,
+  "aborted": false,
+  "failures": [],
+  "attemptedPages": 7,
+  "duplicatePages": 0,
+  "limitReached": true,
+  "metrics": {
+    "totalMs": 18000
+  }
+}

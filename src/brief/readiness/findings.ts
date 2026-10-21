@@ -2,7 +2,7 @@
 import type { FindingGroup, FindingSeverity, ReadinessFinding } from '../types.ts';
 
 export const CHECKS = [
-  { id: 'R-01', name: 'every brief document and compiled stage spec matches its schema' },
+  { id: 'R-01', name: 'every brief document and compiled stage spec matches its schema; the content model passes the validator rules' },
   { id: 'R-02', name: 'no dangling reference (routes, content, design files, assets, navigation)' },
   { id: 'R-03', name: 'identity: prefix, brand, route keys, paths, archetypes and cultures are coherent' },
   { id: 'R-04', name: 'the content model is present (full MODEL-GATE coverage per archetype: M6 part 2)' },

@@ -14,6 +14,7 @@ import {
 import type { ReadinessCheck, ReadinessReport, ReadinessVerdict, Scope, TokensFile } from '../types.ts';
 import { CHECKS, DEFERRED, Findings, type CheckId } from './findings.ts';
 import { findPlaceholders, identicalBodies } from './placeholders.ts';
+import { validateModelRules } from './model-rules.ts';
 import { checkStageFolder, danglingAssetReferences, findContamination, type PocCheck } from './stage-checks.ts';
 
 export const MAX_ARCHETYPES = 8;
@@ -32,6 +33,42 @@ function checkSchemaProblems(f: Findings, brief: LoadedBrief): void {
     perFile.set(problem.file, seen);
     if (seen <= 20) f.blocker('R-01', problem.message, problem.file);
     else if (seen === 21) f.info('R-01', 'further schema problems in this file are not listed', problem.file);
+  }
+  // A model that matches its schema must also pass the POC validator's structural rules (model-rules.ts).
+  if (brief.model !== undefined && !brief.problems.some((p) => p.file === BRIEF_PATHS.model)) {
+    const findings = validateModelRules(brief.model);
+    for (const finding of findings.slice(0, 20)) {
+      f.blocker('R-01', `content model rule ${finding.ruleId} at ${finding.path}: ${finding.message}`, BRIEF_PATHS.model,
+        finding.ruleId.startsWith('selector') ? 'state minimum/maximum selected items on every selector field (the P2 selector-limit repair, kfb model, does this)' : undefined);
+    }
+    if (findings.length > 20) f.info('R-01', `${findings.length - 20} further content model rule finding(s) are not listed`, BRIEF_PATHS.model);
+  }
+}
+
+/**
+ * Work a prepare adapter could not do deterministically (sources/SOURCES.json followUps): the model step for a model
+ * that came as a document or in an unknown shape, the notes step for Markdown that names no page, ... A done
+ * follow-up, or a model follow-up the brief no longer needs (a valid model.json arrived from another source), is FYI.
+ */
+function checkFollowUps(f: Findings, brief: LoadedBrief): void {
+  const hasModel = brief.model !== undefined && !brief.problems.some((p) => p.file === BRIEF_PATHS.model);
+  for (const source of brief.sources?.sources ?? []) {
+    for (const followUp of source.followUps ?? []) {
+      const refs = followUp.refs?.length ? ` (${followUp.refs.slice(0, 3).join(', ')}${followUp.refs.length > 3 ? ', ...' : ''})` : '';
+      if (followUp.done || (followUp.step === 'model' && hasModel)) {
+        f.info(followUp.step === 'model' ? 'R-04' : 'R-06', `source ${source.id}: the ${followUp.step} step it asked for is no longer needed${followUp.done ? ' (done)' : ' (content-model/model.json is present)'}`);
+        continue;
+      }
+      if (followUp.step === 'model') {
+        f.blocker('R-04', `source ${source.id}: ${followUp.reason}${refs}`, BRIEF_PATHS.model, 'run the content-model step (kfb model / the foundation-content-model skill) with the listed files as evidence');
+      } else if (followUp.step === 'notes') {
+        f.warning('R-06', `source ${source.id}: ${followUp.reason}`, `sources/${source.id}/`, 'run the notes step (foundation-notes-input) on these files, or give each front matter with pageKey/routeKey/path and prepare again');
+      } else if (followUp.step === 'references') {
+        f.warning('R-05', `source ${source.id}: ${followUp.reason}${refs}`, BRIEF_PATHS.archetypes, 'kfb generate-references (M7)');
+      } else {
+        f.info('R-10', `source ${source.id}: ${followUp.reason}${refs}`);
+      }
+    }
   }
 }
 
@@ -250,7 +287,8 @@ async function checkSections(f: Findings, brief: LoadedBrief, notes: Partial<Rec
   }
 
   // ---- R-04 content model presence (the MODEL-GATE port is M6 part 2)
-  if (brief.model === undefined && !brief.problems.some((p) => p.file === BRIEF_PATHS.model)) {
+  const modelFollowUp = (brief.sources?.sources ?? []).some((s) => (s.followUps ?? []).some((x) => x.step === 'model' && !x.done));
+  if (brief.model === undefined && !brief.problems.some((p) => p.file === BRIEF_PATHS.model) && !modelFollowUp) {
     f.blocker('R-04', 'no content model (content-model/model.json); kfb model (M6 part 2) proposes one', BRIEF_PATHS.model);
   }
   const docs = (await listFilesRecursive(briefPath(dir, BRIEF_PATHS.modelDocs))).filter((d) => d.endsWith('.md'));
@@ -268,6 +306,8 @@ async function checkSections(f: Findings, brief: LoadedBrief, notes: Partial<Rec
       f.blocker('R-05', `archetype "${id}" names design/reference/${archetype.reference}, which is missing`, BRIEF_PATHS.archetypes);
     } else if (archetype.status === 'generated') {
       f.info('R-05', `archetype "${id}" uses a generated reference: the design compare is graded minor, the token bar stays strict`);
+    } else if (archetype.status === 'captured-unverified') {
+      f.info('R-05', `archetype "${id}" uses a captured page (design/reference/${archetype.reference}) that has not been checked to render offline like the original`);
     }
   }
   tokenMinimums(f, brief.tokens, BRIEF_PATHS.tokens, 'blocker');
@@ -372,6 +412,7 @@ export async function runReadiness(dir: string): Promise<ReadyResult> {
   else await checkSections(f, brief, notes);
   checkScope(f, brief.scope, brief.dir);
   checkConflicts(f, brief);
+  checkFollowUps(f, brief);
 
   const blockers = f.list.filter((x) => x.severity === 'blocker').length;
   const warnings = f.list.filter((x) => x.severity === 'warning').length;

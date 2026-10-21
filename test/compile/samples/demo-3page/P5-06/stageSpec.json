@@ -1,0 +1,31 @@
+{
+  "enabled": true,
+  "adminLocalization": {
+    "tierA": true,
+    "tierB": { "enabled": false, "languages": [] }
+  },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md",
+    "integrations.md"
+  ],
+  "invariantsFromPreviousStages": ["A-02-02", "A-05-01", "A-05-06"],
+  "acceptance": [
+    { "text": "A Northwind.Admin class library exists, is referenced by the web project, and carries [assembly: AssemblyDiscoverable].", "gate": "static", "severity": "blocker" },
+    { "text": "Every widget, section, template, property, content type and field display string is a {$key$} resource key; no display string is a literal.", "gate": "static", "severity": "blocker" },
+    { "text": "Option values inside dropdowns and selectors are not localized; only their labels are.", "gate": "static", "severity": "blocker" },
+    { "text": "NorthwindBuilder.en-US.resx and NorthwindServer.en-US.resx exist and contain an entry for every key referenced in code; tools/localization/verify.mjs reports 0 missing keys.", "gate": "unit", "severity": "blocker" },
+    { "text": "AdminLocalizationOptions is configured after AddKentico and lists exactly 1 culture, en-US.", "gate": "static", "severity": "blocker" },
+    { "text": "The system localization baseline was exported with --kxp-export-localization-resources --system-only --skip-confirmation.", "gate": "ci-store", "severity": "minor" },
+    { "text": "Re-exporting after the merge produces at least 1 custom/ resource file for en-US.", "gate": "ci-store", "severity": "blocker" },
+    { "text": "GET /admin/api/localization/getPublicLocalizationResources?culture=en-US answers 200 and names every Northwind widget and section.", "gate": "smoke", "severity": "blocker" },
+    { "text": "No content type, schema, taxonomy, template, section, widget or page item changed in this stage.", "gate": "ci-xml", "check": "structuralSetsUnchangedSince(05-integrations)", "severity": "blocker" },
+    { "text": "The site still boots, and each of the 3 seed terms still returns at least 1 search result.", "gate": "smoke", "severity": "blocker" },
+    { "text": "Every Northwind widget and section in the administration UI shows a readable English display name rather than a code name.", "gate": "runtime-judge", "severity": "blocker" }
+  ],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test. Tier B is off because no extra language was confirmed; Tier A always runs."
+  ]
+}

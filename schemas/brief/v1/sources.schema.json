@@ -20,7 +20,23 @@
           "adapterVersion": { "type": "string" },
           "importedAt": { "type": "string" },
           "copied": { "type": "boolean", "description": "Whether a read-only copy sits in sources/<id>/" },
-          "files": { "type": "object", "additionalProperties": { "$ref": "provenance.schema.json#/$defs/sha256" } }
+          "files": { "type": "object", "additionalProperties": { "$ref": "provenance.schema.json#/$defs/sha256" } },
+          "skipped": { "type": "integer", "minimum": 0, "description": "Files the adapter refused to read or copy (secrets: appsettings, .xbyk, backups, licence files)" },
+          "followUps": {
+            "type": "array",
+            "description": "Work the deterministic adapter could not do; readiness reports each until it is done",
+            "items": {
+              "type": "object",
+              "required": ["step", "reason"],
+              "properties": {
+                "step": { "type": "string", "enum": ["model", "notes", "references", "review"] },
+                "reason": { "type": "string" },
+                "refs": { "type": "array", "items": { "type": "string" } },
+                "done": { "type": "boolean" }
+              },
+              "additionalProperties": false
+            }
+          }
         }
       }
     }
