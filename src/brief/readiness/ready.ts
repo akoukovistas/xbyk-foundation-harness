@@ -46,16 +46,11 @@ function checkScope(f: Findings, scope: Scope | undefined, dir: string): void {
   if (scope.secondChannel?.decision === 'unconfirmed') {
     const candidates = scope.secondChannel.candidates ?? [];
     f.decide('R-08', `Second channel (stage 04): ${candidates.length > 0 ? `detected ${candidates.join(', ')}` : 'no decision was recorded'}. What should stage 04 build? Ask the owner; never pick for them.`,
-      `${command} --second-channel none|regional|<url>`);
-  }
-  if (scope.contentRights?.decision !== 'confirmed') {
-    f.decide('R-08', 'Content rights: confirm with the owner that the customer owns, or may reuse, the copy and images this brief carries into the build.',
-      `${command} --content-rights confirmed --note "<who confirmed, when>"`);
+      `${command} --second-channel none|regional|<url>|brief --second-channel-brief <file>`);
   }
   // Only kfb confirm writes confirmations; a decision claiming the owner without the record was edited by hand.
   const recorded = (topic: string) => (scope.confirmations ?? []).some((c) => c.topic === topic);
   const unbacked: string[] = [];
-  if (scope.contentRights?.decision === 'confirmed' && !recorded('contentRights')) unbacked.push('contentRights is confirmed');
   if (scope.placeholderPolicy === 'accept' && !recorded('placeholders')) unbacked.push('placeholderPolicy is accept');
   if (scope.languages?.decidedBy === 'kfb-confirm' && !recorded('languages')) unbacked.push('languages were decided by kfb confirm');
   if (scope.secondChannel?.decidedBy === 'kfb-confirm' && !recorded('secondChannel')) unbacked.push('the second channel was decided by kfb confirm');

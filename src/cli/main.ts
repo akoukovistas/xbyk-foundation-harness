@@ -60,7 +60,7 @@ const commands: Record<string, Command> = {
     run: readyCommand,
   },
   confirm: {
-    summary: 'Record the owner\'s scope answer (confirm --brief <dir> --languages|--second-channel|--content-rights ...)',
+    summary: 'Record the owner\'s scope answer (confirm --brief <dir> --languages|--second-channel|--placeholders ...)',
     run: confirmCommand,
   },
   compile: {

@@ -138,7 +138,7 @@ export async function resolveBriefBuildOptions(options: BuildOptions & { briefDi
   let secondChannel = rest.secondChannel;
   if (secondChannel === undefined && scope) {
     if (scope.secondChannel.decision === 'detected') secondChannel = scope.secondChannel.url;
-    else if (scope.secondChannel.decision === 'regional' || scope.secondChannel.decision === 'none') secondChannel = scope.secondChannel.decision;
+    else if (scope.secondChannel.decision === 'regional' || scope.secondChannel.decision === 'none' || scope.secondChannel.decision === 'brief') secondChannel = scope.secondChannel.decision;
   }
   return {
     ...rest,

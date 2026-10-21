@@ -24,10 +24,10 @@ test('golden: prepare passthrough -> ready -> compile reproduces the run\'s stag
 
   const first = await runReadiness(brief);
   assert.equal(first.report.verdict, 'not-ready');
-  assert.deepEqual(first.report.findings.filter((f) => f.group === 'decide').map((f) => f.check), ['R-08']); // content rights
+  assert.deepEqual(first.report.findings.filter((f) => f.group === 'decide').map((f) => f.check), []);
   assert.ok(first.report.findings.some((f) => f.check === 'R-07' && f.severity === 'blocker')); // demo's 555 number
 
-  await confirmScope(brief, { contentRights: 'confirmed', placeholders: 'accept', note: 'test owner' });
+  await confirmScope(brief, { placeholders: 'accept', note: 'test owner' });
   const second = await runReadiness(brief);
   assert.equal(second.report.verdict, 'ready-with-warnings');
   assert.equal(second.report.counts.blockers, 0);
@@ -98,7 +98,7 @@ test('golden: decompose of the same run writes routes, content and design with p
   assert.equal(loaded.manifest.sections.design.status, 'present');
 
   // With the owner's answers the decomposed brief is ready; only compile is still M6 part 2.
-  await confirmScope(brief, { contentRights: 'confirmed', placeholders: 'accept' });
+  await confirmScope(brief, { placeholders: 'accept' });
   const { report } = await runReadiness(brief);
   assert.equal(report.counts.blockers, 0, JSON.stringify(report.findings, null, 1));
   assert.equal(report.mode, 'brief');

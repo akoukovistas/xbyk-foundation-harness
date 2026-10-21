@@ -1,5 +1,6 @@
 // kfb init / prepare / ready / confirm / compile: the brief commands (plan sections 1-4 and 7).
 // Exit codes as everywhere: 0 ok, 1 the brief is not ready (or compile refuses it), 2 harness or usage error.
+import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 import { compileBrief, CompileRefused, formatStagePlan, NotImplemented } from '../../brief/compile.ts';
@@ -14,8 +15,8 @@ export const BRIEF_USAGE = {
   prepare: 'Usage: kfb prepare --brief <dir> --source poc-run:<runDir> [--mode passthrough|decompose]',
   ready: 'Usage: kfb ready --brief <dir> [--json]',
   confirm: [
-    'Usage: kfb confirm --brief <dir> [--languages <c,c>|none] [--second-channel none|regional|<url>]',
-    '                   [--content-rights confirmed] [--placeholders accept] [--note <text>]',
+    'Usage: kfb confirm --brief <dir> [--languages <c,c>|none] [--second-channel none|regional|<url>|brief]',
+    '                   [--second-channel-brief <file>] [--placeholders accept] [--note <text>]',
     'Records the owner\'s answer. Run it only after asking the owner; never pick a language or a channel for them.',
   ].join('\n'),
   compile: 'Usage: kfb compile --brief <dir> [--preview]',
@@ -105,7 +106,7 @@ export const confirmCommand = guard('confirm', async (args) => {
     args, strict: true,
     options: {
       brief: { type: 'string' }, languages: { type: 'string', multiple: true }, 'second-channel': { type: 'string' },
-      'content-rights': { type: 'string' }, placeholders: { type: 'string' }, note: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+      'second-channel-brief': { type: 'string' }, placeholders: { type: 'string' }, note: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) {
@@ -113,7 +114,7 @@ export const confirmCommand = guard('confirm', async (args) => {
     return 0;
   }
   const added = await confirmScope(requireBrief(values.brief), {
-    languages: values.languages, secondChannel: values['second-channel'], contentRights: values['content-rights'], placeholders: values.placeholders, note: values.note,
+    languages: values.languages, secondChannel: values['second-channel'], secondChannelBrief: values['second-channel-brief'] ? await readFile(values['second-channel-brief'], 'utf8') : undefined, placeholders: values.placeholders, note: values.note,
   });
   for (const entry of added) console.log(`Recorded: ${entry.topic} = ${entry.value}`);
   console.log(`The readiness verdict is now stale. Next: kfb ready --brief ${values.brief}`);

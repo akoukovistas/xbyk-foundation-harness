@@ -62,7 +62,7 @@ export interface SourcesFile {
 
 export type LanguagesDecision = 'confirmed' | 'declined' | 'none-detected' | 'unconfirmed';
 export type SecondChannelDecision = 'detected' | 'brief' | 'regional' | 'none' | 'unconfirmed';
-export type ConfirmationTopic = 'languages' | 'secondChannel' | 'contentRights' | 'placeholders';
+export type ConfirmationTopic = 'languages' | 'secondChannel' | 'placeholders';
 
 export interface Confirmation {
   topic: ConfirmationTopic;
@@ -78,7 +78,6 @@ export interface Scope {
   decidedAt?: string;
   languages: { decision: LanguagesDecision; requested: string[]; detected?: string[]; unrequested?: string[]; decidedBy?: string };
   secondChannel: { decision: SecondChannelDecision; url?: string; brief?: string; candidates?: string[]; decidedBy?: string };
-  contentRights: { decision: 'confirmed' | 'unconfirmed'; note?: string; decidedBy?: string };
   placeholderPolicy: 'block' | 'accept';
   channels?: { codeName: string; displayName?: string; portRole?: string; primaryLanguage?: string; languages?: string[] }[];
   stages?: { stageId: string; enabled: boolean; disabledReason?: string }[];

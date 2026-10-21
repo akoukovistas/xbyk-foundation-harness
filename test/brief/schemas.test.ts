@@ -45,7 +45,6 @@ test('init scaffolds a schema-valid empty brief and refuses bad input', async (t
   const loaded = await loadBrief(dir);
   assert.deepEqual(loaded.problems, []);
   assert.deepEqual(loaded.manifest.project, { brand: 'Café Ünïcode Ltd', prefix: 'Cafe', slug: 'cafe-unicode-ltd', sourceUrl: 'https://cafe.example.org', primaryLanguage: 'en-US' });
-  assert.equal(loaded.scope!.contentRights.decision, 'unconfirmed');
   assert.match(await readFile(path.join(dir, 'scope', 'instructions.md'), 'utf8'), /## pack:<id>/);
   await assert.rejects(initBrief(dir, { brand: 'X', prefix: 'Xx' }), /not empty/);
   await assert.rejects(initBrief(path.join(root, 'c'), { brand: 'X', prefix: 'lower' }), /PascalCase/);

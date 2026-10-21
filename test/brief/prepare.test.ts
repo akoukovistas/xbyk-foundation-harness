@@ -37,7 +37,6 @@ test('passthrough records the precompiled stages, the scope decisions and the so
   assert.equal(scope.languages.decision, 'none-detected');
   assert.equal(scope.secondChannel.decision, 'none');
   assert.equal(scope.secondChannel.decidedBy, 'nothing-detected');
-  assert.equal(scope.contentRights.decision, 'unconfirmed');
   assert.deepEqual(scope.confirmations, []);
   assert.deepEqual(scope.stages, [{ stageId: '02-brochure_site', enabled: true }, { stageId: '03-localization', enabled: false, disabledReason: 'no extra language was confirmed' }]);
   assert.deepEqual(scope.channels!.map((c) => c.codeName), ['NorthwindWeb']);

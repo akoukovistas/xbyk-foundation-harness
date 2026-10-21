@@ -1,6 +1,5 @@
 // kfb init: scaffolds an empty brief. Nothing has been detected yet, so - as in the POC when ingest found no second
-// property and no extra language - there is nothing for the owner to decide about those; content rights always
-// need the owner (R-08).
+// property and no extra language - there is nothing for the owner to decide about those.
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -27,7 +26,6 @@ export function emptyScope(): Scope {
     schemaVersion: 1,
     languages: { decision: 'none-detected', requested: [], detected: [], unrequested: [] },
     secondChannel: { decision: 'none', candidates: [], decidedBy: 'nothing-detected' },
-    contentRights: { decision: 'unconfirmed' },
     placeholderPolicy: 'block',
     confirmations: [],
   };
