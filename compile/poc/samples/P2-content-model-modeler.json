@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "kind": "proposed-content-model",
+  "knowledge": {
+    "skill": "design-content-model",
+    "version": "vendored 9836f1f",
+    "officialSources": ["https://docs.kentico.com/x/content_modeling_xp", "https://docs.kentico.com/x/reusable_field_schemas"]
+  },
+  "requirements": {
+    "businessGoals": [
+      "Let a prospective shipper find the right service line and reach the booking desk in two clicks.",
+      "Keep terminal details and fleet news current without a developer."
+    ],
+    "audiences": ["Freight forwarders and shippers evaluating an inland-waterway operator", "Existing customers checking terminal details and service news"],
+    "journeys": [
+      "home -> services -> a service line -> contact",
+      "home -> news -> an article",
+      "home -> locations -> a terminal's address and telephone number"
+    ],
+    "approach": "reconstruction",
+    "channels": ["website"],
+    "languages": ["en-US"],
+    "assumptions": [
+      "The three service lines are the durable offer; the news articles are periodic.",
+      "The fleet tracker page renders client-side and holds no authored content."
+    ],
+    "exclusions": [
+      "The cookie banner, the header, the footer and the language switcher are chrome (COPY-INDEX classifies every one of their blocks as chrome, region header or footer, on all 17 pages). None of them is a content type.",
+      "The customer login and the cart are behind authentication and were never captured.",
+      "The fleet brochure PDF is recorded as excluded evidence (binary:pdf); a DocumentAsset type is proposed for it but no item is authored at this stage."
+    ]
+  },
+  "reusableFieldSchemas": [
+    {
+      "name": "Lumen.SEOFields",
+      "displayName": "SEO fields",
+      "fields": [
+        { "name": "SEOFieldsMetaTitle", "displayName": "Meta title", "dataType": "text", "required": true, "translatable": true, "maxLength": 60 },
+        { "name": "SEOFieldsMetaDescription", "displayName": "Meta description", "dataType": "longtext", "required": true, "translatable": true, "maxLength": 160 },
+        { "name": "SEOFieldsRouteKey", "displayName": "Route key", "dataType": "text", "required": true, "translatable": false, "note": "Stable identity across channels and languages; never derived from the slug." },
+        { "name": "SEOFieldsNoIndex", "displayName": "Exclude from search engines", "dataType": "boolean", "required": false, "translatable": false },
+        { "name": "SEOFieldsCanonicalUrl", "displayName": "Canonical URL", "dataType": "text", "required": false, "translatable": false }
+      ]
+    },
+    {
+      "name": "Lumen.TeaserFields",
+      "displayName": "Teaser fields",
+      "fields": [
+        { "name": "TeaserFieldsTitle", "displayName": "Teaser title", "dataType": "text", "required": true, "translatable": true },
+        { "name": "TeaserFieldsSummary", "displayName": "Teaser summary", "dataType": "longtext", "required": true, "translatable": true },
+        { "name": "TeaserFieldsImage", "displayName": "Teaser image", "dataType": "contentitemreference", "required": false, "translatable": false, "formComponentConfiguration": { "allowedContentTypes": ["Lumen.ImageAsset"], "minimumNumberOfSelectedItems": 0, "maximumNumberOfSelectedItems": 1 } },
+        { "name": "TeaserFieldsDate", "displayName": "Teaser date", "dataType": "datetime", "required": false, "translatable": false }
+      ]
+    }
+  ],
+  "taxonomies": [
+    { "name": "LumenCargoClass", "displayName": "Cargo class", "terms": ["container", "bulk", "reefer"], "evidence": ["page-007 eyebrow \"Cargo class: container\"", "page-008 \"bulk\"", "page-009 \"reefer\""] },
+    { "name": "LumenTopic", "displayName": "News topic", "terms": ["terminal", "fleet", "river-conditions", "service"], "evidence": ["page-010", "page-011", "page-012"] }
+  ],
+  "contentTypes": [
+    {
+      "name": "Lumen.Service",
+      "displayName": "Service",
+      "useFor": "Reusable content",
+      "purpose": "One service line. Durable, referenced from the service page wrapper and from the home grid.",
+      "evidence": ["page-007", "page-008", "page-009", "COPY-INDEX reusable-candidate blocks for the three service names appear in the mega-menu and on the cards"],
+      "reusableFieldSchemas": [],
+      "fields": [
+        { "name": "ServiceTitle", "displayName": "Name", "dataType": "text", "required": true, "translatable": true },
+        { "name": "ServiceSummary", "displayName": "Summary", "dataType": "longtext", "required": true, "translatable": true, "note": "The `## Hero lede` section of the page's content_source file." },
+        { "name": "ServiceBody", "displayName": "Body", "dataType": "richtext", "required": true, "translatable": true, "note": "The `## Body` section of the page's content_source file." },
+        { "name": "ServiceCargoClass", "displayName": "Cargo class", "dataType": "taxonomy", "required": true, "translatable": false, "formComponentConfiguration": { "taxonomy": "LumenCargoClass", "minimumNumberOfSelectedItems": 1, "maximumNumberOfSelectedItems": 1 } },
+        { "name": "ServiceHeroImage", "displayName": "Hero image", "dataType": "contentitemreference", "required": true, "translatable": false, "formComponentConfiguration": { "allowedContentTypes": ["Lumen.ImageAsset"], "minimumNumberOfSelectedItems": 1, "maximumNumberOfSelectedItems": 1 } }
+      ]
+    },
+    {
+      "name": "Lumen.NewsArticle",
+      "displayName": "News article",
+      "useFor": "Reusable content",
+      "purpose": "One article. Periodic, listed by date, referenced from the article page wrapper.",
+      "evidence": ["page-010", "page-011", "page-012", "page-004 listing renders a card per article with its date"],
+      "reusableFieldSchemas": [],
+      "fields": [
+        { "name": "NewsArticleTitle", "displayName": "Headline", "dataType": "text", "required": true, "translatable": true },
+        { "name": "NewsArticlePublishedOn", "displayName": "Published on", "dataType": "datetime", "required": true, "translatable": false, "note": "The <time datetime> value on the listing card." },
+        { "name": "NewsArticleSummary", "displayName": "Summary", "dataType": "longtext", "required": true, "translatable": true },
+        { "name": "NewsArticleBody", "displayName": "Body", "dataType": "richtext", "required": true, "translatable": true },
+        { "name": "NewsArticleTopic", "displayName": "Topic", "dataType": "taxonomy", "required": false, "translatable": false, "formComponentConfiguration": { "taxonomy": "LumenTopic", "minimumNumberOfSelectedItems": 0, "maximumNumberOfSelectedItems": 2 } },
+        { "name": "NewsArticleImage", "displayName": "Lead image", "dataType": "contentitemreference", "required": true, "translatable": false, "formComponentConfiguration": { "allowedContentTypes": ["Lumen.ImageAsset"], "minimumNumberOfSelectedItems": 1, "maximumNumberOfSelectedItems": 1 } }
+      ]
+    },
+    {
+      "name": "Lumen.Terminal",
+      "displayName": "Terminal",
+      "useFor": "Reusable content",
+      "purpose": "One river terminal with its postal address, telephone number and coordinates. Stage 05 renders these on a map; stage 02 lists them.",
+      "evidence": ["page-003 JSON-LD LocalBusiness x3", "page-003 data-lat/data-lng on three cards", "locations.json"],
+      "reusableFieldSchemas": [],
+      "fields": [
+        { "name": "TerminalName", "displayName": "Name", "dataType": "text", "required": true, "translatable": true },
+        { "name": "TerminalAddress", "displayName": "Postal address", "dataType": "longtext", "required": true, "translatable": true },
+        { "name": "TerminalTelephone", "displayName": "Telephone", "dataType": "text", "required": true, "translatable": false, "note": "An international dialling number is invariant across languages." },
+        { "name": "TerminalLatitude", "displayName": "Latitude", "dataType": "decimal", "required": false, "translatable": false, "note": "From locations.json only. Never geocoded by the builder." },
+        { "name": "TerminalLongitude", "displayName": "Longitude", "dataType": "decimal", "required": false, "translatable": false }
+      ]
+    },
+    {
+      "name": "Lumen.ImageAsset",
+      "displayName": "Image asset",
+      "useFor": "Reusable content",
+      "purpose": "One image file with its alt text. The only type holding a binary.",
+      "evidence": ["ASSET-MANIFEST.json"],
+      "reusableFieldSchemas": [],
+      "fields": [
+        { "name": "ImageAssetFile", "displayName": "File", "dataType": "contentitemasset", "required": true, "translatable": false },
+        { "name": "ImageAssetAltText", "displayName": "Alt text", "dataType": "text", "required": true, "translatable": true }
+      ]
+    },
+    {
+      "name": "Lumen.VideoAsset",
+      "displayName": "Video asset",
+      "useFor": "Reusable content",
+      "purpose": "The home hero film and its poster still.",
+      "evidence": ["ASSET-MANIFEST.json video/promo.mp4 used on design/home.html"],
+      "reusableFieldSchemas": [],
+      "fields": [
+        { "name": "VideoAssetFile", "displayName": "File", "dataType": "contentitemasset", "required": true, "translatable": false },
+        { "name": "VideoAssetPoster", "displayName": "Poster image", "dataType": "contentitemreference", "required": true, "translatable": false, "formComponentConfiguration": { "allowedContentTypes": ["Lumen.ImageAsset"], "minimumNumberOfSelectedItems": 1, "maximumNumberOfSelectedItems": 1 } }
+      ]
+    },
+    {
+      "name": "Lumen.DocumentAsset",
+      "displayName": "Document asset",
+      "useFor": "Reusable content",
+      "purpose": "Downloadable documents. The fleet brochure PDF is the observed instance; no item is authored at stage 02.",
+      "evidence": ["SITE-MAP excluded[] /brochure.pdf reason binary:pdf"],
+      "reusableFieldSchemas": [],
+      "fields": [
+        { "name": "DocumentAssetFile", "displayName": "File", "dataType": "contentitemasset", "required": true, "translatable": false },
+        { "name": "DocumentAssetTitle", "displayName": "Title", "dataType": "text", "required": true, "translatable": true }
+      ]
+    },
+    {
+      "name": "Lumen.StandardContentPage",
+      "displayName": "Standard content page",
+      "useFor": "Pages",
+      "purpose": "Home, about, contact, locations and the fleet tracker: pages whose content is composition plus a body.",
+      "evidence": ["page-001", "page-005", "page-006", "page-003", "page-013"],
+      "reusableFieldSchemas": ["Lumen.SEOFields", "Lumen.TeaserFields"],
+      "fields": [
+        { "name": "StandardContentPageBody", "displayName": "Body", "dataType": "richtext", "required": false, "translatable": true }
+      ]
+    },
+    {
+      "name": "Lumen.ListingPage",
+      "displayName": "Listing page",
+      "useFor": "Pages",
+      "purpose": "The services and news index pages. They query their children; they hold no copy of their own beyond a hero.",
+      "evidence": ["page-002", "page-004"],
+      "reusableFieldSchemas": ["Lumen.SEOFields", "Lumen.TeaserFields"],
+      "fields": []
+    },
+    {
+      "name": "Lumen.ServicePage",
+      "displayName": "Service page",
+      "useFor": "Pages",
+      "purpose": "Thin wrapper: references one Lumen.Service 1:1 and carries the teaser fields the grids read.",
+      "evidence": ["page-007", "page-008", "page-009"],
+      "reusableFieldSchemas": ["Lumen.SEOFields", "Lumen.TeaserFields"],
+      "fields": [
+        { "name": "ServicePageService", "displayName": "Service", "dataType": "contentitemreference", "required": true, "translatable": false, "formComponentConfiguration": { "allowedContentTypes": ["Lumen.Service"], "minimumNumberOfSelectedItems": 1, "maximumNumberOfSelectedItems": 1 } }
+      ]
+    },
+    {
+      "name": "Lumen.NewsArticlePage",
+      "displayName": "News article page",
+      "useFor": "Pages",
+      "purpose": "Thin wrapper: references one Lumen.NewsArticle 1:1.",
+      "evidence": ["page-010", "page-011", "page-012"],
+      "reusableFieldSchemas": ["Lumen.SEOFields", "Lumen.TeaserFields"],
+      "fields": [
+        { "name": "NewsArticlePageArticle", "displayName": "Article", "dataType": "contentitemreference", "required": true, "translatable": false, "formComponentConfiguration": { "allowedContentTypes": ["Lumen.NewsArticle"], "minimumNumberOfSelectedItems": 1, "maximumNumberOfSelectedItems": 1 } }
+      ]
+    }
+  ],
+  "relationships": [
+    { "from": "Lumen.ServicePage", "to": "Lumen.Service", "kind": "contentitemreference", "cardinality": "1:1", "reason": "Canonical item plus thin page wrapper: the item is channel-agnostic, the wrapper is the route." },
+    { "from": "Lumen.NewsArticlePage", "to": "Lumen.NewsArticle", "kind": "contentitemreference", "cardinality": "1:1", "reason": "Same pattern." },
+    { "from": "Lumen.Service", "to": "Lumen.ImageAsset", "kind": "contentitemreference", "cardinality": "1:1", "reason": "The hero image is part of the service, not of the page." },
+    { "from": "Lumen.ListingPage", "to": "child pages", "kind": "query", "cardinality": "1:n", "reason": "A listing is derived from tree position, never an authored list that can go stale." }
+  ],
+  "pageBuilder": {
+    "templates": [
+      { "name": "Lumen.Templates.Home", "usedBy": ["home"], "note": "Full-bleed, no breadcrumb, no page body" },
+      { "name": "Lumen.Templates.Inner", "usedBy": ["about", "contact", "locations", "deferred"], "note": "Renders the page Body between widget zones" },
+      { "name": "Lumen.Templates.Listing", "usedBy": ["services", "news"], "note": "Hero plus one card grid reading the branch" },
+      { "name": "Lumen.Templates.Detail", "usedBy": ["services/*", "news/*"], "note": "Default composition authored once: hero, story, media band" }
+    ],
+    "sections": [
+      { "name": "Lumen.Sections.Plain", "purpose": "Full-bleed bands" },
+      { "name": "Lumen.Sections.Container", "purpose": "Measured to the content column" },
+      { "name": "Lumen.Sections.Wash", "purpose": "The tinted alternating band" }
+    ],
+    "widgets": [
+      { "name": "Lumen.Widgets.Hero", "contentMode": "ReferencedContent", "reads": "the host page's canonical item, or literal properties on the home page", "properties": ["Variant: campaign|inner|detail", "ShowBreadcrumb"] },
+      { "name": "Lumen.Widgets.CardGrid", "contentMode": "ReferencedContent", "reads": "a query over page wrappers via Lumen.TeaserFields", "properties": ["Variant: service|news|feature", "Columns: 2|3", "Surface: page|wash", "MaximumItems"] },
+      { "name": "Lumen.Widgets.StatStrip", "contentMode": "StoredContent", "reads": "three literal {value,label} cells", "properties": ["Variant: light|dark"], "reason": "The three home statistics have no owner, no lifecycle and no reuse; a content type for them would be a speculative one." },
+      { "name": "Lumen.Widgets.MediaBand", "contentMode": "ReferencedContent", "reads": "Lumen.ImageAsset or Lumen.VideoAsset", "properties": ["Variant: full|video"] },
+      { "name": "Lumen.Widgets.TerminalList", "contentMode": "ReferencedContent", "reads": "every Lumen.Terminal", "properties": ["ShowMap (stage 05)"] },
+      { "name": "Lumen.Widgets.CallToAction", "contentMode": "StoredContent", "reads": "one heading, one paragraph and a page selector", "properties": ["Variant: primary|wash"] }
+    ]
+  },
+  "rationale": [
+    "Canonical item plus thin page wrapper for services and news, because both are business objects that the home grid, the listing and the detail page all show. A card is a projection of a page, not a copy of it, so the wrapper carries the teaser fields.",
+    "Terminals are their own type rather than fields on the locations page: there are three of them, they carry coordinates stage 05 needs, and they are edited on a different cadence from the page that lists them.",
+    "The three home statistics stay widget properties. They are one-off composition-local copy with no independent owner, and a LumenStatistic type would be a content type invented for a layout.",
+    "No type for the cookie banner, the footer link columns or the language switcher: COPY-INDEX classifies every one of those blocks as chrome, outside main, on all 17 pages."
+  ],
+  "evidence": [
+    "discovery/SITE-MAP.json families: home, about, contact, deferred, locations, news-listing, news-detail, services-listing, services-detail",
+    "discovery/COPY-INDEX.json: 5 chrome blocks, 19 reusable candidates, 66 page-content blocks",
+    "discovery/LITERALS.json: EUR 480 per TEU, EUR 21 per tonne, EUR 1 340 per reefer, +420 234 567 890, 14 vessels, 1 850 km",
+    "out/locations.json: three terminals with coordinates from JSON-LD"
+  ],
+  "openQuestions": [
+    "Whether the fleet tracker at /deferred should be a page item at all: its content renders client-side from a feed and nothing on it is authored. Modelled as a standard page with an empty body pending a decision.",
+    "Whether news topics are a real editorial taxonomy or an inference from four article headlines. Four terms are proposed on weak evidence."
+  ]
+}

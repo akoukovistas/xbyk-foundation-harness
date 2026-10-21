@@ -35,7 +35,8 @@ CRLF normalised to LF.
 | `docs/PITFALLS.md`, `docs/PREREQUISITES.md` | same paths (not pinned) |
 | `docs/poc/HARNESS.md`, `docs/poc/stages/stages.psd1` | `docs/HARNESS.md`, `stages/stages.psd1` (reference for the port) |
 | `compile/poc/scripts/**`, `compile/poc/prompts/P{3,4,5}-*.md`, `compile/poc/OWNER-DEFAULTS.md` | `ingest/scripts/**` (the nine scripts kfb compile drives and the eleven `lib/` modules they import), `ingest/prompts/**`, `ingest/OWNER-DEFAULTS.md`; verbatim, driven by `src/compile/` (M6 part 2). `compile/poc/scripts/render-webpage-items.d.mts` is not a POC file: types for the two renderers `src/compile/fragments.ts` calls |
-| `compile/poc/samples/**` | `ingest/test/samples/**` (P3, P4, P5-03..06 and its README; the dry-run answers) |
+| `compile/poc/samples/**` | `ingest/test/samples/**` (P2 modeler and verifier, P3, P4, P5-03..06 and its README; the dry-run answers) |
+| `compile/poc/prompts/P2-content-model-*.md`, `compile/poc/references/**`, `compile/poc/scripts/apply-selector-limits.mjs`, `compile/poc/scripts/vendor/content-model/{validate,render}-content-model.mjs` | `ingest/prompts/P2-content-model-{modeler,verifier}.md`, `ingest/references/**` (content-model schema, guardrails, the content-model rule pack and rubric), `ingest/scripts/apply-selector-limits.mjs`, `ingest/scripts/vendor/content-model/*.mjs` (vendored by the POC from the sales CLI's design-content-model skill; its vitest tests are not carried); verbatim, driven by `src/brief/model/` (`kfb model`) |
 
 ## Edits made on arrival
 

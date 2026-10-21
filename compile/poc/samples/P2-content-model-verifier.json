@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "kind": "content-model-review",
+  "pass": 1,
+  "needsRevision": false,
+  "verdict": "The model is grounded: every type points at page ids or copy-index blocks, the chrome is excluded explicitly rather than by omission, and the canonical-item-plus-wrapper pattern is applied consistently to both families that have detail pages. The one thing I would still change is the news topic taxonomy, which rests on four headlines and reads as an inference rather than an observation - but it is a minor finding, not a blocker, and another revision round would buy polish rather than correctness.",
+  "findings": [
+    {
+      "severity": "minor",
+      "subject": "LumenTopic",
+      "rule": "taxonomy is for soft categorisation, and terms must be observed",
+      "evidence": "Four terms proposed from four article headlines (page-010, page-011, page-012); the source site renders no topic label, filter or chip on either the listing or the detail pages.",
+      "finding": "The taxonomy is inferred from article subjects rather than observed as an editorial facet. Keep it, because a news family without a facet is hard to grow, but record in content-items.md that no term is visible on the source site and that the terms are a starting point for the editor rather than a migration of existing data."
+    },
+    {
+      "severity": "minor",
+      "subject": "Lumen.StandardContentPage",
+      "rule": "structure follows ownership, lifecycle and query need",
+      "evidence": "page-013 (/deferred) has an empty main region server-side; its cards arrive from a client-side tracker.",
+      "finding": "The fleet tracker is modelled as a standard page with no body, which is accurate but leaves an empty page item in the tree. The open question already names this; make the decision explicit in webpage-items.md so the builder does not author placeholder copy to fill it."
+    },
+    {
+      "severity": "minor",
+      "subject": "Lumen.Terminal.TerminalTelephone",
+      "rule": "every editor-facing text field declares whether it is translatable",
+      "evidence": "The field is marked translatable: false with the reason 'an international dialling number is invariant across languages'.",
+      "finding": "Correct as stated, but the same reasoning has not been applied to TerminalAddress, which is marked translatable. A Czech rendering of a Dutch street address is a real editorial decision either way; say which one was intended."
+    }
+  ],
+  "coverage": {
+    "familiesMapped": 9,
+    "familiesTotal": 9,
+    "unmapped": []
+  },
+  "strengths": [
+    "Chrome is excluded explicitly, with the copy-index classification quoted, instead of being left out and hoped for.",
+    "The three home statistics stay widget properties with a stated reason, which is the correct reading of StoredContent rather than a speculative content type.",
+    "Assets are their own types and no business type carries a contentitemasset field.",
+    "The excluded PDF produced a DocumentAsset type with no items, which records the capability without inventing content."
+  ]
+}
