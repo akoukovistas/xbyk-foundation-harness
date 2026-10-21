@@ -143,3 +143,14 @@ the first real exercise of `kfb resume`.
 The resume did not keep the original `--stage 02` selection and started stage 05; it was stopped before any stage-05
 session ran. The POC behaves the same (POC #9, item 9); the port will record the selected stages and default a resume
 to them (D-15).
+
+## Correction: the Node builders could not run the workspace gates (found 2026-10-21)
+
+After this report was accepted, a review found that the workspace's `scripts/verify.ps1` (carried over from the POC)
+calls the harness's `scripts/Invoke-StageGate.ps1`, which does not exist in the Node repository. In this run the Node
+builders invoked `verify.ps1` 84 times across their sessions and got "The build harness is not reachable" each time
+it reached the gate call (seen three times in 02.5), so they never got gate feedback inside their sessions; the POC
+builders did. The comparison was therefore biased against the Node harness: its extra fix pass and the first red
+outcome may partly come from this rather than from builder variance alone. Fixed by `kfb gate` and a verify script
+that calls it (see the commit after this note). Criteria 1, 2, 6 and 7 are unaffected; 3, 4 and 5 should be read with
+this in mind.
