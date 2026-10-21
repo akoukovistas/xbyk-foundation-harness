@@ -1,0 +1,275 @@
+{
+  "acceptance": [
+    {
+      "gate": "build",
+      "id": "A-02-01",
+      "severity": "blocker",
+      "text": "The solution builds with no errors after every change the stage makes, with 0 warnings treated as errors."
+    },
+    {
+      "check": "pageItemCount(NorthwindWeb)==3",
+      "gate": "ci-xml",
+      "id": "A-02-02",
+      "severity": "blocker",
+      "text": "The CI repository declares exactly one website channel NorthwindWeb with 3 published page items."
+    },
+    {
+      "check": "routeKeysPopulated(NorthwindWeb) && routeKeysUnique(NorthwindWeb)",
+      "gate": "ci-xml",
+      "id": "A-02-03",
+      "severity": "blocker",
+      "text": "SEORouteKey is populated and unique on all 3 page items and matches the route keys home, about and contact."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-02-04",
+      "severity": "blocker",
+      "text": "Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all 3."
+    },
+    {
+      "check": "itemCount(Northwind.Article)==3",
+      "gate": "ci-xml",
+      "id": "A-02-05",
+      "severity": "blocker",
+      "text": "Exactly 3 Northwind.Article items exist, one per page, and each page references exactly one of them."
+    },
+    {
+      "check": "noSlugFieldOnReusableTypes()",
+      "gate": "ci-xml",
+      "id": "A-02-06",
+      "severity": "blocker",
+      "text": "No reusable content type has a slug field, and no route is derived from a reusable item."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-02-07",
+      "severity": "blocker",
+      "text": "/robots.txt names the sitemap and /sitemap.xml lists exactly 3 URLs, all returning 200."
+    },
+    {
+      "check": "maxWidgetLiteralLength()<=120",
+      "gate": "ci-xml",
+      "id": "A-02-08",
+      "severity": "blocker",
+      "text": "No widget property holds more than 120 characters of body copy; every paragraph comes from a content item."
+    },
+    {
+      "gate": "e2e",
+      "id": "A-02-09",
+      "severity": "blocker",
+      "text": "The workshop telephone number and email address on /contact appear exactly once each, verbatim from the source copy."
+    },
+    {
+      "gate": "a11y",
+      "id": "A-02-10",
+      "severity": "blocker",
+      "text": "Zero serious or critical accessibility violations on /, /about and /contact."
+    },
+    {
+      "gate": "judge",
+      "id": "A-02-11",
+      "severity": "minor",
+      "text": "The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design."
+    }
+  ],
+  "brand": "Northwind Bikes",
+  "channels": [
+    {
+      "codeName": "NorthwindWeb",
+      "displayName": "Northwind Bikes",
+      "domainHint": "northwind-bikes.example",
+      "languages": [
+        "en-US"
+      ],
+      "portRole": "primary",
+      "primaryLanguage": "en-US"
+    }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md"
+  ],
+  "contentSource": {
+    "dir": "content_source",
+    "pageCount": 3
+  },
+  "contentTypes": [
+    {
+      "codeName": "Northwind.SEOFields",
+      "displayName": "SEO fields",
+      "kind": "schema"
+    },
+    {
+      "codeName": "Northwind.TeaserFields",
+      "displayName": "Teaser fields",
+      "kind": "schema"
+    },
+    {
+      "archetype": "inner",
+      "codeName": "Northwind.Page",
+      "displayName": "Page",
+      "expectedItemCount": 3,
+      "kind": "page",
+      "pageBuilder": true
+    },
+    {
+      "archetype": "article",
+      "codeName": "Northwind.Article",
+      "displayName": "Article",
+      "expectedItemCount": 3,
+      "kind": "reusable"
+    }
+  ],
+  "designFiles": [
+    {
+      "archetype": "home",
+      "file": "design/home.html"
+    },
+    {
+      "archetype": "inner",
+      "file": "design/about.html"
+    }
+  ],
+  "enabled": true,
+  "expected": {
+    "contentTypeCodeNames": [
+      "Northwind.Page",
+      "Northwind.Article"
+    ],
+    "pageItemsPerChannel": {
+      "NorthwindWeb": 3
+    },
+    "reusableItemsMin": 3,
+    "routesPerChannelLanguage": {
+      "NorthwindWeb:en-US": 3
+    },
+    "taxonomyCodeNames": [
+      "northwind.section"
+    ]
+  },
+  "invariantsFromPreviousStages": [],
+  "languages": [
+    {
+      "culture": "en-US",
+      "isPrimary": true,
+      "source": "primary"
+    }
+  ],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test (test/compile/), in the shape a spec writer answers, as the POC's ingest/test/samples are for its Lumen Works fixture site."
+  ],
+  "pageBuilder": {
+    "sections": [
+      {
+        "codeName": "Northwind.Sections.SingleColumn",
+        "displayName": "Single column"
+      }
+    ],
+    "templates": [
+      {
+        "codeName": "Northwind.Templates.Home",
+        "displayName": "Home template"
+      },
+      {
+        "codeName": "Northwind.Templates.Inner",
+        "displayName": "Inner template"
+      }
+    ],
+    "widgets": [
+      {
+        "codeName": "Northwind.Widgets.Hero",
+        "displayName": "Hero"
+      },
+      {
+        "codeName": "Northwind.Widgets.RichText",
+        "displayName": "Rich text"
+      }
+    ]
+  },
+  "prefix": "Northwind",
+  "primaryLanguage": "en-US",
+  "reusableSchemas": [
+    "Northwind.SEOFields",
+    "Northwind.TeaserFields"
+  ],
+  "routes": [
+    {
+      "archetype": "home",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 1,
+      "pageType": "Northwind.Page",
+      "parentRouteKey": null,
+      "routeKey": "home",
+      "template": "Northwind.Templates.Home",
+      "variants": {
+        "en-US": {
+          "contentSource": "home.md",
+          "designFile": "design/home.html",
+          "path": "/",
+          "sourceUrl": "https://northwind-bikes.example/",
+          "title": "Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 2,
+      "pageType": "Northwind.Page",
+      "parentRouteKey": null,
+      "routeKey": "about",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "about.md",
+          "designFile": "design/about.html",
+          "path": "/about",
+          "slug": "about",
+          "sourceUrl": "https://northwind-bikes.example/about",
+          "title": "About Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 3,
+      "pageType": "Northwind.Page",
+      "parentRouteKey": null,
+      "routeKey": "contact",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "contact.md",
+          "designFile": "design/contact.html",
+          "path": "/contact",
+          "slug": "contact",
+          "sourceUrl": "https://northwind-bikes.example/contact",
+          "title": "Contact Northwind Bikes"
+        }
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceUrl": "https://northwind-bikes.example",
+  "stageId": "02-brochure_site",
+  "stageNumber": "02",
+  "taxonomies": [
+    {
+      "codeName": "northwind.section",
+      "displayName": "Section",
+      "terms": [
+        "company",
+        "support"
+      ]
+    }
+  ]
+}

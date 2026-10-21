@@ -1,0 +1,53 @@
+{
+  "enabled": true,
+  "secondChannel": {
+    "kind": "regional",
+    "codeName": "LumenDE",
+    "displayName": "Lumen Works Germany",
+    "region": "DE",
+    "brief": "No second property was found in the crawl - no off-origin hreflang, no regional subdomain - so the second channel is a regional market channel for Germany, reusing the corporate and service content and adding a market home, a market contact page and a Rhine service page.",
+    "reuse": {
+      "targetSharedRatio": 0.6,
+      "minSharedRatio": 0.4,
+      "pages": [
+        { "routeKey": "home", "source": "new", "canonicalItems": [] },
+        { "routeKey": "about", "source": "shared", "canonicalItems": [] },
+        { "routeKey": "services", "source": "shared", "canonicalItems": [] },
+        { "routeKey": "services/alpha", "source": "shared", "canonicalItems": ["ServiceAlphaBargeLine"] },
+        { "routeKey": "services/beta", "source": "shared", "canonicalItems": ["ServiceBetaBulkTransfer"] },
+        { "routeKey": "services/gamma", "source": "shared", "canonicalItems": ["ServiceGammaColdChain"] },
+        { "routeKey": "locations", "source": "shared", "canonicalItems": ["TerminalPrague", "TerminalRotterdam", "TerminalBratislava"] },
+        { "routeKey": "news", "source": "shared", "canonicalItems": [] },
+        { "routeKey": "contact", "source": "new", "canonicalItems": [] }
+      ]
+    }
+  },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "content-items.md",
+    "webpage-items.md",
+    "taxonomies-and-relationships.md",
+    "presentation-and-governance.md",
+    "localization-and-channels.md"
+  ],
+  "invariantsFromPreviousStages": ["A-02-02", "A-02-04", "A-02-11", "A-03-02", "A-03-11"],
+  "acceptance": [
+    { "text": "A second website channel LumenDE exists, bound to the reserved secondary port, with its own root scope widened to the same page types as LumenWeb.", "gate": "ci-xml", "check": "channelCount()==2 && rootScopeAllows(LumenDE)", "severity": "blocker" },
+    { "text": "LumenDE serves 9 page items; LumenWeb still serves 13, unchanged.", "gate": "ci-xml", "check": "pageItemCount(LumenDE)==9 && pageItemCount(LumenWeb)==13", "severity": "blocker" },
+    { "text": "The shared ratio computed from page reference fields and widget JSON is at least 0.4; 7 of the 9 LumenDE pages reuse canonical items authored for LumenWeb.", "gate": "ci-xml", "check": "sharedRatio(LumenDE)>=0.4", "severity": "blocker" },
+    { "text": "No two content items with distinct code names have body text more than 85 percent similar: reuse is by reference, never by copying an item.", "gate": "ci-xml", "check": "nearDuplicateItems(0.85)==0", "severity": "blocker" },
+    { "text": "Content types, reusable schemas, taxonomies, templates, sections and widgets are identical sets before and after this stage.", "gate": "ci-xml", "check": "structuralSetsUnchangedSince(03-localization)", "severity": "blocker" },
+    { "text": "Every LumenDE page carries a SEOFieldsRouteKey, unique within LumenDE, and a page shared with LumenWeb carries the same route key in both channels.", "gate": "ci-xml", "check": "routeKeysConsistentAcrossChannels()", "severity": "blocker" },
+    { "text": "A LumenWeb-only route returns 404 on the LumenDE origin, and the reverse: the two channels do not serve each other's routes.", "gate": "smoke", "severity": "blocker" },
+    { "text": "The 3 service pages on LumenDE render the same 3 Lumen.Service items as LumenWeb, with identical prices EUR 480 per TEU, EUR 21 per tonne and EUR 1 340 per reefer.", "gate": "e2e", "severity": "blocker" },
+    { "text": "The LumenDE market home page differs from the LumenWeb home page in composition only: same templates, same widgets, different placements.", "gate": "judge", "severity": "blocker" },
+    { "text": "No internal link anywhere is a hand-typed URL string; every one resolves through a page selector.", "gate": "ci-xml", "check": "handTypedInternalUrls()==0", "severity": "blocker" },
+    { "text": "Both channels boot and answer their channel root within 300 seconds on their own bound port.", "gate": "boot", "severity": "blocker" },
+    { "text": "Every LumenDE page renders at 360, 768 and 1280 without horizontal overflow.", "gate": "design", "severity": "blocker" }
+  ],
+  "notes": [
+    "The crawl found no second property: SITE-MAP recorded one off-origin link (a partner portal) and no regional subdomain or off-origin hreflang. The regional archetype is therefore chosen deliberately, not as a fallback nobody noticed.",
+    "LumenDE is English-only at this stage. Adding German is a language decision for stage 03, not a channel decision for this one."
+  ]
+}

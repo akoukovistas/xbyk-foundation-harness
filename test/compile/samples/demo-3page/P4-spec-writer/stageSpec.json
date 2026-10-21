@@ -1,0 +1,53 @@
+{
+  "reusableSchemas": ["Northwind.SEOFields", "Northwind.TeaserFields"],
+  "contentTypes": [
+    { "codeName": "Northwind.SEOFields", "displayName": "SEO fields", "kind": "schema" },
+    { "codeName": "Northwind.TeaserFields", "displayName": "Teaser fields", "kind": "schema" },
+    { "codeName": "Northwind.Page", "displayName": "Page", "kind": "page", "archetype": "inner", "expectedItemCount": 3, "pageBuilder": true },
+    { "codeName": "Northwind.Article", "displayName": "Article", "kind": "reusable", "archetype": "article", "expectedItemCount": 3 }
+  ],
+  "taxonomies": [
+    { "codeName": "northwind.section", "displayName": "Section", "terms": ["company", "support"] }
+  ],
+  "pageBuilder": {
+    "templates": [
+      { "codeName": "Northwind.Templates.Home", "displayName": "Home template" },
+      { "codeName": "Northwind.Templates.Inner", "displayName": "Inner template" }
+    ],
+    "sections": [
+      { "codeName": "Northwind.Sections.SingleColumn", "displayName": "Single column" }
+    ],
+    "widgets": [
+      { "codeName": "Northwind.Widgets.Hero", "displayName": "Hero" },
+      { "codeName": "Northwind.Widgets.RichText", "displayName": "Rich text" }
+    ]
+  },
+  "routes": [
+    { "routeKey": "home", "pageType": "Northwind.Page", "template": "Northwind.Templates.Home", "variants": { "en-US": { "title": "Northwind Bikes" } } },
+    { "routeKey": "about", "pageType": "Northwind.Page", "template": "Northwind.Templates.Inner", "variants": { "en-US": { "title": "About Northwind Bikes" } } },
+    { "routeKey": "contact", "pageType": "Northwind.Page", "template": "Northwind.Templates.Inner", "variants": { "en-US": { "title": "Contact Northwind Bikes" } } }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md"
+  ],
+  "expected": { "reusableItemsMin": 3 },
+  "acceptance": [
+    { "text": "The solution builds with no errors after every change the stage makes, with 0 warnings treated as errors.", "gate": "build", "severity": "blocker" },
+    { "text": "The CI repository declares exactly one website channel NorthwindWeb with 3 published page items.", "gate": "ci-xml", "check": "pageItemCount(NorthwindWeb)==3", "severity": "blocker" },
+    { "text": "SEORouteKey is populated and unique on all 3 page items and matches the route keys home, about and contact.", "gate": "ci-xml", "check": "routeKeysPopulated(NorthwindWeb) && routeKeysUnique(NorthwindWeb)", "severity": "blocker" },
+    { "text": "Every route answers 200 with a non-empty, unique title and html lang en-US, and /sitemap.xml lists all 3.", "gate": "smoke", "severity": "blocker" },
+    { "text": "Exactly 3 Northwind.Article items exist, one per page, and each page references exactly one of them.", "gate": "ci-xml", "check": "itemCount(Northwind.Article)==3", "severity": "blocker" },
+    { "text": "No reusable content type has a slug field, and no route is derived from a reusable item.", "gate": "ci-xml", "check": "noSlugFieldOnReusableTypes()", "severity": "blocker" },
+    { "text": "/robots.txt names the sitemap and /sitemap.xml lists exactly 3 URLs, all returning 200.", "gate": "smoke", "severity": "blocker" },
+    { "text": "No widget property holds more than 120 characters of body copy; every paragraph comes from a content item.", "gate": "ci-xml", "check": "maxWidgetLiteralLength()<=120", "severity": "blocker" },
+    { "text": "The workshop telephone number and email address on /contact appear exactly once each, verbatim from the source copy.", "gate": "e2e", "severity": "blocker" },
+    { "text": "Zero serious or critical accessibility violations on /, /about and /contact.", "gate": "a11y", "severity": "blocker" },
+    { "text": "The site reads as the Northwind Bikes brand: the typography, the colour palette and the section order follow the static design.", "gate": "judge", "severity": "minor" }
+  ],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test (test/compile/), in the shape a spec writer answers, as the POC's ingest/test/samples are for its Lumen Works fixture site."
+  ]
+}

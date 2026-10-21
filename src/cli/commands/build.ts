@@ -139,7 +139,7 @@ export function parseBuildArguments(mode: 'build' | 'resume', args: string[]): B
  */
 export async function resolveBriefBuildOptions(options: BuildOptions & { briefDir: string }): Promise<BuildOptions> {
   const { briefDir, ...rest } = options;
-  const stagesDir = await resolveBriefStages(briefDir);
+  const stagesDir = await resolveBriefStages(briefDir, { dryRun: rest.dryRun ?? false });
   const { manifest, scope } = await loadBrief(briefDir);
   let secondChannel = rest.secondChannel;
   if (secondChannel === undefined && scope) {

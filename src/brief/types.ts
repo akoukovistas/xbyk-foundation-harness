@@ -53,6 +53,10 @@ export interface SourceRecord {
   importedAt: string;
   copied?: boolean;
   files?: Record<string, string>;
+  /** Files the adapter refused to read or copy (secrets). */
+  skipped?: number;
+  /** Work the deterministic adapter could not do (adapters/common.ts FollowUp); readiness reports each. */
+  followUps?: { step: 'model' | 'notes' | 'references' | 'review'; reason: string; refs?: string[]; done?: boolean }[];
 }
 
 export interface SourcesFile {

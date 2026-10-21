@@ -1,0 +1,232 @@
+{
+  "acceptance": [
+    {
+      "gate": "static",
+      "id": "A-06-01",
+      "severity": "blocker",
+      "text": "A Northwind.Admin class library exists, is referenced by the web project, and carries [assembly: AssemblyDiscoverable]."
+    },
+    {
+      "gate": "static",
+      "id": "A-06-02",
+      "severity": "blocker",
+      "text": "Every widget, section, template, property, content type and field display string is a {$key$} resource key; no display string is a literal."
+    },
+    {
+      "gate": "static",
+      "id": "A-06-03",
+      "severity": "blocker",
+      "text": "Option values inside dropdowns and selectors are not localized; only their labels are."
+    },
+    {
+      "gate": "unit",
+      "id": "A-06-04",
+      "severity": "blocker",
+      "text": "NorthwindBuilder.en-US.resx and NorthwindServer.en-US.resx exist and contain an entry for every key referenced in code; tools/localization/verify.mjs reports 0 missing keys."
+    },
+    {
+      "gate": "static",
+      "id": "A-06-05",
+      "severity": "blocker",
+      "text": "AdminLocalizationOptions is configured after AddKentico and lists exactly 1 culture, en-US."
+    },
+    {
+      "gate": "ci-store",
+      "id": "A-06-06",
+      "severity": "minor",
+      "text": "The system localization baseline was exported with --kxp-export-localization-resources --system-only --skip-confirmation."
+    },
+    {
+      "gate": "ci-store",
+      "id": "A-06-07",
+      "severity": "blocker",
+      "text": "Re-exporting after the merge produces at least 1 custom/ resource file for en-US."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-06-08",
+      "severity": "blocker",
+      "text": "GET /admin/api/localization/getPublicLocalizationResources?culture=en-US answers 200 and names every Northwind widget and section."
+    },
+    {
+      "check": "structuralSetsUnchangedSince(05-integrations)",
+      "gate": "ci-xml",
+      "id": "A-06-09",
+      "severity": "blocker",
+      "text": "No content type, schema, taxonomy, template, section, widget or page item changed in this stage."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-06-10",
+      "severity": "blocker",
+      "text": "The site still boots, and each of the 3 seed terms still returns at least 1 search result."
+    },
+    {
+      "gate": "runtime-judge",
+      "id": "A-06-11",
+      "severity": "blocker",
+      "text": "Every Northwind widget and section in the administration UI shows a readable English display name rather than a code name."
+    }
+  ],
+  "adminLocalization": {
+    "tierA": true,
+    "tierB": {
+      "enabled": false,
+      "languages": []
+    }
+  },
+  "brand": "Northwind Bikes",
+  "channels": [
+    {
+      "codeName": "NorthwindWeb",
+      "displayName": "Northwind Bikes",
+      "domainHint": "northwind-bikes.example",
+      "languages": [
+        "en-US"
+      ],
+      "portRole": "primary",
+      "primaryLanguage": "en-US"
+    }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md",
+    "integrations.md"
+  ],
+  "contentSource": {
+    "dir": "content_source",
+    "pageCount": 3
+  },
+  "contentTypes": [],
+  "designFiles": [
+    {
+      "archetype": "home",
+      "file": "design/home.html"
+    },
+    {
+      "archetype": "inner",
+      "file": "design/about.html"
+    }
+  ],
+  "enabled": true,
+  "expected": {
+    "contentTypeCodeNames": [],
+    "pageItemsPerChannel": {
+      "NorthwindWeb": 3
+    },
+    "routesPerChannelLanguage": {
+      "NorthwindWeb:en-US": 3
+    },
+    "taxonomyCodeNames": []
+  },
+  "invariantsFromPreviousStages": [
+    "A-02-02",
+    "A-05-01",
+    "A-05-06"
+  ],
+  "languages": [
+    {
+      "culture": "en-US",
+      "isPrimary": true,
+      "source": "primary"
+    }
+  ],
+  "localization": {
+    "enabled": false,
+    "languages": [],
+    "mode": "none",
+    "slugPolicy": "containers-only"
+  },
+  "locations": [],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test. Tier B is off because no extra language was confirmed; Tier A always runs."
+  ],
+  "prefix": "Northwind",
+  "primaryLanguage": "en-US",
+  "reusableSchemas": [
+    "Northwind.SEOFields",
+    "Northwind.TeaserFields"
+  ],
+  "routes": [
+    {
+      "archetype": "home",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 1,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "home",
+      "template": "Northwind.Templates.Home",
+      "variants": {
+        "en-US": {
+          "contentSource": "home.md",
+          "designFile": "design/home.html",
+          "path": "/",
+          "sourceUrl": "https://northwind-bikes.example/",
+          "title": "Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 2,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "about",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "about.md",
+          "designFile": "design/about.html",
+          "path": "/about",
+          "slug": "about",
+          "sourceUrl": "https://northwind-bikes.example/about",
+          "title": "About Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 3,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "contact",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "contact.md",
+          "designFile": "design/contact.html",
+          "path": "/contact",
+          "slug": "contact",
+          "sourceUrl": "https://northwind-bikes.example/contact",
+          "title": "Contact Northwind Bikes"
+        }
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "search": {
+    "enabled": true,
+    "scope": "all-pages",
+    "seedTerms": [
+      "northwind",
+      "bikes",
+      "bicycles",
+      "built",
+      "round"
+    ]
+  },
+  "sourceUrl": "https://northwind-bikes.example",
+  "stageId": "06-admin_localization",
+  "stageNumber": "06",
+  "taxonomies": []
+}

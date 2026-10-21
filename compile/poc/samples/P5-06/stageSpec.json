@@ -1,0 +1,96 @@
+{
+  "enabled": true,
+  "adminLocalization": {
+    "tierA": true,
+    "tierB": {
+      "enabled": true,
+      "languages": [
+        "cs-CZ"
+      ]
+    }
+  },
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "content-items.md",
+    "webpage-items.md",
+    "taxonomies-and-relationships.md",
+    "presentation-and-governance.md",
+    "localization-and-channels.md",
+    "integrations.md"
+  ],
+  "invariantsFromPreviousStages": [
+    "A-02-02",
+    "A-03-02",
+    "A-04-03",
+    "A-05-01",
+    "A-05-09"
+  ],
+  "acceptance": [
+    {
+      "text": "A Lumen.Admin class library exists, is referenced by the web project, and carries [assembly: AssemblyDiscoverable] - without which every resource registration is a silent no-op.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "Every widget, section, template, property, content type and field display string is a {$key$} resource key; no display string is a literal.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "Option values inside dropdowns and selectors are NOT localized; only their labels are.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "LumenBuilder.en-US.resx and LumenServer.en-US.resx exist and contain an entry for every key referenced in code; tools/localization/verify.mjs reports 0 missing keys.",
+      "gate": "unit",
+      "severity": "blocker"
+    },
+    {
+      "text": "AdminLocalizationOptions is configured after AddKentico and lists exactly 2 cultures, en-US and cs-CZ.",
+      "gate": "static",
+      "severity": "blocker"
+    },
+    {
+      "text": "A GLOSSARY.md exists and was written before any batch translation, fixing the Czech rendering of the 20 most repeated product terms.",
+      "gate": "judge",
+      "severity": "blocker"
+    },
+    {
+      "text": "The system localization baseline was exported with --kxp-export-localization-resources --system-only --skip-confirmation, producing about 6600 strings.",
+      "gate": "ci-store",
+      "severity": "minor"
+    },
+    {
+      "text": "Re-exporting after the merge produces at least 1 custom/ resource file for cs-CZ.",
+      "gate": "ci-store",
+      "severity": "blocker"
+    },
+    {
+      "text": "GET /admin/api/localization/getPublicLocalizationResources?culture=cs-CZ differs from the en-US response in at least 90 percent of its values.",
+      "gate": "smoke",
+      "severity": "blocker"
+    },
+    {
+      "text": "An administrator can select Czech in the administration UI and the interface renders in Czech, including every Lumen widget and section name.",
+      "gate": "runtime-judge",
+      "severity": "blocker"
+    },
+    {
+      "text": "No content type, schema, taxonomy, template, section, widget or page item changed in this stage: administration localization touches the admin UI only.",
+      "gate": "ci-xml",
+      "check": "structuralSetsUnchangedSince(05-integrations)",
+      "severity": "blocker"
+    },
+    {
+      "text": "The site still boots, all 3 search indexes still return results for the seed terms, and the map still renders 3 markers.",
+      "gate": "smoke",
+      "severity": "blocker"
+    }
+  ],
+  "notes": [
+    "No new document. This stage reuses stage 05's document set unchanged; its work is in code and resource files, and inventing a content-model document for it would put the builder's attention in the wrong place.",
+    "Tier B is enabled because cs-CZ was chosen at stage 03. With no extra language Tier A would still run - this stage never disables itself."
+  ]
+}

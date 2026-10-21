@@ -1,0 +1,218 @@
+{
+  "acceptance": [
+    {
+      "check": "searchIndexCount()==1",
+      "gate": "ci-xml",
+      "id": "A-05-01",
+      "severity": "blocker",
+      "text": "Exactly 1 Lucene index exists, for NorthwindWeb en-US, with its own analyzer."
+    },
+    {
+      "gate": "static",
+      "id": "A-05-02",
+      "severity": "blocker",
+      "text": "The index definition is declared in code and provisioned on first run with a definitionHash; no call to GetIndex appears in provisioning code."
+    },
+    {
+      "gate": "static",
+      "id": "A-05-03",
+      "severity": "blocker",
+      "text": "SetAnalyzerLuceneVersion(LuceneVersion.LUCENE_48) is called for the analyzer, and AddKenticoLucene is registered in the same change as the package reference."
+    },
+    {
+      "gate": "search",
+      "id": "A-05-04",
+      "severity": "blocker",
+      "text": "All 3 published page items are indexed, and /search itself is not."
+    },
+    {
+      "gate": "e2e",
+      "id": "A-05-05",
+      "severity": "blocker",
+      "text": "A /search page exists with paging, snippets, a zero-result state and an error state."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-05-06",
+      "severity": "blocker",
+      "text": "Each of the seed terms northwind, bicycles and workshop returns at least 1 result, and a nonsense query returns the zero state rather than an error."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-05-07",
+      "severity": "blocker",
+      "text": "No result href contains a tilde; every one is a resolved absolute path."
+    },
+    {
+      "gate": "e2e",
+      "id": "A-05-08",
+      "severity": "blocker",
+      "text": "The site has no location records, so no map is rendered on any of the 3 pages and no request goes to a tile or geocoding service."
+    },
+    {
+      "check": "structuralSetsExtendOnlySince(02-brochure_site)",
+      "gate": "ci-xml",
+      "id": "A-05-09",
+      "severity": "blocker",
+      "text": "No content type, schema, taxonomy or template was removed or renamed; search additions are additive only."
+    },
+    {
+      "gate": "smoke",
+      "id": "A-05-10",
+      "severity": "blocker",
+      "text": "/search answers 200 with a unique title and is linked from the header on all 3 pages."
+    },
+    {
+      "gate": "judge",
+      "id": "A-05-11",
+      "severity": "blocker",
+      "text": "Search reads as part of the Northwind Bikes site rather than bolted on: result cards use the typography and spacing of the static design."
+    }
+  ],
+  "brand": "Northwind Bikes",
+  "channels": [
+    {
+      "codeName": "NorthwindWeb",
+      "displayName": "Northwind Bikes",
+      "domainHint": "northwind-bikes.example",
+      "languages": [
+        "en-US"
+      ],
+      "portRole": "primary",
+      "primaryLanguage": "en-US"
+    }
+  ],
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md",
+    "integrations.md"
+  ],
+  "contentSource": {
+    "dir": "content_source",
+    "pageCount": 3
+  },
+  "contentTypes": [],
+  "designFiles": [
+    {
+      "archetype": "home",
+      "file": "design/home.html"
+    },
+    {
+      "archetype": "inner",
+      "file": "design/about.html"
+    }
+  ],
+  "enabled": true,
+  "expected": {
+    "contentTypeCodeNames": [],
+    "pageItemsPerChannel": {
+      "NorthwindWeb": 3
+    },
+    "routesPerChannelLanguage": {
+      "NorthwindWeb:en-US": 3
+    },
+    "taxonomyCodeNames": []
+  },
+  "invariantsFromPreviousStages": [
+    "A-02-02",
+    "A-02-03",
+    "A-02-04"
+  ],
+  "languages": [
+    {
+      "culture": "en-US",
+      "isPrimary": true,
+      "source": "primary"
+    }
+  ],
+  "locations": [],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test. The brief has no locations, so stage 05 is search only."
+  ],
+  "prefix": "Northwind",
+  "primaryLanguage": "en-US",
+  "reusableSchemas": [
+    "Northwind.SEOFields",
+    "Northwind.TeaserFields"
+  ],
+  "routes": [
+    {
+      "archetype": "home",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 1,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "home",
+      "template": "Northwind.Templates.Home",
+      "variants": {
+        "en-US": {
+          "contentSource": "home.md",
+          "designFile": "design/home.html",
+          "path": "/",
+          "sourceUrl": "https://northwind-bikes.example/",
+          "title": "Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 2,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "about",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "about.md",
+          "designFile": "design/about.html",
+          "path": "/about",
+          "slug": "about",
+          "sourceUrl": "https://northwind-bikes.example/about",
+          "title": "About Northwind Bikes"
+        }
+      }
+    },
+    {
+      "archetype": "inner",
+      "channel": "NorthwindWeb",
+      "container": false,
+      "inSitemap": true,
+      "navOrder": 3,
+      "pageType": "Northwind.StandardContentPage",
+      "parentRouteKey": null,
+      "routeKey": "contact",
+      "template": "Northwind.Templates.Inner",
+      "variants": {
+        "en-US": {
+          "contentSource": "contact.md",
+          "designFile": "design/contact.html",
+          "path": "/contact",
+          "slug": "contact",
+          "sourceUrl": "https://northwind-bikes.example/contact",
+          "title": "Contact Northwind Bikes"
+        }
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "search": {
+    "enabled": true,
+    "scope": "all-pages",
+    "seedTerms": [
+      "northwind",
+      "bicycles",
+      "workshop"
+    ]
+  },
+  "sourceUrl": "https://northwind-bikes.example",
+  "stageId": "05-integrations",
+  "stageNumber": "05",
+  "taxonomies": []
+}

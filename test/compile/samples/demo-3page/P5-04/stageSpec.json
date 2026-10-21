@@ -1,0 +1,17 @@
+{
+  "enabled": false,
+  "disabledReason": "the owner decided there is no second channel",
+  "contentModelDocs": [
+    "content-model.md",
+    "content-types.md",
+    "webpage-items.md",
+    "presentation-and-governance.md"
+  ],
+  "invariantsFromPreviousStages": ["A-02-02"],
+  "acceptance": [
+    { "text": "The solution still declares exactly 1 website channel, NorthwindWeb, with its 3 page items unchanged.", "gate": "ci-xml", "check": "channelCount()==1", "severity": "blocker" }
+  ],
+  "notes": [
+    "Sample answer for the demo-3page golden compile test: the owner decided there is no second channel."
+  ]
+}

@@ -34,6 +34,8 @@ CRLF normalised to LF.
 | `fixtures/amc-02/**` | `ingest/test/golden/amc-02/**` |
 | `docs/PITFALLS.md`, `docs/PREREQUISITES.md` | same paths (not pinned) |
 | `docs/poc/HARNESS.md`, `docs/poc/stages/stages.psd1` | `docs/HARNESS.md`, `stages/stages.psd1` (reference for the port) |
+| `compile/poc/scripts/**`, `compile/poc/prompts/P{3,4,5}-*.md`, `compile/poc/OWNER-DEFAULTS.md` | `ingest/scripts/**` (the nine scripts kfb compile drives and the eleven `lib/` modules they import), `ingest/prompts/**`, `ingest/OWNER-DEFAULTS.md`; verbatim, driven by `src/compile/` (M6 part 2). `compile/poc/scripts/render-webpage-items.d.mts` is not a POC file: types for the two renderers `src/compile/fragments.ts` calls |
+| `compile/poc/samples/**` | `ingest/test/samples/**` (P3, P4, P5-03..06 and its README; the dry-run answers) |
 
 ## Edits made on arrival
 

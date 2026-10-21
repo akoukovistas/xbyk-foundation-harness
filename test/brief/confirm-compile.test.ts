@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { compileBrief, CompileRefused, formatStagePlan, NotImplemented, resolveBriefStages } from '../../src/brief/compile.ts';
+import { compileBrief, CompileRefused, formatStagePlan, resolveBriefStages } from '../../src/brief/compile.ts';
 import { confirmScope } from '../../src/brief/confirm.ts';
 import { computeBriefHash, isFile, loadBrief } from '../../src/brief/load.ts';
 import { prepareBrief } from '../../src/brief/prepare-poc-run.ts';
@@ -102,11 +102,11 @@ test('compile re-checks the compiled specs against their schema', async (t) => {
   await assert.rejects(compileBrief(brief), (e) => e instanceof CompileRefused && /stageNumber/.test(e.message));
 });
 
-test('compile of a decomposed brief says it is not implemented rather than faking it', async (t) => {
+test('compile of a decomposed brief needs a current ready verdict first (the compile itself: test/compile)', async (t) => {
   const root = await tempDir(t);
   const brief = path.join(root, 'brief');
   await prepareBrief(brief, { source: `poc-run:${await makeDemoRun(root)}`, mode: 'decompose' });
-  await assert.rejects(compileBrief(brief), (e) => e instanceof NotImplemented && /M6 part 2: P3\/P4\/P5 compile/.test(e.message));
+  await assert.rejects(compileBrief(brief), (e) => e instanceof CompileRefused && /no readiness verdict/.test(e.message));
   await runReadiness(brief);
   await assert.rejects(resolveBriefStages(brief), /not-ready|not compiled/);
 });

@@ -9,11 +9,11 @@ import { parseSource, prepareBrief } from '../../src/brief/prepare-poc-run.ts';
 import { runReadiness } from '../../src/brief/readiness/ready.ts';
 import { makeAmcRun, makeDemoRun, readJsonFile, tempDir } from './helpers.ts';
 
-test('a source is <kind>:<path>, and only poc-run is implemented', async (t) => {
+test('a source is <kind>:<path> of a known kind (the other adapters are tested in test/brief/adapters/)', async (t) => {
   assert.deepEqual(parseSource('poc-run:C:\\runs\\x'), { kind: 'poc-run', location: 'C:\\runs\\x' });
   assert.throws(() => parseSource('C:\\runs\\x'), BriefError);
   const root = await tempDir(t);
-  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: 'sales-cli:/somewhere' }), /not implemented yet \(M6 part 2/);
+  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: 'codebase:/somewhere' }), /unknown source kind 'codebase'/);
   await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `poc-run:${root}` }), /no stages\/ folder/);
   await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `poc-run:${await makeDemoRun(root)}`, mode: 'other' as never }), /--mode must be/);
 });
