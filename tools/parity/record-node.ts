@@ -15,11 +15,23 @@ import { parseArgs } from 'node:util';
 import { removeWorkspace } from '../../src/workspace/remove.ts';
 import { REPO_ROOT } from '../provenance.ts';
 import { diffValues } from './compare.ts';
+import { applyKnownDifferences, parallelGateIds } from './known-differences.ts';
 import { normaliseRun, serialiseRecord } from './normalise.ts';
 import { loadScenarios } from './scenarios.ts';
 
-// Differences the port makes on purpose and the goldens cannot share (see parity/KNOWN-POC-DIFFERENCES.md):
-// stage-start names the POC manifest file, the Node harness names the pack or profile it loaded.
+// Differences the port makes on purpose and the goldens cannot share (see parity/KNOWN-POC-DIFFERENCES.md).
+//
+// Tolerated by path (anything at these paths may differ):
+// - stage-start names the POC manifest file, the Node harness names the pack or profile it loaded.
+//
+// Applied to the records before they are compared (tools/parity/known-differences.ts, shared with the T1 test), so the
+// rest of each affected file is still compared line for line:
+// - D-02, prompt-02.4-*.md: the page-list lines are dropped on both sides. The Node prompts list each page once with its
+//   path, design and source; the POC listed seven .NET property names per page. A path tolerance on the whole file
+//   would also hide a regression in the rest of the prompt, so this is narrower than a TOLERATED entry.
+// - D-14, gate passes: the Node record is projected onto the POC's stop-at-the-first-failed-gate view (the gate events
+//   after a pass's first failure, the results of gates the POC would not have run, and their blocks in the fix brief,
+//   whose verify command and the fix event's blocker count are recomputed). The projection keeps the POC's own gates.
 const TOLERATED = [/^\$\.journal\[\d+\]\.manifest /];
 
 function newestRunDir(runsRoot: string, since: number): string {
@@ -64,8 +76,12 @@ async function main(): Promise<number> {
 
   if (workspaceDir && !values['keep-workspace']) await removeWorkspace(workspaceDir);
 
-  const golden = JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'goldens', `${scenario.id}.json`), 'utf8'));
-  const differences = diffValues(golden, JSON.parse(serialiseRecord(record))).filter((d) => !TOLERATED.some((t) => t.test(d.path)));
+  const compared = applyKnownDifferences(
+    JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'goldens', `${scenario.id}.json`), 'utf8')),
+    JSON.parse(serialiseRecord(record)),
+    await parallelGateIds(),
+  );
+  const differences = diffValues(compared.golden, compared.node).filter((d) => !TOLERATED.some((t) => t.test(d.path)));
   for (const d of differences.slice(0, 60)) {
     console.log(`${d.path}\n  poc:  ${JSON.stringify(d.expected)}\n  node: ${JSON.stringify(d.actual)}`);
   }

@@ -10,9 +10,13 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 
 import { diffValues } from '../../tools/parity/compare.ts';
+import { applyKnownDifferences, parallelGateIds } from '../../tools/parity/known-differences.ts';
 import type { ParityRecord } from '../../tools/parity/normalise.ts';
 import { loadGolden, loadScenarios, portable, runScenario, type ScenarioRun } from './parity-harness.ts';
 
+// The deliberate differences D-02 (the compose-pages page list) and D-14 (a gate pass runs past a failed gate) are
+// applied by tools/parity/known-differences.ts, exactly as the end-to-end comparison (record-node.ts) applies them.
+//
 // The one key the Node journal fills differently on purpose: the stage-start `manifest` names the pack folder or the
 // profile instead of a stages.psd1 path (feature packs replace the manifest).
 const MANIFESTS: Record<string, string> = {
@@ -44,9 +48,8 @@ after(async () => {
 
 for (const scenario of scenarios) {
   describe(`parity: ${scenario.id} (${scenario.summary})`, async () => {
-    const golden = portable(await loadGolden(scenario.id));
     const run = runs.get(scenario.id)!;
-    const actual = mapManifest(portable(run.record));
+    const { golden, node: actual } = applyKnownDifferences(portable(await loadGolden(scenario.id)), mapManifest(portable(run.record)), await parallelGateIds());
 
     it('exits with the code the POC did', () => {
       assert.equal(run.exitCode, scenario.expectExit);
@@ -61,3 +64,17 @@ for (const scenario of scenarios) {
     }
   });
 }
+
+// The deliberate differences themselves, so the projection above cannot hide that they happened.
+describe('parity: the deliberate differences are present in the Node record', () => {
+  it('D-02: the compose-pages prompts list each page with its path, design and source', () => {
+    const texts = portable(runs.get('success')!.record).texts;
+    assert.match(texts['02-brochure_site/prompt-02.4-1.md'], /^- `about` \(en-US\) at `\/about`, design `build_resources\/html_design\/design\/about\.html`, source \S+$/m);
+    assert.doesNotMatch(texts['02-brochure_site/prompt-02.4-1.md'], /\(IsFixedSize\)/);
+  });
+
+  it('D-14: the blocking pass runs the gates after the failed static gate', () => {
+    const gates = (runs.get('blocking')!.record.journal as Record<string, unknown>[]).filter((e) => e.event === 'gate').map((e) => `${e.gate}:${e.passed}`);
+    assert.deepEqual(gates.slice(0, 4), ['mcp:true', 'static:false', 'build:true', 'codegen:true']);
+  });
+});

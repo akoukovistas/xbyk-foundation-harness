@@ -131,11 +131,12 @@ async function withEnv<T>(env: Record<string, string | undefined>, action: () =>
   }
 }
 
-/** Runs one scenario and returns its normalised record. */
-export async function runScenario(scenario: Scenario, extra: Partial<BuildOptions> = {}): Promise<ScenarioRun> {
+/** Runs one scenario and returns its normalised record; `gateOverrides` steers individual gates' verdicts. */
+export async function runScenario(scenario: Scenario, extra: Partial<BuildOptions> = {}, gateOverrides: Record<string, FakeGateRecord> = {}): Promise<ScenarioRun> {
   const golden = await loadGolden(scenario.id);
   const root = await tempRoot('kfb-par-');
-  const gates = gateRecordsFrom(golden);
+  // A gate the golden does not record passes; an override replaces the golden's answer.
+  const gates = { ...gateRecordsFrom(golden), ...gateOverrides };
   const tools = workspaceToolsFrom(golden);
   const fake = fakeWorkspaceSide({
     root,

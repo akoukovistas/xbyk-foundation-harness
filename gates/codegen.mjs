@@ -8,7 +8,7 @@
 // content model. A warning for 03 and 06, which change content and resources rather than the model —
 // the harness passes `--minor` for those (stages.psd1 `MinorGates`).
 //
-//   node verify/gates/codegen.mjs --spec <spec> --workspace <path> --out <gate.json> [--minor]
+//   node gates/codegen.mjs --spec <spec> --workspace <path> --out <gate.json> [--minor]
 
 import path from 'node:path';
 
@@ -32,7 +32,7 @@ const checks = [
             requirement: requirementFor(ctx.spec, GATE, 'freshness', 'The workspace provides scripts/regen-models.ps1 -Check'),
             severity: 'minor',
             evidence: `${relative(ctx.workspace, script)} does not exist, so codegen freshness could not be checked. Step 01 writes this script; without it nothing proves the generated classes still match the content model.`,
-            reproduce: `node verify/gates/codegen.mjs --spec <spec> --workspace ${ctx.workspace}`,
+            reproduce: `node gates/codegen.mjs --spec <spec> --workspace ${ctx.workspace}`,
           }),
         ];
       }

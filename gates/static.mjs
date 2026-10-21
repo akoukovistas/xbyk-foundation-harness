@@ -4,7 +4,7 @@
 // Every check here is a defect that has actually happened, in the DevEx experiment or the benchmark,
 // and every one of them fails silently at run time if it gets through. See docs/PITFALLS.md.
 //
-//   node verify/gates/static.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
+//   node gates/static.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
 
 import path from 'node:path';
 
@@ -56,7 +56,7 @@ const checks = [
               requirement: requirementFor(spec, GATE, 'appsettings-secrets', 'No secret, password or license literal in a committed appsettings file'),
               severity: severityFor(spec, GATE, 'appsettings-secrets'),
               evidence: shorten(hits),
-              reproduce: `node verify/gates/static.mjs --only appsettings-secrets --spec <spec> --workspace ${workspace}`,
+              reproduce: `node gates/static.mjs --only appsettings-secrets --spec <spec> --workspace ${workspace}`,
             }),
           ];
     },

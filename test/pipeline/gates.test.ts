@@ -13,7 +13,8 @@ import { getGateRequirementId, newGateFinding, newGateResult } from '../../src/g
 import { silentLogger, type PipelineContext } from '../../src/pipeline/context.ts';
 import type { GateContext, GateResult } from '../../src/pipeline/contracts.ts';
 import { convertToMinorResult } from '../../src/pipeline/gate-result.ts';
-import { resolveNodeGateScript, runGate, runGateSet, splitGateOrder } from '../../src/pipeline/gates.ts';
+import { getBlockerFindings, getFixPrompt } from '../../src/pipeline/fix.ts';
+import { gateSkipped, resolveNodeGateScript, runGate, runGateSet, splitGateOrder } from '../../src/pipeline/gates.ts';
 
 // A node gate that always reports one blocker (a clean pass when FAKE_GATE_PASS=1), as in the POC's test.
 const FAKE_GATE = `import { writeFileSync } from 'node:fs';
@@ -164,11 +165,11 @@ describe('gate result shape', () => {
 });
 
 describe('runGateSet (Invoke-GateSet)', () => {
-  const context = (runDir: string, results: Record<string, boolean>): PipelineContext => ({
+  const context = (runDir: string, results: Record<string, boolean>, needs: Record<string, string[]> = {}): PipelineContext => ({
     runDir, workspacePath: workspace, workspaceInfo: {}, managementApiSecret: 'secret', harnessRoot: sandbox, gateScriptRoot: sandbox,
     packSet: {
       packs: [], stages: [], maxRunBudgetUsd: 0, profile: null, warnings: [],
-      gates: Object.fromEntries(Object.keys(results).map((id) => [id, { runner: 'builtin' as const, builtin: id, packId: 'p', parallel: id.startsWith('p') }])),
+      gates: Object.fromEntries(Object.keys(results).map((id) => [id, { runner: 'builtin' as const, builtin: id, packId: 'p', parallel: id.startsWith('p'), ...(needs[id] ? { needs: needs[id] } : {}) }])),
     },
     manifestLabel: 'packs', dryRun: true, idleTimeoutMinutes: 0, rateLimitRetries: 0, rateLimitBackoffMinutes: [0], noJudge: false,
     workspaceSide: {
@@ -182,12 +183,57 @@ describe('runGateSet (Invoke-GateSet)', () => {
     log: silentLogger, sleep: async () => {}, spent: { usd: 0 },
   });
 
-  it('runs sequential gates in order, journals each and stops at the first failure', async () => {
+  it('runs every sequential gate in order past a failure and journals each (D-14)', async () => {
     const runDir = path.join(sandbox, 'run-seq');
-    const ctx = context(runDir, { build: true, unit: false, boot: true });
-    const results = await runGateSet(ctx, { gateIds: ['build', 'unit', 'boot'], stageId: '02', specPath, evidencePath: path.join(runDir, 'evidence') });
-    assert.deepEqual(results.map((r) => r.gate), ['build', 'unit']);
-    assert.deepEqual(getJournalEvents(runDir, { event: 'gate' }).map((e) => [e.gate, e.passed, e.blockerCount]), [['build', true, 0], ['unit', false, 1]]);
+    const ctx = context(runDir, { static: false, build: true, unit: false, boot: true });
+    const results = await runGateSet(ctx, { gateIds: ['static', 'build', 'unit', 'boot'], stageId: '02', specPath, evidencePath: path.join(runDir, 'evidence') });
+    assert.deepEqual(results.map((r) => [r.gate, r.passed]), [['static', false], ['build', true], ['unit', false], ['boot', true]]);
+    assert.deepEqual(getJournalEvents(runDir, { event: 'gate' }).map((e) => [e.gate, e.passed, e.blockerCount]),
+      [['static', false, 1], ['build', true, 0], ['unit', false, 1], ['boot', true, 0]]);
+  });
+
+  it('skips the gates that need a failed gate, transitively, and reports them as skipped, not passed (D-14)', async () => {
+    const runDir = path.join(sandbox, 'run-needs');
+    const evidencePath = path.join(runDir, 'evidence');
+    const ctx = context(runDir, { static: false, build: false, 'ci-xml': false, boot: true, smoke: true }, { boot: ['build'], smoke: ['boot'] });
+    const results = await runGateSet(ctx, { gateIds: ['static', 'build', 'ci-xml', 'boot', 'smoke'], stageId: '02', specPath, evidencePath });
+    assert.deepEqual(results.map((r) => [r.gate, r.passed, r.skipped ?? false]),
+      [['static', false, false], ['build', false, false], ['ci-xml', false, false], ['boot', false, true], ['smoke', false, true]]);
+    assert.deepEqual(results.filter(gateSkipped).map((r) => [r.gate, r.skippedBecause]), [['boot', ['build']], ['smoke', ['boot']]]);
+    // Every gate that could run contributed its blockers.
+    assert.deepEqual(getBlockerFindings(results).map((b) => b.requirement), ['static works', 'build works', 'ci-xml works']);
+    const events = getJournalEvents(runDir, { event: 'gate' });
+    assert.deepEqual(events.map((e) => [e.gate, e.passed, e.skipped ?? false]),
+      [['static', false, false], ['build', false, false], ['ci-xml', false, false], ['boot', false, true], ['smoke', false, true]]);
+    assert.deepEqual(events[4].skippedBecause, ['boot']);
+    const saved = JSON.parse(await readFile(path.join(evidencePath, 'gates', 'gate-smoke.json'), 'utf8')) as GateResult;
+    assert.equal(saved.skipped, true);
+    assert.equal(saved.passed, false);
+    assert.deepEqual(saved.findings, []);
+  });
+
+  it('skips a parallel gate whose needed sequential gate did not pass, and runs the others together (D-14)', async () => {
+    const runDir = path.join(sandbox, 'run-par-needs');
+    const evidencePath = path.join(runDir, 'evidence');
+    const ctx = context(runDir, { build: true, boot: false, pa: true, pb: true }, { pa: ['boot'] });
+    const earlier = await runGateSet(ctx, { gateIds: ['build', 'boot'], stageId: '02', specPath, evidencePath });
+    const results = await runGateSet(ctx, { gateIds: ['pa', 'pb'], stageId: '02', specPath, evidencePath, concurrent: true, earlier });
+    assert.deepEqual(results.map((r) => [r.gate, r.passed, r.skipped ?? false]), [['pa', false, true], ['pb', true, false]]);
+  });
+
+  it('a needed gate that did not run in the pass, or that is minor, constrains nothing', async () => {
+    const runDir = path.join(sandbox, 'run-needs-absent');
+    const ctx = context(runDir, { build: false, smoke: true }, { smoke: ['boot', 'build'] });
+    const results = await runGateSet(ctx, { gateIds: ['build', 'smoke'], stageId: '02', specPath, evidencePath: path.join(runDir, 'evidence'), minorGates: ['build'] });
+    assert.deepEqual(results.map((r) => [r.gate, r.passed, r.skipped ?? false]), [['build', true, false], ['smoke', true, false]]);
+  });
+
+  it('the fix brief names the skipped gates only when there are any', () => {
+    const blockers = [{ requirement: 'The solution builds', evidence: 'CS0103', reproduce: 'dotnet build', source: 'gate build (log: x)' }];
+    assert.doesNotMatch(getFixPrompt(blockers, '02-brochure_site', 1), /Not checked yet/);
+    const brief = getFixPrompt(blockers, '02-brochure_site', 1, [{ gate: 'boot', because: ['build'] }, { gate: 'smoke', because: ['boot'] }]);
+    assert.match(brief, /^Not checked yet, because a gate they need did not pass: boot \(needs build\), smoke \(needs boot\)\. The harness runs them in the next pass/m);
+    assert.match(brief, /-Gate build >/);
   });
 
   it('runs read-only gates together, in gate order and without journal events', async () => {

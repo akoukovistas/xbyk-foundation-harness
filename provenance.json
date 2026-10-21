@@ -677,35 +677,48 @@
     "gates/chrome.mjs": {
       "source": "poc",
       "from": "verify/gates/chrome.mjs",
-      "sha256": "5293cb2a438b161e5ed2283ec784fba738a74dbd0e4c76b0fcb039ee73e4e4dd",
-      "pinned": true
+      "sha256": "cb7727b8e688d2abb23c4f1e1f3431ac794fa1ea49d96d4c73ca75200e4094da",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/ci-repo.mjs": {
       "source": "poc",
       "from": "verify/gates/ci-repo.mjs",
-      "sha256": "27e6a7babc3b6eb7b5985731a9435f410b773e25d10e92682d3b23babc11e4be",
-      "pinned": true
+      "sha256": "87f2e01a101b28c08ff82e22c7f66b5434f9e8218952318be556f34b88518d03",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/codegen.mjs": {
       "source": "poc",
       "from": "verify/gates/codegen.mjs",
-      "sha256": "a0029616dc5a3332ee230fb8bdb58f784aa420fb76136812479de6ee16a32c6f",
-      "pinned": true
+      "sha256": "5848ae686a865e1626dc34206d02820ce964fa6d68cad20e76af71a9fbabec68",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/design.mjs": {
       "source": "poc",
       "from": "verify/gates/design.mjs",
-      "sha256": "e9f0c0a51f5e94de546ea6162a3eb54376ddca75f402d33b1176e5bf66a9802c",
+      "sha256": "47de453f07855b7f39a5f4cbccaf5497214ff4039568334b5eab618bf4b99db1",
       "pinned": true,
       "edits": [
-        "comparer path ../design-validation -> ../vendor/design-validation"
+        "comparer path ../design-validation -> ../vendor/design-validation",
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
       ]
     },
     "gates/e2e-lint.mjs": {
       "source": "poc",
       "from": "verify/gates/e2e-lint.mjs",
-      "sha256": "e5ec5dddc2625c931a28bbd25bebc2fdc9407b3769545c7a7540fd517b76dad4",
-      "pinned": true
+      "sha256": "bafcd5215e58387a707e402c0a4d8f278c26b9fe1f45261fdd803364d4dbe056",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/lib/chrome-probe.mjs": {
       "source": "poc",
@@ -734,14 +747,20 @@
     "gates/lib/fs.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/fs.mjs",
-      "sha256": "e59668d0b5f1937f26ed4bdcab4e2a0f442a2603075c86edbf68b653c3041fe4",
-      "pinned": true
+      "sha256": "0f4a2a33ebfb2faea2f32218819ba4b11e34dfce8cfb0acfb5ac7f57a6237fc1",
+      "pinned": true,
+      "edits": [
+        "DEFAULT_SKIP also skips claude-local-artifacts/ (a session's scratch notes, scripts and verify logs are not workspace source; POC #11). Port follow-up after M5 parity."
+      ]
     },
     "gates/lib/gate.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/gate.mjs",
-      "sha256": "c534d9fd1882e36162b2ee828f855d62761b7eaf02d9296e7712a60fe86e561c",
-      "pinned": true
+      "sha256": "09b9165f2fa78330b67e1e0e44a69a3841ee23b83fe9ed9c7c077d0ecc88fab8",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/lib/html.mjs": {
       "source": "poc",
@@ -806,20 +825,29 @@
     "gates/search.mjs": {
       "source": "poc",
       "from": "verify/gates/search.mjs",
-      "sha256": "29ffda553e7190d12f2ca8443b91b95e6e23e94a1eed6202db00e19bfc0e49b5",
-      "pinned": true
+      "sha256": "d6826993a2fe80b24d344281610958d827c9112189079813cfc4f316281a845a",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/smoke.mjs": {
       "source": "poc",
       "from": "verify/gates/smoke.mjs",
-      "sha256": "cb3ee64329902bfd3b173be61ec4d6540556afe0b3fcc6acb2fb8bb29d74adad",
-      "pinned": true
+      "sha256": "b87f7fb4848edd46d770aa3485384574a1c85b564e5d6cf49b4edb45c73b634f",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/static.mjs": {
       "source": "poc",
       "from": "verify/gates/static.mjs",
-      "sha256": "a22ed7cf0cb98cd5c60a34392dd9486e0fc4632d75d0fd74822db61a5f5885a9",
-      "pinned": true
+      "sha256": "843f42bda5b3cebcffabf57d721e2979e3df26d2816fac25d6cb82270f8d4ae0",
+      "pinned": true,
+      "edits": [
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+      ]
     },
     "gates/test/chrome.test.mjs": {
       "source": "poc",
@@ -1445,8 +1473,11 @@
     "gates/test/gate.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/gate.test.mjs",
-      "sha256": "928001c2c2227b1d204541a5f96b02d0e2056b0faffb90d168b57fbe0aeaa6d9",
-      "pinned": true
+      "sha256": "a3e71c6293271bd9c4d377a5828218046581ccf3fb36821c5420790b1c30555b",
+      "pinned": true,
+      "edits": [
+        "The ci-xml command assertion expects node gates/ci-repo.mjs, following the gate's command line (gates/lib/gate.mjs)."
+      ]
     },
     "gates/test/helpers/fake-site.mjs": {
       "source": "poc",

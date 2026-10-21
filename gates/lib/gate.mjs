@@ -1,7 +1,7 @@
 // The shared gate harness: argument parsing, check dispatch, the gate JSON of
 // ingest/BUILD-RESOURCES-CONTRACT.md section 5, and the exit codes of section 10.
 //
-//   node verify/gates/<gate>.mjs --spec <stage-spec.resolved.json> --workspace <path>
+//   node gates/<gate>.mjs --spec <stage-spec.resolved.json> --workspace <path>
 //                                --out <gate-json path> [--only <check>] [--log <path>] [--minor]
 //
 // Exit codes: 0 passed, 1 at least one blocker finding, 2 the gate itself failed to run.
@@ -159,7 +159,7 @@ export async function runGate({ gate, argv, checks, options = {} }) {
 }
 
 function commandOf(gate, argv) {
-  return `node verify/gates/${gate === 'ci-xml' ? 'ci-repo' : gate}.mjs ${argv.join(' ')}`.trim();
+  return `node gates/${gate === 'ci-xml' ? 'ci-repo' : gate}.mjs ${argv.join(' ')}`.trim();
 }
 
 async function failedToRun({ gate, stageId = null, startedAt, out, logPath, command, logLines = [], error }) {

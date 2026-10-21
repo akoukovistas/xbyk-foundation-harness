@@ -21,7 +21,7 @@ import type { PipelineContext } from './context.ts';
 import type { GateResult } from './contracts.ts';
 import { copyGateLogToWorkspace, getBlockerFindings, getFixPrompt, getRevisionPrompt, hasStartedFix } from './fix.ts';
 import { gateBlockerCount, gateFindings, gatePassed } from './gate-result.ts';
-import { runGateSet, splitGateOrder } from './gates.ts';
+import { gateSkipped, runGateSet, splitGateOrder } from './gates.ts';
 import { mergeJudgeVerdicts, runJudge, toJudgeSummary, type JudgeRecord } from './judge.ts';
 import { roundHalfEven } from './numbers.ts';
 import { getWorkPackageSessions, nextGroup, planWorkPackages, runWorkPackageGroup, type WorkPackageSession } from './work-packages.ts';
@@ -135,7 +135,7 @@ async function renderStage(ctx: PipelineContext, stage: PlannedStage, stageId: s
         setPromptValue(values, 'LANGUAGE_DISPLAY', session.languageDisplay);
       }
       if (session.pageShard) {
-        // D-02: the POC's rendering, kept while parity is proven.
+        // D-02: the page list itself (the POC listed seven .NET property names per page instead).
         setPromptValue(values, 'PAGE_SHARD', formatPageShard(session.pageShard));
         setPromptValue(values, 'PAGE_SHARD_LABEL', session.pageShardLabel);
         setPromptValue(values, 'SESSION_KEY', session.sessionKey);
@@ -278,12 +278,13 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
   let judgeResults: JudgeRecord[] = [];
 
   for (;;) {
+    // D-14: one pass runs every gate whose needed gates passed (cheapest first, then the read-only ones together), so
+    // a fix pass sees the blockers of all of them, not only the first gate's.
     gateResults = await runGateSet(ctx, { gateIds: sequential, stageId, specPath, evidencePath, minorGates });
-    let gateBlocked = gateResults.some((r) => !gatePassed(r));
-    if (!gateBlocked && parallel.length > 0) {
-      gateResults.push(...(await runGateSet(ctx, { gateIds: parallel, stageId, specPath, evidencePath, minorGates, concurrent: true })));
-      gateBlocked = gateResults.some((r) => !gatePassed(r));
+    if (parallel.length > 0) {
+      gateResults.push(...(await runGateSet(ctx, { gateIds: parallel, stageId, specPath, evidencePath, minorGates, concurrent: true, earlier: gateResults })));
     }
+    const gateBlocked = gateResults.some((r) => !gatePassed(r));
 
     judgeResults = [];
     if (!gateBlocked && !ctx.noJudge && failedPackages.length === 0) {
@@ -329,7 +330,8 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
     attemptNumber++;
     blockers = getBlockerFindings(await copyGateLogToWorkspace(gateResults, ctx.workspacePath), judgeResults);
     const fixBriefPath = path.join(evidencePath, `FIX-BRIEF-${fixAttempts}.md`);
-    await setContent(fixBriefPath, getFixPrompt(blockers, stageId, fixAttempts));
+    const skippedGates = gateResults.filter(gateSkipped).map((r) => ({ gate: r.gate, because: r.skippedBecause ?? [] }));
+    await setContent(fixBriefPath, getFixPrompt(blockers, stageId, fixAttempts, skippedGates));
     writeJournalEvent(ctx.runDir, 'fix', { stageId, data: { attempt: fixAttempts, blockerCount: blockers.length, gateOnly, brief: fixBriefPath } });
 
     // The last code-owning package is the session that knows the workspace best.
@@ -414,6 +416,8 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
       minor: psTruthy(getPropertyValue(g, 'minor', false)),
       findingCount: gateFindings(g).length,
       blockerCount: gateBlockerCount(g),
+      // D-14: a gate that did not run because a gate it needs did not pass.
+      ...(gateSkipped(g) ? { skipped: true, skippedBecause: getPropertyValue(g, 'skippedBecause', []) } : {}),
     })),
     judges: judgeResults.map(toJudgeSummary),
     fixAttempts,

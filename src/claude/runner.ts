@@ -91,6 +91,14 @@ export function isStubCommand(command: readonly string[]): boolean {
   return command.some((token) => /^claude-stub\.(mjs|ps1)$/i.test(path.basename(token)));
 }
 
+/**
+ * The warning callback for copySessionTranscript: silent when the session ran on a stub, which writes no transcript,
+ * so a dry run does not warn once per session about something that cannot exist.
+ */
+export function transcriptWarning(options: ClaudeCommandOptions, warn: (message: string) => void): (message: string) => void {
+  return isStubCommand(claudeCommand(options)) ? () => {} : warn;
+}
+
 /** Throws when running in CI (CI=true) and the command is not a stub. */
 export function assertClaudeAllowed(command: readonly string[], env: Env = process.env): void {
   if (/^(true|1)$/i.test(getEnvValue(env, 'CI') ?? '') && !isStubCommand(command)) throw new ClaudeInCiError(command);

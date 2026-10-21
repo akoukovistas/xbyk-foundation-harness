@@ -11,7 +11,7 @@
 // compiled stylesheet within dE00 <= 8, and the container width is within 10%. Everything qualitative
 // about likeness belongs to the runtime judge.
 //
-//   node verify/gates/design.mjs --spec <spec> --workspace <path> --out <gate.json> [--reports-dir <dir>]
+//   node gates/design.mjs --spec <spec> --workspace <path> --out <gate.json> [--reports-dir <dir>]
 //
 // `--reports-dir` reads comparer reports that already exist instead of running the comparer. It is how
 // the unit tests exercise the report handling without a browser, and how a fix session can re-read a
@@ -325,7 +325,7 @@ const checks = [
             requirement: requirementFor(ctx.spec, GATE, 'compare', 'Every archetype representative matches its design with no high-severity content or serving finding'),
             severity: severityFor(ctx.spec, GATE, 'compare'),
             evidence: shorten(blockers.map((item) => item.line), 15),
-            reproduce: `node verify/gates/design.mjs --only compare --spec <spec> --workspace ${ctx.workspace}`,
+            reproduce: `node gates/design.mjs --only compare --spec <spec> --workspace ${ctx.workspace}`,
           }),
         );
       }
@@ -408,7 +408,7 @@ const checks = [
           requirement: "Every page renders its design: its content, its length, its pictures and its scroll animations",
           severity: 'blocker',
           evidence: `${shorten(blockers, 25)}\n${where}`,
-          reproduce: `node verify/gates/design.mjs --only likeness --spec <spec> --workspace ${ctx.workspace}`,
+          reproduce: `node gates/design.mjs --only likeness --spec <spec> --workspace ${ctx.workspace}`,
         }));
       }
       if (notes.length > 0) findings.push(finding({ requirement: 'The design reference renders completely', severity: 'minor', evidence: shorten(notes, 10) }));
@@ -494,7 +494,7 @@ const checks = [
           requirement: requirementFor(ctx.spec, GATE, 'token-bar', "The compiled stylesheet carries the design's typography, palette and container width"),
           severity: severityFor(ctx.spec, GATE, 'token-bar', 'minor'),
           evidence: shorten(problems),
-          reproduce: `node verify/gates/design.mjs --only token-bar --spec <spec> --workspace ${ctx.workspace}`,
+          reproduce: `node gates/design.mjs --only token-bar --spec <spec> --workspace ${ctx.workspace}`,
         }),
       ];
     },

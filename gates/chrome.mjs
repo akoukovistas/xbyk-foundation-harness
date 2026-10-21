@@ -10,7 +10,7 @@
 //
 // Playwright comes from the workspace (its e2e suite installs it); the gate itself has no dependencies.
 //
-//   node verify/gates/chrome.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
+//   node gates/chrome.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
 
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -30,7 +30,7 @@ function report(ctx, checkId, sentence, evidence, { severity = null } = {}) {
     requirement: requirementFor(ctx.spec, GATE, checkId, sentence),
     severity: severity ?? severityFor(ctx.spec, GATE, checkId),
     evidence,
-    reproduce: `node verify/gates/chrome.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
+    reproduce: `node gates/chrome.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
   });
 }
 

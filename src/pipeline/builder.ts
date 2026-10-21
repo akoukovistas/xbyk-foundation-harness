@@ -13,7 +13,7 @@ import path from 'node:path';
 
 import { builderArguments, collectAllowedTools, reviewArguments, type Effort } from '../claude/arguments.ts';
 import { getBestPracticeUse, getClaudeProperty, getClaudeResultText, isFile, type BestPracticeUse } from '../claude/result.ts';
-import { copySessionTranscript, getClaudeRunOutcome, getClaudeVersion, invokeClaudeHeadless } from '../claude/runner.ts';
+import { copySessionTranscript, getClaudeRunOutcome, getClaudeVersion, invokeClaudeHeadless, transcriptWarning } from '../claude/runner.ts';
 import { newClaudeSessionId } from '../claude/session.ts';
 import { writeJournalEvent } from '../core/journal.ts';
 import { getPropertyValue, psDouble, psString, psTruthy, readJsonFile, writeJsonFile } from '../core/json.ts';
@@ -224,7 +224,9 @@ export async function runBuilder(ctx: PipelineContext, options: BuilderOptions):
     };
   }
 
-  const transcriptFile = sessionId ? await copySessionTranscript(evidencePath, sessionId, { warn: ctx.log.warn }) : null;
+  const transcriptFile = sessionId
+    ? await copySessionTranscript(evidencePath, sessionId, { warn: transcriptWarning({ dryRun: ctx.dryRun, command: ctx.claudeCommand }, ctx.log.warn) })
+    : null;
   const reviewCost = psDouble(getPropertyValue(bestPractice, 'review.costUsd', 0));
   const record: BuilderRecord = {
     stageId: options.stageId,

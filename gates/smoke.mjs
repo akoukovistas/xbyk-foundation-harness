@@ -5,7 +5,7 @@
 // page says about itself — its title, its declared language, its canonical link — and it checks the two
 // documents that describe the whole site, robots.txt and sitemap.xml, against the route table.
 //
-//   node verify/gates/smoke.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
+//   node gates/smoke.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
 
 import path from 'node:path';
 import { readdir, readFile } from 'node:fs/promises';
@@ -23,7 +23,7 @@ function report(ctx, checkId, sentence, evidence, { severity = null } = {}) {
     requirement: requirementFor(ctx.spec, GATE, checkId, sentence),
     severity: severity ?? severityFor(ctx.spec, GATE, checkId),
     evidence,
-    reproduce: `node verify/gates/smoke.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
+    reproduce: `node gates/smoke.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
   });
 }
 

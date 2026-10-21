@@ -57,8 +57,14 @@
           "enum": ["none", "stopped", "running"]
         },
         "parallel": {
-          "description": "Runs concurrently with the other parallel gates after the sequential ones pass.",
+          "description": "Runs concurrently with the other parallel gates, after the sequential ones.",
           "type": "boolean"
+        },
+        "needs": {
+          "description": "Gates that must pass earlier in the same gate pass for this one to run (e.g. a runtime gate needs boot, boot needs build). When one failed or was skipped, this gate is recorded as skipped, not passed. A needed gate the stage does not run constrains nothing. A parallel gate may not need another parallel gate.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "uniqueItems": true
         }
       },
       "allOf": [

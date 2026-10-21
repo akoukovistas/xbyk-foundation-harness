@@ -109,7 +109,7 @@ test('the command line recorded in the JSON names the right script for ci-xml', 
   const dir = await workspace();
   const specPath = await writeSpec(await spec());
   const { result } = await runGate({ gate: 'ci-xml', checks: passing, argv: argv(specPath, dir) });
-  assert.match(result.command, /^node verify\/gates\/ci-repo\.mjs /);
+  assert.match(result.command, /^node gates\/ci-repo\.mjs /);
 });
 
 test('acceptance lookup maps a check to its id and severity, and falls back to the sentence', async () => {

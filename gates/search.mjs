@@ -4,7 +4,7 @@
 // real — a seed term finds something, a nonsense term finds nothing rather than everything, one
 // language's index never answers another's query, and the error state is a state and not a 500.
 //
-//   node verify/gates/search.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
+//   node gates/search.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
 
 import { main, isMain, finding, requirementFor, severityFor } from './lib/gate.mjs';
 import { shorten } from './lib/fs.mjs';
@@ -23,7 +23,7 @@ function report(ctx, checkId, sentence, evidence, { severity = null } = {}) {
     requirement: requirementFor(ctx.spec, GATE, checkId, sentence),
     severity: severity ?? severityFor(ctx.spec, GATE, checkId),
     evidence,
-    reproduce: `node verify/gates/search.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
+    reproduce: `node gates/search.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
   });
 }
 

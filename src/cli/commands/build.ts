@@ -74,6 +74,9 @@ export const BUILD_USAGE = `Usage:
   --ignore-preflight           Report preflight problems instead of stopping
   --revise-brief <file>        resume only, with one green --stage: the owner's revision brief
 
+kfb resume defaults --stage, --languages, --second-channel, --profile, --max-fix-attempts and --max-run-budget-usd
+to what the run recorded in run.json; an option given to the resume wins and is recorded for the next one.
+
 Exit codes: 0 every stage green, 1 a stage is not green, 2 harness error.`;
 
 function number(value: string | undefined, name: string, min: number, max: number): number | undefined {

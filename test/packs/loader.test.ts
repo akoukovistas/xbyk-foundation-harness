@@ -73,6 +73,28 @@ test('a gate declared by two packs is rejected', async () => {
   assert.match(problems.join('\n'), /gate 'static' is declared by both kentico.core and kentico.brochure-site/);
 });
 
+test('D-14 gate needs: the core packs declare them, and the round trip to the POC manifest drops them', async () => {
+  const set = await loadPackSet();
+  assert.deepEqual(set.gates.boot.needs, ['build']);
+  assert.deepEqual(set.gates.design.needs, ['boot']);
+  assert.deepEqual(set.gates.search.needs, ['boot']);
+  assert.equal(set.gates.static.needs, undefined);
+  assert.equal(JSON.stringify(toPocManifest(set)).includes('needs'), false);
+});
+
+test('a gate needing an undeclared gate, a later gate or a parallel gate is rejected', async () => {
+  const problems = await problemsFor((p) => {
+    const gates = p['kentico.core'].gates!;
+    gates.static.needs = ['lighthouse'];
+    gates.build.needs = ['smoke'];
+    gates.chrome.needs = ['design'];
+  });
+  const text = problems.join('\n');
+  assert.match(text, /gate 'static' needs gate 'lighthouse', which no pack declares/);
+  assert.match(text, /gate 'build' needs 'smoke', which runs after it/);
+  assert.match(text, /parallel gate 'chrome' needs parallel gate 'design'/);
+});
+
 test('two building packages in one group, a missing template and a backward dependency are rejected', async () => {
   const problems = await problemsFor((p) => {
     const [first, second, third] = p['kentico.brochure-site'].stages![0].workPackages;
