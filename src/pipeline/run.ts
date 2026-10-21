@@ -17,6 +17,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { startHeartbeat, stopHeartbeat } from '../core/heartbeat.ts';
 import { getJournalEvents, roundTripTimestamp, writeJournalEvent } from '../core/journal.ts';
 import { getPropertyValue, psArray, psString, readJsonFile, writeJsonFile } from '../core/json.ts';
+import { resolveRunsRoot } from '../core/runs-root.ts';
 import { newRunId } from '../core/text.ts';
 import { loadPackSet, PACKS_DIR, REPO_ROOT } from '../packs/loader.ts';
 import type { Effort } from '../packs/types.ts';
@@ -84,8 +85,13 @@ export interface BuildOptions {
   rateLimitBackoffMinutes?: number[];
 
   // Seams (tests, and future hosts of the harness).
-  /** Where run folders are created; default <repo>/runs. */
+  /** Where run folders are created; default resolveRunsRoot() (src/core/runs-root.ts). */
   runsRoot?: string;
+  /**
+   * The run id (folder name under the runs root) instead of a fresh <timestamp>-<slug>. kfb build --detach picks it
+   * before launching so it can report the run folder at once. Ignored when a resume finds the workspace's run folder.
+   */
+  runId?: string;
   harnessRoot?: string;
   gateScriptRoot?: string;
   workspaceSide?: WorkspaceSide;
@@ -127,6 +133,8 @@ export interface BuildOutcome {
 }
 
 const PROJECT_NAME = /^[A-Z][A-Za-z0-9]{1,20}$/;
+/** A run id is a folder name: kept to characters that are safe in a path and a scheduled task name. */
+export const RUN_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 
 /** The default workspace root: C:\xbyk-builds on Windows (short paths), ~/xbyk-builds elsewhere. */
 export function defaultWorkspaceRoot(): string {
@@ -293,7 +301,14 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
     const existing = psString(workspaceInfo.runPath);
     if (existing && isDirectory(existing)) runDir = path.resolve(existing);
   }
-  if (!runDir) runDir = path.join(path.resolve(options.runsRoot ?? path.join(harnessRoot, 'runs')), newRunId(projectName, startedAt));
+  if (!runDir) {
+    if (options.runId !== undefined && !RUN_ID.test(options.runId)) throw new Error(`--run-id '${options.runId}' must be letters, digits, '.', '_' or '-' (at most 80).`);
+    const runsRoot = resolveRunsRoot({ runsRoot: options.runsRoot }).path;
+    runDir = path.join(runsRoot, options.runId ?? newRunId(projectName, startedAt));
+    if (!resume && options.runId !== undefined && existsSync(path.join(runDir, 'run-journal.jsonl'))) {
+      throw new Error(`run ${options.runId} already has a journal in ${runDir}; a new build needs a new run id.`);
+    }
+  }
   const runId = path.basename(runDir);
   await mkdir(runDir, { recursive: true });
   log.info(`Run ${runId} -> ${runDir}`);

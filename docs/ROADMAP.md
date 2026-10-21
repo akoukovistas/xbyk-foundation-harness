@@ -94,9 +94,28 @@ dry run.
 
 ## Agent-interface gaps found while drafting the plugin (2026-10-21)
 The `kentico-foundation-builder` plugin draft (KentiCopilot repo, local branch `feature/kentico-foundation-builder`)
-works around these; close them before M9:
-- `kfb build --detach` and `kfb status [--json]` (skills detach with Start-Process/nohup and read the journal today).
-- `--json` for `prepare` and `compile`.
-- A runs root outside the package (`--runs-root` or a user directory), so `npx` installs don't write into the npm cache.
-- A command to resolve brief conflicts instead of hand-editing `readiness/CONFLICTS.json`.
-- `kfb package` (handover) and `kfb generate-references` (M7).
+worked around these; closed 2026-10-22 except the last (contracts in each command's `--help`; every new or changed
+command has `--json` with `schemaVersion` and documented exit codes; the plugin's `kfb.md` and `detached-runs.md` use them):
+- ~~`kfb build --detach` and `kfb status [--json]`~~ Done: `kfb build|resume --detach [--json]` re-launches the same
+  command outside the caller's process tree and returns `{runId, runDir, logPath, recordPath, pid, ...}` at once; output
+  goes to `<runDir>/detached/<command>-<stamp>.log`, pid and exit code to `<stamp>.json`. Windows uses a one-shot
+  scheduled task (InteractiveToken, battery-proof, no time limit, deleted once the child starts), POSIX a `setsid`
+  spawn; `KFB_DETACH_LAUNCHER=spawn` is the Windows fallback. Why a scheduled task: the POC lost builds started with
+  Start-Process from a tool call when the session ended (2026-09-13, 2026-10-16) while scheduled-task launches
+  survived; a `detached: true` spawn stays in the caller's job (its parent chain is the caller's), the task's runs under
+  svchost (Task Scheduler); WMI `Win32_Process.Create` was denied on the POC machine; deleting the task registration
+  does not stop the running instance (checked on Windows 11 26200). Header of `src/cli/detach.ts`.
+  `kfb status [<runDir>|<workspace>|--latest] [--json] [--follow]` reports state (running, interrupted via heartbeat
+  staleness plus process liveness, pass, fail, error), the current stage and work packages, per-stage outcome, fix
+  attempts, gate first and last pass, judge verdicts, rate-limit waits with their resume time, notional spend and the
+  last event; `--follow` streams the journal as JSON lines until run-end or interruption (`src/status/status.ts`).
+- ~~`--json` for `prepare` and `compile`.~~ Done (`kind` `kfb-prepare` and `kfb-compile`; progress on stderr).
+- ~~A runs root outside the package.~~ Done: `--runs-root`, then `KFB_RUNS_ROOT`, then `<tool>/runs` in a git checkout,
+  else `%LOCALAPPDATA%\kfb\runs` (Windows) or `$XDG_DATA_HOME|~/.local/share/kfb/runs`; build, resume, status and
+  `tools/parity/record-node.ts` share `src/core/runs-root.ts`.
+- ~~A command to resolve brief conflicts.~~ Done: `kfb resolve --brief <dir> --conflict <id> --keep <n|text|source-id>
+  [--note] [--by] [--edited] [--json]` records `resolvedBy`, `resolvedAt`, `kept` and `note` in `readiness/CONFLICTS.json`
+  (R-11 then lists the conflict as resolved); a page copy or file conflict is applied by swapping in the alternate copy,
+  any other kept value must be edited in first and confirmed with `--edited`.
+- `kfb package` (handover) and `kfb generate-references` (M7); `kfb compile --detach` for long decomposed compiles
+  (the plugin runs compile in the foreground or asks the user to run it meanwhile).

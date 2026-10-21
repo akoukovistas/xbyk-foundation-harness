@@ -2,11 +2,13 @@
 import { readFile } from 'node:fs/promises';
 
 import { loadPackSet, PackError } from '../packs/loader.ts';
-import { compileCommand, confirmCommand, initCommand, prepareCommand, readyCommand } from './commands/brief.ts';
+import { compileCommand, confirmCommand, initCommand, prepareCommand, readyCommand, resolveCommand } from './commands/brief.ts';
 import { buildCommand } from './commands/build.ts';
+import { DETACHED_RUN_COMMAND, detachedRunCommand } from './detach.ts';
 import { doctorCommand } from './commands/doctor.ts';
 import { gateCommand } from './commands/gate.ts';
 import { modelCommand } from './commands/model.ts';
+import { statusCommand } from './commands/status.ts';
 
 export const EXIT = { ok: 0, notGreen: 1, harnessError: 2 } as const;
 
@@ -59,7 +61,7 @@ const commands: Record<string, Command> = {
     run: initCommand,
   },
   prepare: {
-    summary: 'Import a source into a brief (prepare --brief <dir> --source poc-run:<run> [--mode passthrough|decompose])',
+    summary: 'Import a source into a brief (prepare --brief <dir> --source poc-run:<run> [--mode passthrough|decompose] [--json])',
     run: prepareCommand,
   },
   model: {
@@ -70,21 +72,29 @@ const commands: Record<string, Command> = {
     summary: 'Check a brief is ready to build; writes readiness/READINESS.json + .md (ready --brief <dir>)',
     run: readyCommand,
   },
+  resolve: {
+    summary: "Settle a source conflict in a brief with the owner's choice (resolve --brief <dir> --conflict <id> --keep <n|source-id> [--note] [--json]; --help)",
+    run: resolveCommand,
+  },
   confirm: {
     summary: 'Record the owner\'s scope answer (confirm --brief <dir> --languages|--second-channel|--placeholders ...)',
     run: confirmCommand,
   },
   compile: {
-    summary: 'Turn a ready brief into stage specs and print the stage plan (compile --brief <dir> [--preview] [--dry-run] [--responses <dir>])',
+    summary: 'Turn a ready brief into stage specs and print the stage plan (compile --brief <dir> [--preview] [--dry-run] [--responses <dir>] [--json])',
     run: compileCommand,
   },
   build: {
-    summary: 'Build a foundation project from prepared stage inputs or a ready brief (build --inputs <path>|--brief <dir> [--project <Name>]; --help)',
+    summary: 'Build a foundation project from prepared stage inputs or a ready brief (build --inputs <path>|--brief <dir> [--project <Name>] [--detach [--json]]; --help)',
     run: (args) => buildCommand('build', args),
   },
   resume: {
-    summary: 'Continue an interrupted build in its workspace, or revise a green stage (resume <workspace>; --help)',
+    summary: 'Continue an interrupted build in its workspace, or revise a green stage (resume <workspace> [--detach [--json]]; --help)',
     run: (args) => buildCommand('resume', args),
+  },
+  status: {
+    summary: 'Summarise a run: state, stage, gates, judges, fixes, rate-limit waits, spend (status [<runDir>|<workspace>|--latest] [--json] [--follow]; --help)',
+    run: (args) => statusCommand(args),
   },
   gate: {
     summary: 'Run the active stage gates in a workspace as the build does (gate --workspace <dir> [--gate <id,...>] [--json]; --help)',
@@ -106,7 +116,7 @@ const commands: Record<string, Command> = {
 export function usage(): string {
   const width = Math.max(...Object.keys(commands).map((name) => name.length));
   const lines = Object.entries(commands).map(([name, command]) => `  ${name.padEnd(width)}  ${command.summary}`);
-  return ['Usage: kfb <command> [options]', '', 'Commands:', ...lines, '', 'Exit codes: 0 ok, 1 a stage is not green, 2 harness error.'].join('\n');
+  return ['Usage: kfb <command> [options]', '', 'Commands:', ...lines, '', 'Exit codes: 0 ok, 1 a stage is not green (or the brief is not ready, or a refusal), 2 harness or usage error.', "Each command's --help states its output contract and exit codes."].join('\n');
 }
 
 export async function main(argv: string[]): Promise<number> {
@@ -116,6 +126,8 @@ export async function main(argv: string[]): Promise<number> {
     return EXIT.ok;
   }
   if (name === '--version' || name === '-v') return commands.version.run(rest);
+  // The launcher side of build/resume --detach; not a user command, so not in the usage.
+  if (name === DETACHED_RUN_COMMAND) return detachedRunCommand(rest);
   const command = commands[name];
   if (!command) {
     console.error(`kfb: unknown command '${name}'\n\n${usage()}`);

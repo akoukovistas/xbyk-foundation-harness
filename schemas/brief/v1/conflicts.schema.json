@@ -17,7 +17,11 @@
           "where": { "type": "string" },
           "options": { "type": "array", "items": { "type": "string" } },
           "resolved": { "type": "boolean" },
-          "resolution": { "type": "string" }
+          "resolution": { "type": "string" },
+          "resolvedBy": { "type": "string", "description": "kfb resolve --by, default '<OS user> via kfb resolve'" },
+          "resolvedAt": { "type": "string" },
+          "kept": { "type": "integer", "minimum": 1, "description": "kfb resolve: the 1-based option kept" },
+          "note": { "type": "string" }
         }
       }
     }
