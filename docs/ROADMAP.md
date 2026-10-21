@@ -32,7 +32,7 @@ later without changing the core.
 | M2 | Core libraries: templates, spec, Claude runner and result classification, journal and resume, pack loader | Ported tests green on both OSes | done (375 tests, Windows): Claude runner + Node stub; builder and judge argv equal the POC goldens |
 | M3 | Pipeline, Node Claude stub, judges, fix loop, checkpoint, resume, revise, report | Stub parity with the POC | done 2026-10-20: all five scenarios equal end to end on Windows |
 | M4 | Provisioning (step 01), PowerShell gates ported to Node, SQL adapter, workspace tools | Real $0 dry run on both OSes; gate replay matches | Windows done: real $0 dry runs, integration test, T2 replay (13/13 gates equal on koukovistas, parity/reports/t2-koukovistas-2026-10-20.md); left: macOS |
-| M5 | Real parity runs on koukovistas | Parity report committed | |
+| M5 | Real parity runs on koukovistas | Parity report committed | done 2026-10-21: owner accepted R2 (6/7; harness at parity, red outcome = builder variance on one page), parity/reports/r2-koukovistas-2026-10-21.md |
 | M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | |
 | M7 | Figma, codebase and notes inputs; reference generator | A Figma-only brief reaches a green stage 02 | |
 | M8 | PowerShell-free workspace tools; real macOS run | Green stage 02 on a Mac | |
@@ -67,6 +67,7 @@ real-run parity for stages 04-06.
 - A sample of the Content Modeling MCP output; the canonical feedback MCP URL.
 
 ## Port follow-ups found during parity (fix after real-run parity, M5)
+- D-14 (owner decision 2026-10-21): a gate pass collects the blockers of every gate that can run (site gates only when the build passes) and hands them all to one fix pass, instead of stopping at the first blocker. In R2 the POC-style order spent both fix passes on e2e-lint and ci-store before the design gate ran.
 - D-02: switch page shards to the correct page list and re-record the affected goldens (POC #7).
 - Static gate: skip `claude-local-artifacts/` and gitignored paths (POC #11); a pinned-file edit, record it in provenance.
 - Preflight / `kfb doctor`: blocker when `vendor/design-validation/node_modules/playwright` or Chromium is missing (POC #11).
