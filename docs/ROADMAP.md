@@ -68,6 +68,7 @@ real-run parity for stages 04-06.
 
 ## Port follow-ups found during parity (fix after real-run parity, M5)
 - D-14 (owner decision 2026-10-21): a gate pass collects the blockers of every gate that can run (site gates only when the build passes) and hands them all to one fix pass, instead of stopping at the first blocker. In R2 the POC-style order spent both fix passes on e2e-lint and ci-store before the design gate ran.
+- D-15: record the selected stages in run.json and default a resume to them (a resume of a `--stage 02` build started stage 05; POC #9 item 9). Also stop a resume from rewriting run.json's createdAt (#9 item 8).
 - D-02: switch page shards to the correct page list and re-record the affected goldens (POC #7).
 - Static gate: skip `claude-local-artifacts/` and gitignored paths (POC #11); a pinned-file edit, record it in provenance.
 - Preflight / `kfb doctor`: blocker when `vendor/design-validation/node_modules/playwright` or Chromium is missing (POC #11).
