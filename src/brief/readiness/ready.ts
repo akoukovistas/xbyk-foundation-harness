@@ -21,6 +21,8 @@ export const MAX_ARCHETYPES = 8;
 export const MAX_DOC_LINES = 1200;
 export const MAX_ASSET_BYTES = 300 * 1024 * 1024;
 export const MIN_COLOURS = 8;
+/** Written by kfb model (src/brief/model/run.ts MODEL_FILES.gate). */
+export const MODEL_GATE_PATH = 'content-model/MODEL-GATE.json';
 
 const confirmCommand = (dir: string) => `kfb confirm --brief "${dir}"`;
 
@@ -69,6 +71,35 @@ function checkFollowUps(f: Findings, brief: LoadedBrief): void {
         f.info('R-10', `source ${source.id}: ${followUp.reason}${refs}`);
       }
     }
+  }
+}
+
+/**
+ * content-model/MODEL-GATE.json, as kfb model writes it: trusted only for the model it judged (its modelSha256). A
+ * failed gate blocks on what R-01 does not already report: no content type, or repeating page families no type covers.
+ */
+async function checkModelGate(f: Findings, brief: LoadedBrief, dir: string): Promise<void> {
+  const gateFile = briefPath(dir, MODEL_GATE_PATH);
+  const modelFile = briefPath(dir, BRIEF_PATHS.model);
+  if (brief.model === undefined || !isFile(gateFile) || !isFile(modelFile)) return;
+  const gate = await readJson<{ passed?: boolean; converged?: boolean; contentTypes?: number; unmappedFamilies?: string[]; modelSha256?: string; passes?: number }>(gateFile).catch(() => undefined);
+  if (!gate) return;
+  const verify = `kfb model --brief "${dir}" --verify-only`;
+  if (gate.modelSha256 !== await hashFile(modelFile)) {
+    f.info('R-04', `${MODEL_GATE_PATH} judged an earlier model; ${verify} checks the current one`, MODEL_GATE_PATH);
+    return;
+  }
+  const unmapped = gate.unmappedFamilies ?? [];
+  if (unmapped.length > 0) {
+    f.blocker('R-04', `no content type mentions these repeating page families: ${unmapped.join(', ')} (MODEL-GATE)`, BRIEF_PATHS.model,
+      `map each family to a content type or list it in exclusions[], then ${verify}; or run kfb model again`);
+  }
+  if ((gate.contentTypes ?? 0) < 1) f.blocker('R-04', 'the content model has no content type (MODEL-GATE)', BRIEF_PATHS.model);
+  if (gate.passed && gate.converged === false) {
+    f.warning('R-04', `the model gate passed, but the verifier still asked for revision when kfb model froze the model after ${gate.passes ?? '?'} pass(es)`, MODEL_GATE_PATH,
+      'review content-model/OVERVIEW.html and the verifier findings in compiled/model-run/content-model/responses/verifier-latest.json');
+  } else if (gate.passed) {
+    f.info('R-04', `the content model passed its MODEL-GATE (${gate.contentTypes} content type(s))`, MODEL_GATE_PATH);
   }
 }
 
@@ -286,14 +317,15 @@ async function checkSections(f: Findings, brief: LoadedBrief, notes: Partial<Rec
     f.blocker('R-02', `design/reference/${page} references assets/${asset}, which is neither in ASSET-MANIFEST.json nor on disk`, `design/reference/${page}`);
   }
 
-  // ---- R-04 content model presence (the MODEL-GATE port is M6 part 2)
+  // ---- R-04 content model presence, and the MODEL-GATE kfb model recorded for exactly this model
   const modelFollowUp = (brief.sources?.sources ?? []).some((s) => (s.followUps ?? []).some((x) => x.step === 'model' && !x.done));
   if (brief.model === undefined && !brief.problems.some((p) => p.file === BRIEF_PATHS.model) && !modelFollowUp) {
-    f.blocker('R-04', 'no content model (content-model/model.json); kfb model (M6 part 2) proposes one', BRIEF_PATHS.model);
+    f.blocker('R-04', 'no content model (content-model/model.json); kfb model proposes one', BRIEF_PATHS.model, `kfb model --brief "${dir}"`);
   }
   const docs = (await listFilesRecursive(briefPath(dir, BRIEF_PATHS.modelDocs))).filter((d) => d.endsWith('.md'));
   if (docs.length === 0) f.warning('R-04', 'no content-model documents (content-model/docs/*.md): the builder and the judge get no written model', BRIEF_PATHS.modelDocs);
-  notes['R-04'] = 'presence only; coverage per archetype (MODEL-GATE) is M6 part 2';
+  await checkModelGate(f, brief, dir);
+  notes['R-04'] = 'presence, and the MODEL-GATE of kfb model when it judged the current model; family coverage of a supplied model is checked by kfb model --verify-only';
 
   // ---- R-05 design coverage
   const usedArchetypes = [...new Set(routes.filter((r) => !r.container).map((r) => r.archetype))];

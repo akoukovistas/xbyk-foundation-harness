@@ -1,0 +1,35 @@
+{
+  "name": "design-content-model",
+  "version": "3.0.0",
+  "officialSources": [
+    "https://docs.kentico.com/guides/architecture/content-modeling",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/content-modeling-business-requirements",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/content-modeling-process",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/store-content",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/store-files",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/model-taxonomies",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/design-website-content",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/design-page-based-content-model",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/design-atomic-content-model",
+    "https://docs.kentico.com/guides/architecture/content-modeling/content-modeling-guide/general-content-modeling-recommendations"
+  ],
+  "selectorPolicy": {
+    "reusableDataType": "contentitemreference",
+    "reusableComponent": "Combined content selector",
+    "pageDataType": "webpages",
+    "pageComponent": "Page selector"
+  },
+  "workflowPolicy": {
+    "allowedModes": ["greenfield", "reconstruction", "migration"],
+    "reviewLevels": ["implementation-summary", "prototype-validation", "technical-contract"],
+    "stageStatuses": ["pending", "in-progress", "completed", "failed", "blocked"],
+    "reviewStatuses": ["pending", "confirmed", "changes-requested", "assumed", "not-required"],
+    "requireExplicitTimeoutFailure": true,
+    "requireHydrationPlan": true,
+    "requirePrototypeBeforePopulation": true,
+    "requireAgentReviewLoop": true,
+    "requireHtmlReviewForLargeModels": true,
+    "maximumReviewPasses": 3
+  }
+}

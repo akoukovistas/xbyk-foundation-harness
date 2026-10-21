@@ -4,7 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { loadPackSet, PackError } from '../packs/loader.ts';
 import { compileCommand, confirmCommand, initCommand, prepareCommand, readyCommand } from './commands/brief.ts';
 import { buildCommand } from './commands/build.ts';
+import { doctorCommand } from './commands/doctor.ts';
 import { gateCommand } from './commands/gate.ts';
+import { modelCommand } from './commands/model.ts';
 
 export const EXIT = { ok: 0, notGreen: 1, harnessError: 2 } as const;
 
@@ -48,6 +50,10 @@ async function packsCommand(args: string[]): Promise<number> {
 }
 
 const commands: Record<string, Command> = {
+  doctor: {
+    summary: 'Check this machine is ready for kfb; --fix installs plugins, MCP servers and Playwright safely (doctor [--fix] [--probe] [--json]; --help)',
+    run: doctorCommand,
+  },
   init: {
     summary: 'Start an empty foundation brief (init <dir> --brand <name> --prefix <Prefix> [--source-url <url>])',
     run: initCommand,
@@ -55,6 +61,10 @@ const commands: Record<string, Command> = {
   prepare: {
     summary: 'Import a source into a brief (prepare --brief <dir> --source poc-run:<run> [--mode passthrough|decompose])',
     run: prepareCommand,
+  },
+  model: {
+    summary: 'Propose or verify the content model of a brief with the P2 modeler/verifier (model --brief <dir> [--verify-only] [--dry-run] [--json]; --help)',
+    run: modelCommand,
   },
   ready: {
     summary: 'Check a brief is ready to build; writes readiness/READINESS.json + .md (ready --brief <dir>)',

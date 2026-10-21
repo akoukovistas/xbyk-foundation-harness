@@ -5,7 +5,7 @@ export const CHECKS = [
   { id: 'R-01', name: 'every brief document and compiled stage spec matches its schema; the content model passes the validator rules' },
   { id: 'R-02', name: 'no dangling reference (routes, content, design files, assets, navigation)' },
   { id: 'R-03', name: 'identity: prefix, brand, route keys, paths, archetypes and cultures are coherent' },
-  { id: 'R-04', name: 'the content model is present (full MODEL-GATE coverage per archetype: M6 part 2)' },
+  { id: 'R-04', name: 'the content model is present and, when kfb model judged it, passed its MODEL-GATE (every repeating page family has a type)' },
   { id: 'R-05', name: 'design coverage: every archetype has a reference; tokens meet the minimums' },
   { id: 'R-06', name: 'content coverage: every route has its copy in every culture it is built in' },
   { id: 'R-07', name: 'no placeholder copy (lorem ipsum, design-tool defaults, [TBD], example addresses, 555 numbers, identical bodies)' },
