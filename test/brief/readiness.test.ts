@@ -13,11 +13,10 @@ import type { ReadinessReport } from '../../src/brief/types.ts';
 import { MINIMAL_MODEL, makeDemoRun, readJsonFile, tempDir, writeJsonFile } from './helpers.ts';
 
 /** A decomposed demo brief whose only R-07 findings are the demo's own placeholder contact details. */
-async function decomposedBrief(t: Parameters<typeof tempDir>[0], options: { model?: boolean; confirm?: boolean } = {}): Promise<string> {
+async function decomposedBrief(t: Parameters<typeof tempDir>[0], options: { model?: boolean } = {}): Promise<string> {
   const root = await tempDir(t);
   const brief = path.join(root, 'brief');
   await prepareBrief(brief, { source: `poc-run:${await makeDemoRun(root, { model: options.model === false ? undefined : MINIMAL_MODEL, tokens: true })}`, mode: 'decompose' });
-  if (options.confirm !== false) await confirmScope(brief, { contentRights: 'confirmed' });
   return brief;
 }
 
@@ -172,24 +171,24 @@ test('R-07: placeholders block until the owner accepts them, then they warn', as
 });
 
 test('R-08: unconfirmed scope is the owner\'s decision; a hand-edited confirmation blocks', async (t) => {
-  const brief = await decomposedBrief(t, { confirm: false });
+  const brief = await decomposedBrief(t);
   await edit(path.join(brief, 'scope', 'scope.json'), (d) => {
     d.languages = { decision: 'unconfirmed', requested: [], detected: ['cs-CZ'] };
     d.secondChannel = { decision: 'unconfirmed', candidates: ['https://shop.example.org'] };
   });
   const decide = of((await runReadiness(brief)).report, 'R-08').filter((f) => f.group === 'decide');
-  assert.deepEqual(decide.map((f) => f.message.split(':')[0]), ['Languages', 'Second channel (stage 04)', 'Content rights']);
+  assert.deepEqual(decide.map((f) => f.message.split(':')[0]), ['Languages', 'Second channel (stage 04)']);
   assert.match(decide[0].message, /cs-CZ/);
   assert.match(decide[0].answer!, /kfb confirm --brief ".*" --languages/);
   assert.match(decide[1].message, /shop\.example\.org/);
   await edit(path.join(brief, 'scope', 'scope.json'), (d) => {
     d.languages = { decision: 'none-detected', requested: [] };
     d.secondChannel = { decision: 'none', decidedBy: 'nothing-detected' };
-    d.contentRights = { decision: 'confirmed' };
+    d.placeholderPolicy = 'accept';
   });
   const report = (await runReadiness(brief)).report;
   assert.equal(of(report, 'R-08').filter((f) => f.group === 'decide').length, 0);
-  assert.match(of(report, 'R-08', 'blocker')[0].message, /contentRights is confirmed, but confirmations\[\] has no record/);
+  assert.match(of(report, 'R-08', 'blocker')[0].message, /placeholderPolicy is accept, but confirmations\[\] has no record/);
 });
 
 test('R-09: more than eight archetypes and an oversized document set warn', async (t) => {
@@ -222,7 +221,7 @@ test('R-11: an unresolved conflict is a decision; a resolved one is noted', asyn
 
 test('precompiled: a disabled stage cannot block, and every finding names its stage', async (t) => {
   const { brief } = await precompiledBrief(t, { disabledStage: true });
-  await confirmScope(brief, { contentRights: 'confirmed', placeholders: 'accept' });
+  await confirmScope(brief, { placeholders: 'accept' });
   const { report } = await runReadiness(brief);
   assert.equal(report.counts.blockers, 0);
   assert.ok(report.findings.some((f) => f.where === 'compiled/stages/03-localization' && f.severity === 'warning' && /\(stage disabled\)/.test(f.message)));
@@ -234,7 +233,7 @@ test('a verdict is current only for the exact brief it was made for', async (t) 
   assert.match((await currentReadiness(brief)).reason!, /no readiness verdict yet/);
   await runReadiness(brief);
   assert.match((await currentReadiness(brief)).reason!, /is not-ready/);
-  await confirmScope(brief, { contentRights: 'confirmed', placeholders: 'accept' });
+  await confirmScope(brief, { placeholders: 'accept' });
   assert.match((await currentReadiness(brief)).reason!, /stale/);
   await runReadiness(brief);
   assert.deepEqual(await currentReadiness(brief), { ok: true, verdict: 'ready-with-warnings' });

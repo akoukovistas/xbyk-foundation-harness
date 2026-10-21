@@ -9,7 +9,7 @@ export const CHECKS = [
   { id: 'R-05', name: 'design coverage: every archetype has a reference; tokens meet the minimums' },
   { id: 'R-06', name: 'content coverage: every route has its copy in every culture it is built in' },
   { id: 'R-07', name: 'no placeholder copy (lorem ipsum, design-tool defaults, [TBD], example addresses, 555 numbers, identical bodies)' },
-  { id: 'R-08', name: 'scope is confirmed by the owner (languages, second channel, content rights)' },
+  { id: 'R-08', name: 'scope is confirmed by the owner (languages, second channel)' },
   { id: 'R-09', name: 'budgets: archetypes, judge document lines, asset bytes' },
   { id: 'R-10', name: 'low-confidence provenance' },
   { id: 'R-11', name: 'no unresolved conflict between sources' },

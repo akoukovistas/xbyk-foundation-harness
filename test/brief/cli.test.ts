@@ -28,12 +28,12 @@ test('kfb init / prepare / ready / confirm / compile through the dispatcher, wit
 
   const notReady = await quiet(() => main(['ready', '--brief', brief]));
   assert.equal(notReady.value, 1);
-  assert.match(notReady.out, /Readiness: not-ready[\s\S]*DECIDE  \[R-08\] Content rights/);
+  assert.match(notReady.out, /Readiness: not-ready[\s\S]*BLOCKER \[R-07\] placeholder copy/);
   assert.equal((await quiet(() => main(['compile', '--brief', brief]))).value, 1);
 
-  const confirmed = await quiet(() => main(['confirm', '--brief', brief, '--content-rights', 'confirmed', '--placeholders', 'accept', '--note', 'owner, 2026-10-20']));
+  const confirmed = await quiet(() => main(['confirm', '--brief', brief, '--placeholders', 'accept', '--note', 'owner, 2026-10-20']));
   assert.equal(confirmed.value, 0);
-  assert.match(confirmed.out, /Recorded: contentRights = confirmed\nRecorded: placeholders = accept/);
+  assert.match(confirmed.out, /Recorded: placeholders = accept/);
   assert.equal((await quiet(() => main(['confirm', '--brief', brief, '--second-channel', 'elsewhere']))).value, 2);
 
   const ready = await quiet(() => main(['ready', '--brief', brief, '--json']));
@@ -61,7 +61,7 @@ test('kfb build --brief resolves to the compiled stages with the brief\'s projec
   assert.equal(refused.value, 2);
   assert.match(refused.err, /no readiness verdict yet/);
 
-  await quiet(() => main(['confirm', '--brief', brief, '--content-rights', 'confirmed', '--placeholders', 'accept', '--languages', 'cs-CZ', '--second-channel', 'regional']));
+  await quiet(() => main(['confirm', '--brief', brief, '--placeholders', 'accept', '--languages', 'cs-CZ', '--second-channel', 'regional']));
   await quiet(() => main(['ready', '--brief', brief]));
   const options = await resolveBriefBuildOptions({ ...parseBuildArguments('build', ['--brief', brief, '--dry-run']), briefDir: brief });
   assert.equal(options.buildResourcesPath, path.join(path.resolve(brief), 'compiled', 'stages'));

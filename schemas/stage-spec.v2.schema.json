@@ -206,7 +206,7 @@
       "required": ["routeKey", "archetype", "channel", "pageType", "inSitemap", "container", "variants"],
       "properties": {
         "routeKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/_-]*$", "description": "Stable identity across channels and languages (SEORouteKey)" },
-        "archetype": { "type": "string", "enum": ["home", "inner", "listing", "detail", "person", "article", "event", "location", "search", "container"] },
+        "archetype": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Core archetypes (home, inner, listing, detail, person, article, event, location, search, container) or one a pack declares" },
         "channel": { "type": "string" },
         "pageType": { "type": "string", "description": "Page content type code name" },
         "template": { "type": "string" },
@@ -253,7 +253,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^A-[0-9]{2}[a-z]?-[0-9]{2}$" },
         "text": { "type": "string", "minLength": 10 },
-        "gate": { "type": "string", "enum": ["static", "build", "codegen", "unit", "e2e-lint", "ci-store", "ci-xml", "boot", "smoke", "e2e", "a11y", "design", "search", "judge", "runtime-judge"] },
+        "gate": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "A gate id from the loaded pack set, or judge / runtime-judge; checked against the packs at load time" },
         "check": { "type": "string", "description": "Machine-readable expression for deterministic gates, e.g. pageItemCount(AcmeWeb)==23" },
         "severity": { "type": "string", "enum": ["blocker", "minor"] }
       }

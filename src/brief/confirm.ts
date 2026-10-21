@@ -12,10 +12,10 @@ const CULTURE = /^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$/;
 export interface ConfirmOptions {
   /** Cultures to build besides the primary one, or ['none'] for none. */
   languages?: string[];
-  /** none | regional | <url> */
+  /** none | regional | brief | <url> */
   secondChannel?: string;
-  /** Only 'confirmed' is an answer. */
-  contentRights?: string;
+  /** The owner's description of the second channel, required with secondChannel 'brief' (POC -SecondChannelBrief). */
+  secondChannelBrief?: string;
   /** Only 'accept' is an answer: build with copy readiness flags as placeholder. */
   placeholders?: string;
   note?: string;
@@ -61,18 +61,16 @@ export async function confirmScope(dir: string, options: ConfirmOptions): Promis
     const candidates = scope.secondChannel?.candidates ?? [];
     if (value === 'none' || value === 'regional') {
       scope.secondChannel = { decision: value, candidates, decidedBy: 'kfb-confirm' };
+    } else if (value === 'brief') {
+      const brief = options.secondChannelBrief?.trim();
+      if (!brief) throw new BriefError("--second-channel brief needs the owner's description (--second-channel-brief)");
+      scope.secondChannel = { decision: 'brief', brief, candidates, decidedBy: 'kfb-confirm' };
     } else if (/^https?:\/\//i.test(value) && isAbsoluteUrl(value)) {
       scope.secondChannel = { decision: 'detected', url: value, candidates, decidedBy: 'kfb-confirm' };
     } else {
-      throw new BriefError(`--second-channel must be none, regional or a URL (got '${value}')`);
+      throw new BriefError(`--second-channel must be none, regional, brief or a URL (got '${value}')`);
     }
     record('secondChannel', value);
-  }
-
-  if (options.contentRights !== undefined) {
-    if (options.contentRights !== 'confirmed') throw new BriefError(`--content-rights takes 'confirmed' (got '${options.contentRights}'); without the owner's confirmation leave it unconfirmed`);
-    scope.contentRights = { decision: 'confirmed', ...(note ? { note } : {}), decidedBy: 'kfb-confirm' };
-    record('contentRights', 'confirmed');
   }
 
   if (options.placeholders !== undefined) {
@@ -81,7 +79,7 @@ export async function confirmScope(dir: string, options: ConfirmOptions): Promis
     record('placeholders', 'accept');
   }
 
-  if (added.length === 0) throw new BriefError('nothing to confirm: pass --languages, --second-channel, --content-rights or --placeholders');
+  if (added.length === 0) throw new BriefError('nothing to confirm: pass --languages, --second-channel or --placeholders');
   scope.confirmations.push(...added);
   await writeJson(scopeFile, scope);
   return added;
