@@ -33,17 +33,18 @@ describe('Split-PageShard', () => {
     assert.equal(splitPageShard({ routes: ['news', 'news/a'].map(route) }, 3).length, 1);
   });
 
-  it('lists each page with its path, design file and source', () => {
+  it('lists each page with its path, design file and source (the default since D-02)', () => {
     // The POC's test passes a PSCustomObject, whose variants it lists; see the next test for what its pipeline does.
+    assert.equal(formatPageShard([route('about/team')]), formatPageShard([route('about/team')], { pocHashtableVariants: false }));
     assert.equal(
-      formatPageShard([route('about/team')], { pocHashtableVariants: false }),
+      formatPageShard([route('about/team')]),
       '- `about/team` (en-US) at `/about/team`, design `build_resources/html_design/design/team.html`, source https://example.org/about/team',
     );
   });
 
   // Port-specific.
-  it('reproduces the POC pipeline, which lists a hashtable\'s .NET properties instead of the variants', () => {
-    const lines = formatPageShard([route('home')]).split('\n');
+  it('reproduces the POC pipeline on request, which lists a hashtable\'s .NET properties instead of the variants (D-02, parity)', () => {
+    const lines = formatPageShard([route('home')], { pocHashtableVariants: true }).split('\n');
     assert.deepEqual(lines.map((l) => /\((\w+)\)/.exec(l)?.[1]), ['Count', 'IsFixedSize', 'IsReadOnly', 'IsSynchronized', 'Keys', 'Values', 'SyncRoot']);
     assert.equal(lines[0], '- `home` (Count) at ``, design `build_resources/html_design/(none)`, source -');
   });

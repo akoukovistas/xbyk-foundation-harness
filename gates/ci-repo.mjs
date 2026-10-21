@@ -4,7 +4,7 @@
 // and it is the gate that catches the failures a 200 cannot see: a missing route key, a duplicated URL
 // path, a page in the wrong place in the tree, a widget holding page copy, reuse that is really a copy.
 //
-//   node verify/gates/ci-repo.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
+//   node gates/ci-repo.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
 //                                 [--only <check>] [--log <path>]
 
 import { execFileSync } from 'node:child_process';
@@ -79,7 +79,7 @@ function report(ctx, checkId, sentence, evidence, { severity = null, reproduce =
     requirement: requirementFor(ctx.spec, GATE, checkId, sentence),
     severity: severity ?? severityFor(ctx.spec, GATE, checkId),
     evidence,
-    reproduce: reproduce ?? `node verify/gates/ci-repo.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
+    reproduce: reproduce ?? `node gates/ci-repo.mjs --only ${checkId} --spec <spec> --workspace <workspace>`,
   });
 }
 

@@ -188,6 +188,83 @@ function harnessCommit(harnessRoot: string): string | null {
 
 const stageNumberOf = (name: string) => name.split('-')[0];
 
+/** runs/<runId>/run.json: who the run is for and the scope it was started with (D-15). */
+export interface RunRecord {
+  runId: string;
+  targetUrl: null;
+  sourcePath: null;
+  adapter: string;
+  projectName: string;
+  brand: string;
+  primaryLanguage: string;
+  languages: string[];
+  adminLanguage: string | null;
+  xperienceVersion: string;
+  dryRun: boolean;
+  profile: string | null;
+  /** The stages the build was asked for; null for every stage. */
+  stages: string[] | null;
+  secondChannel: string | null;
+  /** The --max-fix-attempts override; null for each stage's own. */
+  maxFixAttempts: number | null;
+  /** The --max-run-budget-usd override; null for the pack set's cap. */
+  maxRunBudgetUsd: number | null;
+  createdAt: string;
+  /** Every resume of the run, in order. */
+  resumedAt?: string[];
+}
+
+/** The run.json of a run folder, or null when there is none or it cannot be read. */
+export async function readRunRecord(runDir: string): Promise<Partial<RunRecord> | null> {
+  const record = await readJsonFile(path.join(runDir, 'run.json')).catch(() => null);
+  return record && typeof record === 'object' && !Array.isArray(record) ? (record as Partial<RunRecord>) : null;
+}
+
+export interface RunScope {
+  /** The stages this call runs (undefined: every stage). */
+  stages?: string[];
+  /** The stages run.json keeps for the next resume: a revision's one stage is a one-off and does not replace them. */
+  recordedStages?: string[];
+  languages?: string[];
+  secondChannel?: string;
+  profile?: string;
+  maxFixAttempts?: number;
+  maxRunBudgetUsd?: number;
+  /** What came from the recorded run rather than this call, for the log. */
+  fromRecord: string[];
+}
+
+/**
+ * D-15: the scope of this call. A fresh build takes its options; a resume takes each option it was given and falls
+ * back to what run.json recorded for the rest. A revision (--revise-brief) names its one stage explicitly.
+ */
+export function resolveRunScope(options: BuildOptions, previous: Partial<RunRecord> | null): RunScope {
+  const fromRecord: string[] = [];
+  const pick = <T>(given: T | undefined, recorded: T | undefined, label: string): T | undefined => {
+    if (given !== undefined) return given;
+    if (recorded === undefined) return undefined;
+    fromRecord.push(label);
+    return recorded;
+  };
+  const strings = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : undefined);
+  const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
+  const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
+  const recordedStages = strings(previous?.stages);
+  const stages = options.reviseBriefPath
+    ? options.stages
+    : pick(options.stages, recordedStages?.length ? recordedStages : undefined, `stages ${(recordedStages ?? []).join(', ')}`);
+  return {
+    stages,
+    recordedStages: options.reviseBriefPath ? recordedStages : stages,
+    languages: pick(options.languages, strings(previous?.languages), 'languages'),
+    secondChannel: pick(options.secondChannel, text(previous?.secondChannel), 'second channel'),
+    profile: pick(options.profile, text(previous?.profile), 'profile'),
+    maxFixAttempts: pick(options.maxFixAttempts, number(previous?.maxFixAttempts), 'fix attempts'),
+    maxRunBudgetUsd: pick(options.maxRunBudgetUsd, number(previous?.maxRunBudgetUsd), 'run budget'),
+    fromRecord,
+  };
+}
+
 /** build.ps1 -BuildResourcesPath / -Resume. Never throws for what the run did; a harness error is exit code 2. */
 export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   const log = options.log ?? consoleLogger;
@@ -207,11 +284,27 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   }
   if (!PROJECT_NAME.test(projectName)) throw new Error(`--project '${projectName}' must be PascalCase, 2-21 letters or digits.`);
 
+  let runDir: string | null = null;
+  if (workspaceInfo) {
+    const existing = psString(workspaceInfo.runPath);
+    if (existing && isDirectory(existing)) runDir = path.resolve(existing);
+  }
+  if (!runDir) runDir = path.join(path.resolve(options.runsRoot ?? path.join(harnessRoot, 'runs')), newRunId(projectName, startedAt));
+  const runId = path.basename(runDir);
+  await mkdir(runDir, { recursive: true });
+  log.info(`Run ${runId} -> ${runDir}`);
+
+  // D-15: a resume defaults to the scope the run recorded (a resume of a `--stage 02` build started stage 05 in R2);
+  // an option given on this call wins and becomes the run's scope from here on.
+  const previous = resume ? await readRunRecord(runDir) : null;
+  const scope = resolveRunScope(options, previous);
+  if (previous && scope.fromRecord.length > 0) log.info(`Resuming with the run's recorded ${scope.fromRecord.join(', ')}`);
+
   // A resumed run answers to the workspace it created, not to this call's defaults (etasite build 2 resumed without
   // its languages, skipped stage 03 and rewrote run.json with none).
   let brand = options.brand;
   let primaryLanguage = options.primaryLanguage;
-  let languages = options.languages;
+  let languages = scope.languages;
   let adminLanguage = options.adminLanguage;
   if (workspaceInfo) {
     if (brand === undefined && workspaceInfo.brand) brand = psString(workspaceInfo.brand);
@@ -229,16 +322,6 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   const licenseFile = options.licenseFile ?? process.env.XBYK_LICENSE_FILE ?? '';
   const dryRun = options.dryRun ?? false;
 
-  let runDir: string | null = null;
-  if (workspaceInfo) {
-    const existing = psString(workspaceInfo.runPath);
-    if (existing && isDirectory(existing)) runDir = path.resolve(existing);
-  }
-  if (!runDir) runDir = path.join(path.resolve(options.runsRoot ?? path.join(harnessRoot, 'runs')), newRunId(projectName, startedAt));
-  const runId = path.basename(runDir);
-  await mkdir(runDir, { recursive: true });
-  log.info(`Run ${runId} -> ${runDir}`);
-
   const parameterSet = resume ? 'Resume' : 'FromBuildResources';
   await writeJsonFile(path.join(runDir, 'run.json'), {
     runId,
@@ -252,9 +335,16 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
     adminLanguage: adminLanguage ?? null,
     xperienceVersion,
     dryRun,
-    profile: options.profile ?? null,
-    createdAt: roundTripTimestamp(startedAt),
-  });
+    profile: scope.profile ?? null,
+    // D-15: what a resume defaults to.
+    stages: scope.recordedStages ?? null,
+    secondChannel: scope.secondChannel ?? null,
+    maxFixAttempts: scope.maxFixAttempts ?? null,
+    maxRunBudgetUsd: scope.maxRunBudgetUsd ?? null,
+    // A resume never moves the run's start; it adds when it resumed.
+    createdAt: typeof previous?.createdAt === 'string' ? previous.createdAt : roundTripTimestamp(startedAt),
+    ...(resume ? { resumedAt: [...(Array.isArray(previous?.resumedAt) ? previous.resumedAt : []), roundTripTimestamp(startedAt)] } : {}),
+  } satisfies RunRecord);
   writeJournalEvent(runDir, 'run-start', { data: { runId, projectName, dryRun, parameterSet } });
   if (options.heartbeat !== false) startHeartbeat(runDir, { label: runId });
 
@@ -263,7 +353,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   let pipelineResult: PipelineResult | null = null;
   let environment: EnvironmentRecord | null = null;
   let workspacePath: string | null = null;
-  let maxRunBudgetUsd = options.maxRunBudgetUsd ?? DEFAULT_RUN_BUDGET_USD;
+  let maxRunBudgetUsd = scope.maxRunBudgetUsd ?? DEFAULT_RUN_BUDGET_USD;
   let workspaceSide = options.workspaceSide ?? null;
 
   try {
@@ -271,13 +361,13 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
     log.info('\n=== Preflight');
     environment = await (options.preflight ?? testEnvironment)({
       licenseFile, sqlServer, xperienceVersion, workspaceRoot, dryRun, outPath: path.join(runDir, 'environment.json'),
-      warnOnly: options.ignorePreflight, claudeCommand: options.claudeCommand, log,
+      warnOnly: options.ignorePreflight, claudeCommand: options.claudeCommand, harnessRoot, log,
     });
 
     const packsDir = options.packsDir ?? PACKS_DIR;
-    const packSet = await loadPackSet({ packsDir, profile: options.profile });
+    const packSet = await loadPackSet({ packsDir, profile: scope.profile });
     for (const warning of packSet.warnings) log.warn(warning);
-    maxRunBudgetUsd = options.maxRunBudgetUsd ?? packSet.maxRunBudgetUsd;
+    maxRunBudgetUsd = scope.maxRunBudgetUsd ?? packSet.maxRunBudgetUsd;
     workspaceSide ??= await loadWorkspaceSide();
 
     // ------------------------------------------------------- 1 stage inputs ---
@@ -359,7 +449,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
       harnessRoot,
       gateScriptRoot: options.gateScriptRoot ?? harnessRoot,
       packSet,
-      manifestLabel: options.profile ? path.join(packsDir, '_profiles', `${options.profile}.json`) : packsDir,
+      manifestLabel: scope.profile ? path.join(packsDir, '_profiles', `${scope.profile}.json`) : packsDir,
       dryRun,
       model: options.model,
       effort: options.effort,
@@ -375,11 +465,11 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
       claudeCommand: options.claudeCommand,
     };
     pipelineResult = await runStagePipeline(ctx, {
-      stages: options.stages,
-      facts: { languages, adminLanguages: adminLanguage ? [adminLanguage] : [], secondChannel: options.secondChannel ?? null },
+      stages: scope.stages,
+      facts: { languages, adminLanguages: adminLanguage ? [adminLanguage] : [], secondChannel: scope.secondChannel ?? null },
       resume,
       reviseBriefPath: options.reviseBriefPath ? path.resolve(options.reviseBriefPath) : undefined,
-      maxFixAttempts: options.maxFixAttempts,
+      maxFixAttempts: scope.maxFixAttempts,
       maxRunBudgetUsd,
     });
 

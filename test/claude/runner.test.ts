@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { builderArguments, collectAllowedTools, judgeArguments, reviewArguments } from '../../src/claude/arguments.ts';
 import {
   assertClaudeAllowed, buildClaudeArguments, ClaudeInCiError, claudeChildEnv, claudeCommand, copySessionTranscript, getClaudeRunOutcome,
-  getClaudeVersion, invokeClaudeHeadless, isStubCommand, splitCommandLine, STUB_PATH, type ClaudeRunOptions,
+  getClaudeVersion, invokeClaudeHeadless, isStubCommand, splitCommandLine, STUB_PATH, transcriptWarning, type ClaudeRunOptions,
 } from '../../src/claude/runner.ts';
 import { getClaudeResultText } from '../../src/claude/result.ts';
 import { isProcessAlive, killTree } from '../../src/core/proc.ts';
@@ -413,6 +413,20 @@ describe('Copy-SessionTranscript', () => {
     const configDir = path.join(root, 'empty-config');
     assert.equal(await copySessionTranscript(path.join(root, 'none'), 'abc', { env: { CLAUDE_CONFIG_DIR: configDir }, warn: (m) => warnings.push(m) }), null);
     assert.deepEqual(warnings, [`Transcript for session abc not found under ${path.join(configDir, 'projects')}.`]);
+  });
+});
+
+describe('transcriptWarning', () => {
+  test('a stub session has no transcript to warn about; a real one does', async () => {
+    const warnings: string[] = [];
+    const warn = (m: string) => warnings.push(m);
+    const env = { CLAUDE_CONFIG_DIR: path.join(root, 'empty-config') };
+    await copySessionTranscript(path.join(root, 'none'), 'dry', { env, warn: transcriptWarning({ dryRun: true }, warn) });
+    await copySessionTranscript(path.join(root, 'none'), 'stub', { env, warn: transcriptWarning({ command: ['node', 'stub/claude-stub.mjs'] }, warn) });
+    assert.deepEqual(warnings, []);
+    await copySessionTranscript(path.join(root, 'none'), 'real', { env, warn: transcriptWarning({ command: ['claude'] }, warn) });
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /^Transcript for session real not found/);
   });
 });
 

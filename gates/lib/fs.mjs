@@ -4,7 +4,9 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
-const DEFAULT_SKIP = new Set(['node_modules', 'bin', 'obj', '.git', '.vs', '.harness', 'playwright-report', 'test-results']);
+// claude-local-artifacts/ holds a session's own scratch notes and logs (verify.log quotes gate evidence); it is not
+// workspace source, so no gate reads it.
+const DEFAULT_SKIP = new Set(['node_modules', 'bin', 'obj', '.git', '.vs', '.harness', 'playwright-report', 'test-results', 'claude-local-artifacts']);
 
 export async function exists(target) {
   try {

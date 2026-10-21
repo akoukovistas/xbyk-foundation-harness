@@ -15,7 +15,10 @@
   "gates": {
     "search": {
       "runner": "node",
-      "script": "gates/search.mjs"
+      "script": "gates/search.mjs",
+      "needs": [
+        "boot"
+      ]
     }
   },
   "stages": [

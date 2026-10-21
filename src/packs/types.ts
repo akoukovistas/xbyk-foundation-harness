@@ -18,6 +18,8 @@ export interface GateDefinition {
   builtin?: string;
   site?: 'none' | 'stopped' | 'running';
   parallel?: boolean;
+  /** Gates that must pass earlier in the same pass for this one to run; otherwise it is skipped (D-14). */
+  needs?: string[];
 }
 
 export type FanOut = { kind: 'perLanguage' } | { kind: 'pageShards'; count: number };

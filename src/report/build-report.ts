@@ -86,7 +86,7 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
     const gates = psArray(get(stage, 'gateResults', [])).filter(Boolean);
     // A minor gate always "passes"; saying so is the difference between evidence and a green row nobody should trust.
     const gateSummary = gates.length === 0 ? '-' : gates.map((g) => {
-      const marker = !psTruthy(get(g, 'passed', false)) ? ' FAIL' : psTruthy(get(g, 'minor', false)) ? ' (advisory)' : '';
+      const marker = psTruthy(get(g, 'skipped', false)) ? ' (skipped)' : !psTruthy(get(g, 'passed', false)) ? ' FAIL' : psTruthy(get(g, 'minor', false)) ? ' (advisory)' : '';
       return `${text(g, 'gate')}${marker}`;
     }).join(', ');
     const judges = psArray(get(stage, 'judges', [])).filter(Boolean);
@@ -143,9 +143,13 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
         if (id) graded.set(id, text(checked, 'status'));
       }
     }
-    const gateStatus = new Map<string, { passed: boolean; minor: boolean }>();
+    const gateStatus = new Map<string, { passed: boolean; minor: boolean; skippedBecause: string | null }>();
     for (const gate of psArray(get(stage, 'gateResults', [])).filter(Boolean)) {
-      gateStatus.set(text(gate, 'gate'), { passed: psTruthy(get(gate, 'passed')), minor: psTruthy(get(gate, 'minor', false)) });
+      gateStatus.set(text(gate, 'gate'), {
+        passed: psTruthy(get(gate, 'passed')),
+        minor: psTruthy(get(gate, 'minor', false)),
+        skippedBecause: psTruthy(get(gate, 'skipped', false)) ? psArray(get(gate, 'skippedBecause', [])).map(String).join(', ') : null,
+      });
     }
 
     add(`### ${text(stage, 'id')}`);
@@ -158,6 +162,7 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
       const status = gateStatus.get(gate);
       const statusText = graded.has(id) ? graded.get(id)!
         : !status ? 'not established (the gate did not run)'
+        : status.skippedBecause !== null ? `not established (the gate was skipped: ${status.skippedBecause || 'a gate it needs'} did not pass)`
         : !status.passed ? 'unmet (gate failed)'
         // An advisory gate cannot fail, so its pass establishes nothing about the requirement.
         : status.minor ? 'not established (the gate is advisory for this stage)'

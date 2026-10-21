@@ -64,10 +64,23 @@ real-run parity for stages 04-06.
 - A sample of the Content Modeling MCP output; the canonical feedback MCP URL.
 
 ## Port follow-ups found during parity (fix after real-run parity, M5)
-- D-14 (owner decision 2026-10-21): a gate pass collects the blockers of every gate that can run (site gates only when the build passes) and hands them all to one fix pass, instead of stopping at the first blocker. In R2 the POC-style order spent both fix passes on e2e-lint and ci-store before the design gate ran.
-- D-15: record the selected stages in run.json and default a resume to them (a resume of a `--stage 02` build started stage 05; POC #9 item 9). Also stop a resume from rewriting run.json's createdAt (#9 item 8).
-- D-02: switch page shards to the correct page list and re-record the affected goldens (POC #7).
-- Static gate: skip `claude-local-artifacts/` and gitignored paths (POC #11); a pinned-file edit, record it in provenance.
-- Preflight / `kfb doctor`: blocker when `vendor/design-validation/node_modules/playwright` or Chromium is missing (POC #11).
-- Dry runs: don't warn about missing transcripts for stub sessions.
-- Gate findings still print `node verify/gates/...` as their reproduce command; change with `kfb gate`.
+Done 2026-10-21 (rows in `parity/KNOWN-POC-DIFFERENCES.md`; T1 and the real-run `record-node.ts` comparisons apply them
+through `tools/parity/known-differences.ts`):
+- D-14 (owner decision 2026-10-21): a gate pass collects the blockers of every gate that can run and hands them all to one
+  fix pass. Gates declare `needs` in their pack (runtime gates need `boot`, `boot`/`codegen`/`unit`/`ci-store` need
+  `build`); a gate whose needed gate failed is recorded as skipped, not passed, and the fix brief names it.
+- D-15: run.json records the selected stages, languages, second channel, profile, fix attempts and run budget at build
+  start; `kfb resume` defaults to them; a resume keeps createdAt and appends to `resumedAt`.
+- D-02: the compose-pages prompts list the real pages; the POC rendering stays available (`pocHashtableVariants: true`)
+  for the golden-prompt test.
+- D-16: the gates' file walk skips `claude-local-artifacts/`.
+- D-17: preflight blocks when the design comparer's Playwright or its Chromium is missing.
+- D-18: dry runs do not warn about missing transcripts for stub sessions.
+- D-19: gate reproduce commands name `node gates/<gate>.mjs`.
+
+Still open from this list:
+- Static gate: skip gitignored paths in general (POC #11), not just the named folders.
+- `kfb doctor` (preflight as its own command) and `kfb gate` (run one gate from the CLI; reproduce commands would then
+  name it).
+- The workspace's `scripts/verify.ps1` still calls the POC's `scripts/Invoke-StageGate.ps1` under the harness root,
+  which this repository does not have, and still stops at the first failed gate unless `-ContinueOnFailure`.

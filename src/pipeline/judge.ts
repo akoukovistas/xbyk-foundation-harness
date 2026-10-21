@@ -15,7 +15,7 @@ import path from 'node:path';
 import { judgeArguments, judgeRetryArguments, type Effort } from '../claude/arguments.ts';
 import { parseMcpListOutput } from '../claude/mcp-list.ts';
 import { getClaudeProperty, getClaudeResultText, isFile } from '../claude/result.ts';
-import { copySessionTranscript, getClaudeRunOutcome, invokeClaudeHeadless } from '../claude/runner.ts';
+import { copySessionTranscript, getClaudeRunOutcome, invokeClaudeHeadless, transcriptWarning } from '../claude/runner.ts';
 import { newClaudeSessionId } from '../claude/session.ts';
 import { roundTripTimestamp, writeJournalEvent } from '../core/journal.ts';
 import { getPropertyValue, isPlainObject, psArray, psDouble, psString, readJsonFile, writeJsonFile } from '../core/json.ts';
@@ -398,7 +398,7 @@ export async function runJudge(ctx: PipelineContext, options: JudgeOptions): Pro
     }
   }
 
-  await copySessionTranscript(evidencePath, sessionId, { warn: ctx.log.warn });
+  await copySessionTranscript(evidencePath, sessionId, { warn: transcriptWarning({ dryRun: ctx.dryRun, command: ctx.claudeCommand }, ctx.log.warn) });
 
   let findings: unknown[] = psArray(getPropertyValue(verdict, 'findings', []));
   if (coverageProblems.length > 0) {

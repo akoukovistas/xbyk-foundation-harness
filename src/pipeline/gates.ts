@@ -1,7 +1,12 @@
 // Runs a stage's deterministic gates. Port of scripts/Invoke-StageGate.ps1 (the dispatch: a node gate is spawned with
 // the gate CLI, a built-in gate is imported from src/gates/builtin) and Invoke-GateSet in
-// scripts/Invoke-StagePipeline.ps1 (sequential gates cheapest first with a short-circuit and a journal event each,
-// the read-only gates that share the running site concurrently).
+// scripts/Invoke-StagePipeline.ps1 (sequential gates cheapest first with a journal event each, the read-only gates
+// that share the running site concurrently).
+//
+// D-14 (parity/KNOWN-POC-DIFFERENCES.md): the POC stopped a gate pass at the first failed gate, so a fix pass saw only
+// that gate's blockers. Here every gate runs unless a gate it needs (its pack definition's `needs`) failed or was
+// skipped in the same pass; such a gate is recorded as skipped - not passed, no findings - and the blockers of every
+// gate that did run go into one fix brief.
 //
 // A gate whose script does not exist is recorded as passed with a minor "checker exists" finding: an unwritten
 // checker must never crash a run, and must never silently look like a pass. A minor gate (the stage lists it in its
@@ -120,20 +125,68 @@ export interface GateSetOptions {
   /** Gate ids whose findings are advisory for this stage. */
   minorGates?: readonly string[];
   concurrent?: boolean;
+  /** Results of the gates that already ran in this pass (the sequential ones, for the parallel set): their verdicts decide `needs`. */
+  earlier?: readonly GateResult[];
+}
+
+/** Whether a gate result is a skip (a gate it needs did not pass), not a verdict. */
+export function gateSkipped(result: unknown): boolean {
+  return Boolean(result && typeof result === 'object' && (result as { skipped?: unknown }).skipped === true);
 }
 
 /**
- * Invoke-GateSet. Sequential: one gate after the other, each journaled, stopping at the first that fails (a failed
- * build makes every later gate's finding a consequence rather than a cause). Concurrent (two or more read-only
- * gates): all at once, not journaled, results in gate order.
+ * The gates a gate needs that did not pass in this pass (failed or were skipped), in its `needs` order. A needed gate
+ * that did not run in the pass - the stage does not list it, or a profile removed it - constrains nothing.
+ */
+export function unmetNeeds(definition: GateDefinition | undefined, verdicts: ReadonlyMap<string, GateResult>): string[] {
+  return (definition?.needs ?? []).filter((need) => {
+    const verdict = verdicts.get(need);
+    return verdict !== undefined && !gatePassed(verdict);
+  });
+}
+
+/** The result a skipped gate records: not passed, no findings, and why. */
+export function newSkippedGateResult(gateId: string, stageId: string, because: readonly string[], minor: boolean, logPath: string): GateResult {
+  const at = roundTripTimestamp();
+  return {
+    gate: gateId,
+    stageId,
+    startedAt: at,
+    finishedAt: at,
+    passed: false,
+    minor,
+    skipped: true,
+    skippedBecause: [...because],
+    command: `(skipped: needs ${because.join(', ')})`,
+    logPath,
+    findings: [],
+  };
+}
+
+/**
+ * Invoke-GateSet. Sequential: one gate after the other, each journaled; a gate whose needed gate failed or was skipped
+ * earlier in the pass is skipped (a failed build makes every later runtime finding a consequence rather than a
+ * cause), every other gate runs (D-14). Concurrent (two or more read-only gates): the runnable ones all at once, not
+ * journaled, results in gate order.
  */
 export async function runGateSet(ctx: PipelineContext, options: GateSetOptions): Promise<GateResult[]> {
   const gateDirectory = path.join(options.evidencePath, 'gates');
   await mkdir(gateDirectory, { recursive: true });
   const minor = new Set(options.minorGates ?? []);
-  const run = (gateId: string) => {
+  const verdicts = new Map<string, GateResult>((options.earlier ?? []).map((r) => [r.gate, r]));
+  const definitionOf = (gateId: string) => {
     const definition = ctx.packSet.gates[gateId];
     if (!definition) throw new Error(`Gate '${gateId}' is not declared by any pack; a gate the harness cannot resolve would silently look like a pass.`);
+    return definition;
+  };
+  const skip = async (gateId: string, because: string[]): Promise<GateResult> => {
+    const outPath = path.join(gateDirectory, `gate-${gateId}.json`);
+    ctx.log.warn(`Gate '${gateId}' skipped for ${options.stageId}: it needs ${because.join(', ')}, which did not pass.`);
+    // Overwrites an earlier pass's verdict, which no longer describes the workspace.
+    return saveGateResult(newSkippedGateResult(gateId, options.stageId, because, minor.has(gateId), path.join(gateDirectory, `${gateId}.log`)), outPath);
+  };
+  const run = (gateId: string) => {
+    const definition = definitionOf(gateId);
     return runGate({
       gateId,
       stageId: options.stageId,
@@ -150,20 +203,27 @@ export async function runGateSet(ctx: PipelineContext, options: GateSetOptions):
   };
 
   if (options.concurrent && options.gateIds.length > 1) {
-    return Promise.all(options.gateIds.map(run));
+    // Concurrent gates never need each other (the pack loader refuses that), so the verdicts are all known up front.
+    return Promise.all(options.gateIds.map((gateId) => {
+      const because = unmetNeeds(definitionOf(gateId), verdicts);
+      return because.length > 0 ? skip(gateId, because) : run(gateId);
+    }));
   }
 
   const results: GateResult[] = [];
   for (const gateId of options.gateIds) {
-    const result = await run(gateId);
+    const because = unmetNeeds(definitionOf(gateId), verdicts);
+    const result = because.length > 0 ? await skip(gateId, because) : await run(gateId);
     results.push(result);
+    verdicts.set(gateId, result);
     writeJournalEvent(ctx.runDir, 'gate', {
       stageId: options.stageId,
-      data: { gate: gateId, passed: gatePassed(result), blockerCount: gateBlockerCount(result) },
+      data: because.length > 0
+        ? { gate: gateId, passed: false, blockerCount: 0, skipped: true, skippedBecause: because }
+        : { gate: gateId, passed: gatePassed(result), blockerCount: gateBlockerCount(result) },
     });
-    if (!gatePassed(result)) {
-      ctx.log.warn(`Gate '${gateId}' failed for ${options.stageId}; skipping the remaining gates in this pass.`);
-      break;
+    if (!gatePassed(result) && because.length === 0) {
+      ctx.log.warn(`Gate '${gateId}' failed for ${options.stageId}; the gates that do not need it still run in this pass.`);
     }
   }
   return results;

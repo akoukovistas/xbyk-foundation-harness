@@ -40,7 +40,8 @@ const ARRAY_PROPERTIES = ['Length', 'LongLength', 'Rank', 'SyncRoot', 'IsReadOnl
 
 export interface FormatPageShardOptions {
   /**
-   * Reproduce the POC's pipeline output (default). The POC enumerates `variants.PSObject.Properties`, which lists a
+   * Reproduce the POC's pipeline output (default false since D-02 was fixed; parity tests still use it to prove the
+   * port renders the POC's prompts byte for byte). The POC enumerates `variants.PSObject.Properties`, which lists a
    * PSCustomObject's keys but a hashtable's .NET properties - and the pipeline reads the spec with -AsHashtable, so
    * every page renders as seven lines named Count, IsFixedSize, IsReadOnly, IsSynchronized, Keys, Values and SyncRoot
    * with no path, design or source. false lists the language variants, which is what the POC's own unit test (on a
@@ -51,7 +52,7 @@ export interface FormatPageShardOptions {
 
 /** One markdown line per route variant: route key, culture, path, design file and source page. */
 export function formatPageShard(routes: readonly unknown[], options: FormatPageShardOptions = {}): string {
-  const quirk = options.pocHashtableVariants ?? true;
+  const quirk = options.pocHashtableVariants ?? false;
   const lines: string[] = [];
   for (const entry of routes) {
     const routeKey = psString(getPropertyValue(entry, 'routeKey'));

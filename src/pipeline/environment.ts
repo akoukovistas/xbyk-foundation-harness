@@ -8,13 +8,16 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, statfsSync, statSync } from 'node:fs';
 import { hostname, release, tmpdir, type as osType } from 'node:os';
 import { rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { parseMcpListOutput } from '../claude/mcp-list.ts';
 import { getClaudeVersion } from '../claude/runner.ts';
 import { roundTripTimestamp } from '../core/journal.ts';
 import { writeJsonFile } from '../core/json.ts';
 import { runNative } from '../core/proc.ts';
+import { REPO_ROOT } from '../packs/loader.ts';
 import { findExecutable } from '../platform/exe.ts';
 import type { Logger } from './context.ts';
 import { roundHalfEven } from './numbers.ts';
@@ -61,6 +64,8 @@ export interface PreflightOptions {
   /** Report blocking failures instead of throwing. */
   warnOnly?: boolean;
   claudeCommand?: readonly string[];
+  /** Harness repository root, where vendor/design-validation lives; default this repository. */
+  harnessRoot?: string;
   log: Logger;
 }
 
@@ -92,6 +97,40 @@ async function capture(command: string, args: string[]): Promise<{ exitCode: num
 }
 
 const lines = (text: string) => text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+/**
+ * The design gate's comparer (vendor/design-validation) launches Chromium through its own Playwright. Without either,
+ * every design gate ends in a harness error instead of a verdict (POC #11), so both are preflight blockers. The browser
+ * is located by asking that Playwright for its executable path, not by guessing its cache folders.
+ */
+export async function checkDesignValidation(harnessRoot: string): Promise<EnvironmentCheck[]> {
+  const vendor = path.join(harnessRoot, 'vendor', 'design-validation');
+  const prefix = path.relative(process.cwd(), vendor) || '.';
+  const install = `npm --prefix ${prefix} ci`;
+  const browser = `npm --prefix ${prefix} exec -- playwright install chromium`;
+  const name = 'Design comparer (Playwright)';
+  const playwrightDir = path.join(vendor, 'node_modules', 'playwright');
+  if (!existsSync(path.join(playwrightDir, 'package.json'))) {
+    return [{ name, status: 'blocker', detail: `${playwrightDir} is missing, so the design gate cannot run.`, remedy: `${install} && ${browser}` }];
+  }
+  let executable: string;
+  let version: string;
+  try {
+    const require = createRequire(path.join(vendor, 'package.json'));
+    version = String((require('playwright/package.json') as { version?: unknown }).version ?? '');
+    type Browser = { executablePath(): string };
+    const playwright = (await import(pathToFileURL(require.resolve('playwright')).href)) as { chromium?: Browser; default?: { chromium?: Browser } };
+    const chromium = playwright.chromium ?? playwright.default?.chromium;
+    if (!chromium) throw new Error('it exports no chromium');
+    executable = chromium.executablePath();
+  } catch (error) {
+    return [{ name, status: 'blocker', detail: `Playwright in ${vendor} could not be loaded: ${(error as Error).message}`, remedy: install }];
+  }
+  const checks: EnvironmentCheck[] = [{ name, status: 'ok', detail: `playwright ${version}`, remedy: null }];
+  if (executable && existsSync(executable)) checks.push({ name: 'Playwright Chromium', status: 'ok', detail: executable, remedy: null });
+  else checks.push({ name: 'Playwright Chromium', status: 'blocker', detail: `Playwright ${version} expects Chromium at ${executable || '(no path)'}, which is not installed, so the design gate cannot open a browser.`, remedy: browser });
+  return checks;
+}
 
 /** Test-Environment.ps1. */
 export async function testEnvironment(options: PreflightOptions): Promise<EnvironmentRecord> {
@@ -201,6 +240,9 @@ export async function testEnvironment(options: PreflightOptions): Promise<Enviro
       if (notConnected.length > 0) add('MCP servers connected', 'warning', `Not connected: ${notConnected.join(', ')}`, 'Only servers this build depends on block; the stage mcp gate re-checks them in the workspace.');
     }
   }
+
+  // ------------------------------------------------------- design comparer ---
+  for (const check of await checkDesignValidation(options.harnessRoot ?? REPO_ROOT)) add(check.name, check.status, check.detail, check.remedy);
 
   // ----------------------------------------------------------------- licence ---
   // The path is checked, never the content: the harness must not read the key.

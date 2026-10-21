@@ -15,11 +15,17 @@
     "a11y": {
       "runner": "builtin",
       "builtin": "a11y",
-      "parallel": true
+      "parallel": true,
+      "needs": [
+        "boot"
+      ]
     },
     "boot": {
       "runner": "builtin",
-      "builtin": "boot"
+      "builtin": "boot",
+      "needs": [
+        "build"
+      ]
     },
     "build": {
       "runner": "builtin",
@@ -28,11 +34,17 @@
     "chrome": {
       "runner": "node",
       "script": "gates/chrome.mjs",
-      "parallel": true
+      "parallel": true,
+      "needs": [
+        "boot"
+      ]
     },
     "ci-store": {
       "runner": "builtin",
-      "builtin": "ci-store"
+      "builtin": "ci-store",
+      "needs": [
+        "build"
+      ]
     },
     "ci-xml": {
       "runner": "node",
@@ -40,17 +52,26 @@
     },
     "codegen": {
       "runner": "node",
-      "script": "gates/codegen.mjs"
+      "script": "gates/codegen.mjs",
+      "needs": [
+        "build"
+      ]
     },
     "design": {
       "runner": "node",
       "script": "gates/design.mjs",
-      "parallel": true
+      "parallel": true,
+      "needs": [
+        "boot"
+      ]
     },
     "e2e": {
       "runner": "builtin",
       "builtin": "e2e",
-      "parallel": true
+      "parallel": true,
+      "needs": [
+        "boot"
+      ]
     },
     "e2e-lint": {
       "runner": "node",
@@ -62,7 +83,10 @@
     },
     "smoke": {
       "runner": "node",
-      "script": "gates/smoke.mjs"
+      "script": "gates/smoke.mjs",
+      "needs": [
+        "boot"
+      ]
     },
     "static": {
       "runner": "node",
@@ -70,7 +94,10 @@
     },
     "unit": {
       "runner": "builtin",
-      "builtin": "unit"
+      "builtin": "unit",
+      "needs": [
+        "build"
+      ]
     }
   }
 }

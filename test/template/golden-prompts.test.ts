@@ -68,7 +68,8 @@ async function renderStage() {
       setPromptValue(packageValues, 'WORK_PACKAGE_NAME', wp.name);
       setPromptValue(packageValues, 'WORK_PACKAGE_OWNS', wp.owns);
       if (session.shard) {
-        setPromptValue(packageValues, 'PAGE_SHARD', formatPageShard(session.shard));
+        // The POC's rendering (D-02): this test proves the port can still reproduce the POC's prompts byte for byte.
+        setPromptValue(packageValues, 'PAGE_SHARD', formatPageShard(session.shard, { pocHashtableVariants: true }));
         setPromptValue(packageValues, 'PAGE_SHARD_LABEL', session.label);
         setPromptValue(packageValues, 'SESSION_KEY', session.key);
       }

@@ -113,6 +113,10 @@ export interface GateResult {
   finishedAt: string;
   passed: boolean;
   minor: boolean;
+  /** The gate did not run because a gate it needs failed or was skipped in the same pass (D-14); passed is false. */
+  skipped?: boolean;
+  /** The needed gates that did not pass, when skipped. */
+  skippedBecause?: string[];
   command: string;
   logPath: string;
   findings: GateFinding[];

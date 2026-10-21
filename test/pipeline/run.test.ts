@@ -128,6 +128,26 @@ describe('buildReport (New-BuildReport.ps1)', () => {
     assert.match(report, /\| A-4 \| E2E passes \| e2e \| not established \(the gate did not run\) \|/);
     assert.match(report, /## Needs a human\n\nNothing\./);
   });
+
+  it('reports a gate skipped because a gate it needs failed as skipped, not failed or met (D-14)', async () => {
+    const runDir = path.join(root, 'report-skipped');
+    const evidence = path.join(runDir, 'evidence', '02-brochure_site');
+    await mkdir(evidence, { recursive: true });
+    await writeFile(path.join(evidence, 'stage-spec.resolved.json'), JSON.stringify({ acceptance: [
+      { id: 'A-1', gate: 'build', text: 'It builds' }, { id: 'A-2', gate: 'smoke', text: 'Routes answer' },
+    ] }));
+    const resultPath = path.join(runDir, 'build-result.json');
+    await writeFile(resultPath, JSON.stringify({
+      runId: 'r', projectName: 'Demo', runPath: runDir, dryRun: false, finalOutcome: 'fail', budget: { spentUsd: 1, capUsd: 10 },
+      stages: [{ id: '02-brochure_site', outcome: 'failed', fixAttempts: 2, costUsd: 1, stageSeconds: 60, commit: null, evidencePath: evidence,
+        gateResults: [{ gate: 'build', passed: false, minor: false }, { gate: 'smoke', passed: false, minor: false, skipped: true, skippedBecause: ['boot'] }],
+        judges: [], workPackages: [] }],
+    }));
+    const report = await readFile(await buildReport(resultPath, path.join(runDir, 'BUILD-REPORT.md')), 'utf8');
+    assert.match(report, /\| 02-brochure_site \| failed \| build FAIL, smoke \(skipped\) \|/);
+    assert.match(report, /\| A-1 \| It builds \| build \| unmet \(gate failed\) \|/);
+    assert.match(report, /\| A-2 \| Routes answer \| smoke \| not established \(the gate was skipped: boot did not pass\) \|/);
+  });
 });
 
 describe('kfb build and kfb resume arguments', () => {

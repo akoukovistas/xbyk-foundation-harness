@@ -6,7 +6,7 @@
 // 2. The spec files a stage is required to have. A suite that is green because it asserts nothing about
 //    localization is not a green localization suite.
 //
-//   node verify/gates/e2e-lint.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
+//   node gates/e2e-lint.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>
 
 import path from 'node:path';
 
@@ -60,7 +60,7 @@ const checks = [
           requirement: requirementFor(ctx.spec, ACCEPTANCE_GATES, 'no-navigation-in-loop', 'No test navigates inside a loop'),
           severity: severityFor(ctx.spec, ACCEPTANCE_GATES, 'no-navigation-in-loop'),
           evidence: `Use \`for (const route of routes) { test(..., async ({ page }) => { ... }) }\` instead: one navigation per test, each failure named after its route.\n${shorten(problems)}`,
-          reproduce: 'node verify/gates/e2e-lint.mjs --only no-navigation-in-loop --spec <spec> --workspace <workspace>',
+          reproduce: 'node gates/e2e-lint.mjs --only no-navigation-in-loop --spec <spec> --workspace <workspace>',
         }),
       ];
     },
@@ -79,7 +79,7 @@ const checks = [
           requirement: requirementFor(ctx.spec, ACCEPTANCE_GATES, 'required-specs', 'Every spec file this stage is required to have exists'),
           severity: severityFor(ctx.spec, ACCEPTANCE_GATES, 'required-specs'),
           evidence: `Missing from ${relative(ctx.workspace, dir)}: ${missing.join(', ')}. The skeletons are in .harness/reference/required-specs.md.`,
-          reproduce: 'node verify/gates/e2e-lint.mjs --only required-specs --spec <spec> --workspace <workspace>',
+          reproduce: 'node gates/e2e-lint.mjs --only required-specs --spec <spec> --workspace <workspace>',
         }),
       ];
     },
@@ -117,7 +117,7 @@ const checks = [
           requirement: requirementFor(ctx.spec, ACCEPTANCE_GATES, 'generated-tables', 'The generated route, channel and language tables are present and are what the specs read'),
           severity: missing.length > 0 ? severityFor(ctx.spec, ACCEPTANCE_GATES, 'generated-tables') : 'minor',
           evidence: shorten(problems),
-          reproduce: 'node verify/gates/e2e-lint.mjs --only generated-tables --spec <spec> --workspace <workspace>',
+          reproduce: 'node gates/e2e-lint.mjs --only generated-tables --spec <spec> --workspace <workspace>',
         }),
       ];
     },

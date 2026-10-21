@@ -107,6 +107,12 @@ export async function loadPackSet(options: LoadOptions = {}): Promise<PackSet> {
     }
     if (pack.run?.maxBudgetUsd) maxRunBudgetUsd = Math.max(maxRunBudgetUsd, pack.run.maxBudgetUsd);
   }
+  for (const [id, gate] of Object.entries(gates)) {
+    for (const need of gate.needs ?? []) {
+      if (need === id) problems.push(`gate '${id}' needs itself`);
+      else if (!gates[need]) problems.push(`gate '${id}' needs gate '${need}', which no pack declares`);
+    }
+  }
 
   let stages: PlannedStage[] = loaded.flatMap(({ pack, dir }) =>
     (pack.stages ?? []).map((stage) => ({ ...stage, packId: pack.id, packDir: dir, stageId: `${stage.id}-${stage.slug}` })),
@@ -173,6 +179,17 @@ function checkStages(stages: PlannedStage[], gates: Record<string, GateDefinitio
     }
     for (const gate of stage.gates.minor) {
       if (!stage.gates.order.includes(gate)) problems.push(`${where}: minor gate '${gate}' is not in the gate order`);
+    }
+    // D-14: a needed gate must have its verdict before the gate that needs it - earlier among the sequential gates, or
+    // any sequential gate for a parallel one (parallel gates start together, so one cannot wait for another).
+    const runOrder = [...stage.gates.order.filter((g) => !gates[g]?.parallel), ...stage.gates.order.filter((g) => gates[g]?.parallel)];
+    for (const [index, gate] of runOrder.entries()) {
+      for (const need of gates[gate]?.needs ?? []) {
+        const at = runOrder.indexOf(need);
+        if (at < 0) continue;
+        if (gates[gate]?.parallel && gates[need]?.parallel) problems.push(`${where}: parallel gate '${gate}' needs parallel gate '${need}'`);
+        else if (at > index) problems.push(`${where}: gate '${gate}' needs '${need}', which runs after it`);
+      }
     }
     if (stage.timeouts.fixMinutes.length < stage.maxFixAttempts) problems.push(`${where}: fewer fix timeouts than fix attempts`);
     if (stage.budget.fixFractions.length < stage.maxFixAttempts) problems.push(`${where}: fewer fix budget fractions than fix attempts`);

@@ -62,12 +62,30 @@ const POC_CONCURRENT_GATES = new Set(['e2e', 'a11y', 'design', 'chrome']);
 const POC_GATE_DIR = 'verify/gates/';
 const GATE_DIR = 'gates/';
 
+// D-14: what each gate needs earlier in the same pass. The POC had no such field - it stopped a pass at the first
+// failed gate - so this is the port's own data, and gateToPoc drops it (the POC manifest round trip stays exact).
+export const GATE_NEEDS: Readonly<Record<string, readonly string[]>> = {
+  codegen: ['build'],
+  unit: ['build'],
+  'ci-store': ['build'],
+  boot: ['build'],
+  smoke: ['boot'],
+  search: ['boot'],
+  e2e: ['boot'],
+  a11y: ['boot'],
+  design: ['boot'],
+  chrome: ['boot'],
+};
+
 export function gateFromPoc(id: string, gate: PocGate): GateDefinition {
-  const parallel = POC_CONCURRENT_GATES.has(id) ? { parallel: true } : {};
-  if (gate.Kind === 'node') return { runner: 'node', script: GATE_DIR + gate.Script.slice(POC_GATE_DIR.length), ...parallel };
+  const extra = {
+    ...(POC_CONCURRENT_GATES.has(id) ? { parallel: true } : {}),
+    ...(GATE_NEEDS[id] ? { needs: [...GATE_NEEDS[id]] } : {}),
+  };
+  if (gate.Kind === 'node') return { runner: 'node', script: GATE_DIR + gate.Script.slice(POC_GATE_DIR.length), ...extra };
   const builtin = Object.entries(POC_GATE_FUNCTIONS).find(([, fn]) => fn === gate.Function)?.[0];
   if (!builtin) throw new Error(`unknown POC gate function ${gate.Function}`);
-  return { runner: 'builtin', builtin, ...parallel };
+  return { runner: 'builtin', builtin, ...extra };
 }
 
 export function gateToPoc(gate: GateDefinition): PocGate {
