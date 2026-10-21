@@ -99,6 +99,22 @@ describe('a run that stops on a harness error', async () => {
   });
 });
 
+describe('the run folder: --run-id and the runs root', async () => {
+  const fake = fakeWorkspaceSide({ root, gates: {}, allowedTools: [], mcpServers: [], stepOneEvents: [] });
+  const base = {
+    mode: 'build' as const, buildResourcesPath: path.join(REPO_ROOT, 'fixtures', 'demo-3page'), projectName: 'Demo', dryRun: true, profile: 'dryrun',
+    runsRoot: path.join(root, 'runs-id'), workspaceRoot: root, workspaceSide: fake.side, log: silentLogger, heartbeat: false,
+    preflight: async () => { throw new Error('stop after the run folder'); },
+  };
+  const outcome = await runBuild({ ...base, runId: 'detached-1' });
+
+  it('uses the given run id under the runs root, and refuses to start a new build in a run that has a journal', async () => {
+    assert.equal(outcome.runDir, path.join(root, 'runs-id', 'detached-1'));
+    await assert.rejects(runBuild({ ...base, runId: 'detached-1' }), /already has a journal/);
+    await assert.rejects(runBuild({ ...base, runId: '../up' }), /--run-id/);
+  });
+});
+
 describe('buildReport (New-BuildReport.ps1)', () => {
   it('reports stages, gates, judges and acceptance status from the evidence', async () => {
     const runDir = path.join(root, 'report-run');

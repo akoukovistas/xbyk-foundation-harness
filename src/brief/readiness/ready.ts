@@ -134,7 +134,7 @@ function checkConflicts(f: Findings, brief: LoadedBrief): void {
   for (const conflict of brief.conflicts?.conflicts ?? []) {
     if (conflict.resolved) f.info('R-11', `conflict ${conflict.id} (${conflict.topic}) resolved: ${conflict.resolution ?? 'no note'}`);
     else f.decide('R-11', `Conflict ${conflict.id}: ${conflict.topic}${conflict.where ? ` (${conflict.where})` : ''}${conflict.options?.length ? `. Options: ${conflict.options.join(' | ')}` : ''}`,
-      `edit the brief so the sources agree, then set resolved: true with a resolution in ${BRIEF_PATHS.conflicts}`);
+      `ask which option is right, then kfb resolve --brief <dir> --conflict ${conflict.id} --keep <option number|source id> [--note ...] (a value other than option 1 that kfb resolve cannot apply: edit the brief first and add --edited)`);
   }
 }
 

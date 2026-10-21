@@ -42,6 +42,10 @@ and milestones: `docs/ROADMAP.md`. What was carried over and from where: `PROVEN
   captured pipe; copy stdout, stderr and the transcript on every outcome. CI never runs the real `claude` CLI: the
   runner refuses unless the command is the stub (dry run, or `KFB_CLAUDE_COMMAND=node stub/claude-stub.mjs`). The
   child never inherits `CLAUDECODE` or `CLAUDE_CODE_*`; pass such a variable explicitly if a builder needs it.
+- Agents operate the CLI (the `kentico-foundation-builder` plugin): a command an agent calls takes `--json` and prints
+  one object with `schemaVersion`, `kind`, `exitCode` and `error` on stdout (progress on stderr); its `--help` states that
+  contract and the exit codes. Change a field's meaning only with a new `schemaVersion`. Run folders are found through
+  `src/core/runs-root.ts` only; long runs start with `--detach` (`src/cli/detach.ts`) and are read with `kfb status`.
 - Scope the owner decides: never pick a second channel or extra languages for them. Ask only when something was
   detected.
 - One-off reports and scratch notes go in `claude-local-artifacts/` (gitignored), never the repo root.

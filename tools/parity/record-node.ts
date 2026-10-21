@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { resolveRunsRoot } from '../../src/core/runs-root.ts';
 import { removeWorkspace } from '../../src/workspace/remove.ts';
 import { REPO_ROOT } from '../provenance.ts';
 import { diffValues } from './compare.ts';
@@ -62,7 +63,8 @@ async function main(): Promise<number> {
     stdio: ['ignore', 'inherit', 'inherit'],
   });
   const exitCode = run.status ?? 2;
-  const runsRoot = path.join(REPO_ROOT, 'runs');
+  // The same resolver kfb build used (--runs-root, KFB_RUNS_ROOT, <repo>/runs in a checkout).
+  const runsRoot = resolveRunsRoot({ env: { ...process.env, ...scenario.env } }).path;
   if (!existsSync(runsRoot)) return 2;
   const runDir = newestRunDir(runsRoot, started);
   const result = JSON.parse((await readFile(path.join(runDir, 'build-result.json'), 'utf8')).replace(/^﻿/, ''));

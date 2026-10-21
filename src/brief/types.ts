@@ -187,7 +187,19 @@ export interface FeatureSection {
 
 export interface ConflictsFile {
   schemaVersion: 1;
-  conflicts: { id: string; topic: string; where?: string; options?: string[]; resolved: boolean; resolution?: string }[];
+  conflicts: {
+    id: string;
+    topic: string;
+    where?: string;
+    options?: string[];
+    resolved: boolean;
+    resolution?: string;
+    /** kfb resolve: who settled it, when, the 1-based option kept, and their note. */
+    resolvedBy?: string;
+    resolvedAt?: string;
+    kept?: number;
+    note?: string;
+  }[];
 }
 
 export type FindingGroup = 'decide' | 'fix' | 'fyi';
