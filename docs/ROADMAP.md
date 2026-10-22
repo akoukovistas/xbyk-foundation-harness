@@ -36,7 +36,7 @@ later without changing the core.
 | M9 | KentiCopilot plugin, distribution, `kfb doctor` | Marketplace PR; clean-machine walkthrough | |
 | M10 | `kfb adopt` and add-a-channel; partner pilot | One partner, one site, green on their machine | |
 
-Deferred: forms, automation and commerce packs (shape reserved), remote builds, a UI, URL crawling in this tool,
+Forms are next (released 2026-10-22; see `docs/TODO.md`). Deferred: automation and commerce packs (shape reserved), remote builds, a UI, URL crawling in this tool,
 real-run parity for stages 04-06.
 
 ## Input source notes
@@ -53,7 +53,7 @@ real-run parity for stages 04-06.
 
 ## Owner decisions (2026-10-20, second round)
 - Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the team.
-- Local git only for now; the GitHub remote comes later. Until then the macOS half of M0's exit criterion is checked
+- Local git only for now; the GitHub remote comes later (2026-10-22: pushed to https://github.com/akoukovistas/xbyk-foundation-harness). Until then the macOS half of M0's exit criterion is checked
   on a Mac by hand or waits for the remote.
 - Names `kfb`, `xperience-community-foundation-harness` and `kentico-foundation-builder` stand until marketing weighs in.
 - `sourceUrl` becomes optional in stage-spec v2 (Figma or codebase-only briefs have none).
