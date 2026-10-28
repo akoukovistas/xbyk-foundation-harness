@@ -9,6 +9,9 @@
 //   record is projected onto the POC's stop-at-first-failure view: per pass, the gate events after the first failure,
 //   the results of gates the POC would not have run, and their blocks in the fix brief (with the brief's verify
 //   command and the fix event's blocker count recomputed) are dropped. What remains must equal the POC exactly.
+// - D-24: POC fixes carried over after the baseline (af8653b, c7ae6ad). The golden is moved forward to what the POC
+//   records since: the 02.5 compose prompt's bounded design pass, the demo-3page fixture's `Channel:culture` route
+//   count key, and stage 02's ceiling of $700 ($4 dry run) instead of $650 ($2) in each fix pass's budget.
 import type { ParityRecord } from './normalise.ts';
 
 type Json = Record<string, unknown>;
@@ -21,6 +24,75 @@ export function withoutPageLists(record: ParityRecord): ParityRecord {
   const texts = Object.fromEntries(Object.entries(record.texts).map(([name, body]) =>
     [name, PAGE_LIST_PROMPT.test(name) ? body.split('\n').filter((line) => !PAGE_LINE.test(line)).join('\n') : body]));
   return { ...record, texts };
+}
+
+// D-24: the compose template text c7ae6ad replaced, as the golden's prompts render it.
+const CARRIED_TEXT: [string, string][] = [
+  [
+    'changes they asked for, checks every page against its design, and writes the tests.',
+    'changes they asked for, writes the tests, and then checks every page against its design once.',
+  ],
+  [
+    [
+      '2. **Every page as its design, 1:1.** `pwsh -File scripts/verify.ps1 -Gate design > claude-local-artifacts/verify.log 2>&1`',
+      '   runs the likeness check over every page (length, pictures, scroll animation, and content both ways) and names',
+      '   each page that differs. Fix the page, not the design, until it names none. Compare them rendered, not as source: serve `build_resources/html_design` (for example',
+      '   `npx http-server build_resources/html_design`) and open `/design/<file>.html` beside the built page, scrolled to',
+      '   the bottom, at 1440 px. Every section the design shows, with its photos, logos and background images, is on the',
+      "   built page in the same arrangement. The `design` gate's likeness check measures page height, the pictures shown",
+      '   and the scroll animations against the design and leaves both screenshots in `.harness/design-shots/`.',
+    ].join('\n'),
+    [
+      '2. **Every page as its design, 1:1 — one bounded pass, done last.** Do items 1, 3, 4 and 5 first, so the site is',
+      '   built, tested, serialized and committed before any polishing. Then run',
+      '   `pwsh -File scripts/verify.ps1 -Gate design > claude-local-artifacts/verify.log 2>&1` **once**. It runs the',
+      '   likeness check over every page (length, pictures, scroll animation, and content both ways), names each page',
+      '   that differs and leaves both screenshots in `.harness/design-shots/`; look at those, not at source. Fix what it',
+      '   names that is structural: a missing or extra section, missing copy, missing photos or logos, a band in the wrong',
+      '   colour. Run it a second time to confirm, and stop there: whatever is still named goes into',
+      "   `docs/design-deviations.md`, and the harness's own gate and fix passes take it from there. Do not write your own",
+      "   measuring scripts, and do not tune pixel heights or spacing. The design files are a mirror without the site's",
+      '   scripts, so a carousel or slider in them lays out unstyled and too wide; build it as the carousel the live site',
+      '   has. After any content change here, re-serialize (`--kxp-ci-store`, site stopped) and commit before you finish.',
+    ].join('\n'),
+  ],
+];
+const COMPOSE_PROMPT = /(^|\/)prompt-02\.5(-retry\d+)?\.md$/;
+const RESOLVED_SPEC = /(^|\/)stage-spec\.resolved\.json$/;
+const STAGE_02 = '02-brochure_site';
+/** Stage 02's ceiling before and after af8653b: the real manifest, then the dry-run profile. */
+const STAGE_02_CEILINGS: [number, number][] = [[650, 700], [2, 4]];
+const FIX_FRACTIONS = [0.4, 0.3];
+
+const cents = (value: number) => Math.round(value * 100) / 100;
+
+/** A fix pass's budget under the old stage 02 ceiling, as it is under the new one; anything else unchanged. */
+function carriedFixBudget(value: number, attempt: number): number {
+  const fraction = FIX_FRACTIONS[attempt - 1];
+  if (fraction === undefined) return value;
+  const pair = STAGE_02_CEILINGS.find(([from]) => cents(from * fraction) === value);
+  return pair ? cents(pair[1] * fraction) : value;
+}
+
+/** D-24: the golden as the POC records it since af8653b and c7ae6ad. Apply to the golden only. */
+export function withCarriedPocChanges(record: ParityRecord): ParityRecord {
+  const texts = Object.fromEntries(Object.entries(record.texts).map(([name, body]) => {
+    let text = body;
+    if (COMPOSE_PROMPT.test(name)) for (const [from, to] of CARRIED_TEXT) text = text.split(from).join(to);
+    if (RESOLVED_SPEC.test(name)) text = text.replace(/"NorthwindWeb\|en-US"/g, '"NorthwindWeb:en-US"');
+    return [name, text];
+  }));
+  const journal = (record.journal as Json[]).map((event) => {
+    const fix = /^fix(\d+)$/.exec(String(event.workPackageId ?? ''));
+    if (event.stageId !== STAGE_02 || !fix || typeof event.maxBudgetUsd !== 'number') return event;
+    return { ...event, maxBudgetUsd: carriedFixBudget(event.maxBudgetUsd, Number(fix[1])) };
+  });
+  const claudeCalls = record.claudeCalls.map((call) => {
+    const fix = new RegExp(`/${STAGE_02}/builder-fix(\\d+)-`).exec(call.arguments);
+    if (!fix) return call;
+    return { ...call, arguments: call.arguments.replace(/--max-budget-usd (\S+)/, (_whole, value: string) => `--max-budget-usd ${carriedFixBudget(Number(value), Number(fix[1]))}`) };
+  });
+  return { ...record, texts, journal, claudeCalls };
 }
 
 interface PassView {
@@ -141,7 +213,7 @@ export async function parallelGateIds(): Promise<Set<string>> {
   return new Set(Object.entries(set.gates).filter(([, gate]) => gate.parallel).map(([id]) => id));
 }
 
-/** Both records with every deliberate difference applied: D-02 on both sides, D-14 on the Node record. */
+/** Both records with every deliberate difference applied: D-02 on both sides, D-14 on the Node record, D-24 on the golden. */
 export function applyKnownDifferences(golden: ParityRecord, node: ParityRecord, parallelGates: ReadonlySet<string>): { golden: ParityRecord; node: ParityRecord } {
-  return { golden: withoutPageLists(golden), node: withoutPageLists(pocGatePassView(node, parallelGates)) };
+  return { golden: withoutPageLists(withCarriedPocChanges(golden)), node: withoutPageLists(pocGatePassView(node, parallelGates)) };
 }

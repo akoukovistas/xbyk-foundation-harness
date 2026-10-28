@@ -47,7 +47,7 @@ describe('Add-RevisionRoute', () => {
     assert.equal((await addRevisionRoute(specPath, 'No new pages.')).length, 0);
   });
 
-  // Port-specific: the route exactly as the POC writes it, including its [null] menu path.
+  // Port-specific: the route exactly as the POC writes it since af8653b: an empty menu path, not [null] (D-03).
   it('writes the route in the POC shape and refuses an entry missing a required field', async () => {
     const specPath = await writeSpec('shape.json');
     await addRevisionRoute(specPath, BRIEF, { eol: '\n' });
@@ -55,7 +55,7 @@ describe('Add-RevisionRoute', () => {
     const spec = JSON.parse(text);
     assert.deepEqual(spec.routes[1], {
       routeKey: 'register-your-interest', channel: 'EuWeb', archetype: 'form', pageType: 'Demo.DetailPage', template: 'Demo.Templates.Detail',
-      parentRouteKey: null, container: false, inSitemap: true, navOrder: 0, menuPath: [null],
+      parentRouteKey: null, container: false, inSitemap: true, navOrder: 0, menuPath: [],
       variants: { 'en-US': { path: '/register-your-interest', slug: 'register-your-interest', title: 'Register Your Interest', source: 'new' } },
     });
     assert.ok(text.endsWith('}\n') && !text.includes('\r'));
@@ -63,6 +63,16 @@ describe('Add-RevisionRoute', () => {
       addRevisionRoute(specPath, '```json revise-routes\n[{ "channel": "EuWeb", "routeKey": "x" }]\n```'),
       { message: `A revise-routes entry lacks 'path': {"channel":"EuWeb","routeKey":"x"}` },
     );
+  });
+
+  it('reads a string inSitemap as the boolean it names and refuses any other string (D-03)', async () => {
+    const entry = (inSitemap: string) => '```json revise-routes\n' + JSON.stringify([{ channel: 'EuWeb', routeKey: 'thanks', path: '/thanks', title: 'Thanks', archetype: 'inner', pageType: 'Demo.DetailPage', template: 'Demo.Templates.Detail', inSitemap, menuPath: null }]) + '\n```';
+    const specPath = await writeSpec('flag.json');
+    await addRevisionRoute(specPath, entry('false'));
+    const added = JSON.parse(await readFile(specPath, 'utf8')).routes.find((r: { routeKey: string }) => r.routeKey === 'thanks');
+    assert.equal(added.inSitemap, false);
+    assert.deepEqual(added.menuPath, []);
+    await assert.rejects(addRevisionRoute(await writeSpec('flag-bad.json'), entry('no')), { message: "'no' is not a boolean; write true or false." });
   });
 
   it('treats a route key that differs only in case as already present', async () => {

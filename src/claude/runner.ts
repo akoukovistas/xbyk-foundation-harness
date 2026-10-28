@@ -17,6 +17,9 @@
 //   harness is started from inside a Claude Code session, and mark the child as nested in that session). A variable
 //   passed explicitly in `env` is kept, so a deliberate CLAUDE_CODE_* setting must be passed that way.
 // - The transcript is looked up under CLAUDE_CONFIG_DIR when it is set (the POC always used ~/.claude).
+//
+// Carried from the POC after the baseline (a1eabc3): time the machine spends asleep does not count against a timeout.
+// A gap between two polls far longer than the poll interval is a suspended machine, so both deadlines move by it.
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
@@ -172,6 +175,10 @@ export interface ClaudeRunOptions extends ClaudeCommandOptions {
   pollMs?: number;
   /** POSIX: grace between SIGTERM and SIGKILL when the tree is killed. Default 10 s. */
   killGraceMs?: number;
+  /** A gap between two polls longer than this is a suspended machine, not session time. Default 60 s, as in the POC. */
+  suspendGapMs?: number;
+  /** Milliseconds since the epoch, for the deadlines; default Date.now (tests simulate a suspended machine). */
+  clock?: () => number;
 }
 
 /** What Invoke-ClaudeHeadless returned. */
@@ -193,6 +200,8 @@ export interface ClaudeRun {
   rateLimitEventCount: number;
   /** Latest `resetsAt` (Unix seconds) of a rejected rate_limit_event, 0 when there was none. */
   rateLimitResetsAtUnix: number;
+  /** Seconds the machine was asleep during the run; the timeouts moved by as much. */
+  suspendedSeconds: number;
   /** `<command> <arguments joined by spaces>`, for logs. */
   command: string;
 }
@@ -323,10 +332,14 @@ export async function invokeClaudeHeadless(options: ClaudeRunOptions): Promise<C
   child.stdin?.on('error', () => {});
   child.stdin?.end(prompt, 'utf8');
 
+  const clock = options.clock ?? Date.now;
+  const suspendGapMs = options.suspendGapMs ?? 60_000;
   const timeoutMs = options.timeoutMinutes * 60_000;
   const idleMs = idleTimeoutMinutes * 60_000;
-  const deadline = Date.now() + timeoutMs;
-  let idleDeadline = idleMs > 0 ? Date.now() + idleMs : Number.POSITIVE_INFINITY;
+  let deadline = clock() + timeoutMs;
+  let idleDeadline = idleMs > 0 ? clock() + idleMs : Number.POSITIVE_INFINITY;
+  let lastTick = clock();
+  let suspendedMs = 0;
   let timedOut = false;
   let idleTimedOut = false;
   let lineCount = 0;
@@ -341,7 +354,7 @@ export async function invokeClaudeHeadless(options: ClaudeRunOptions): Promise<C
         if (reset) rateLimitResetsAtUnix = Math.max(rateLimitResetsAtUnix, Number(reset[1]));
       }
     }
-    if (lines.length > 0 && idleMs > 0) idleDeadline = Date.now() + idleMs;
+    if (lines.length > 0 && idleMs > 0) idleDeadline = clock() + idleMs;
   };
 
   const tail = new LineTail(stdOutPath);
@@ -353,7 +366,16 @@ export async function invokeClaudeHeadless(options: ClaudeRunOptions): Promise<C
         await waitAtMost(exited, pollMs);
         take(tail.read());
         if (state.exit !== null) break;
-        const now = Date.now();
+        const now = clock();
+        // gammasite fix1 was killed as a 90-minute timeout after a 12-hour lid-closed night, mid ci-store.
+        const gap = now - lastTick;
+        lastTick = now;
+        if (gap > suspendGapMs) {
+          deadline += gap;
+          idleDeadline += gap;
+          suspendedMs += gap;
+          warn(`Claude run '${options.outputBaseName}' was suspended for ${Math.round(gap / 60_000)} minutes (machine asleep); its timeouts move by as much.`);
+        }
         if (now > deadline) {
           timedOut = true;
           warn(`Claude run '${options.outputBaseName}' exceeded the ${options.timeoutMinutes}-minute timeout; killing the process tree.`);
@@ -411,6 +433,7 @@ export async function invokeClaudeHeadless(options: ClaudeRunOptions): Promise<C
     lineCount,
     rateLimitEventCount,
     rateLimitResetsAtUnix,
+    suspendedSeconds: Math.round(suspendedMs / 1000),
     command: [command[0], ...command.slice(1), ...args].join(' '),
   };
 }

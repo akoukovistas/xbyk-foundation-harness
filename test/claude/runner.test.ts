@@ -271,6 +271,21 @@ describe('Invoke-ClaudeHeadless with the stub', { concurrency: true }, () => {
     assert.ok(Date.now() - started < 15_000);
   });
 
+  test('time the machine spends asleep moves the timeouts instead of killing the session', async () => {
+    // POC a1eabc3: the clock jumps ten minutes between two polls, as after a lid-closed night.
+    let polls = 0;
+    let offset = 0;
+    const clock = () => {
+      if (++polls === 4) offset = 600_000;
+      return Date.now() + offset;
+    };
+    const { run, warnings } = await runStub('idle', { idleTimeoutMinutes: 0.01, timeoutMinutes: 0.05, pollMs: 50, killGraceMs: 500, clock, suspendGapMs: 5_000 });
+    assert.match(warnings[0], /was suspended for 10 minutes \(machine asleep\); its timeouts move by as much\.$/);
+    assert.equal(run.suspendedSeconds, 600);
+    assert.equal(run.idleTimedOut, true, 'the idle watchdog still fires once the session is really idle');
+    assert.equal(run.timedOut, false);
+  });
+
   test('the wall clock kills a session that keeps streaming', async () => {
     const { run, outcome, warnings } = await runStub('timeout', { timeoutMinutes: 0.02, idleTimeoutMinutes: 0, pollMs: 50, killGraceMs: 500 });
     assert.equal(run.timedOut, true);

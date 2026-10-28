@@ -369,10 +369,10 @@ const checks = [
         try {
           const design = await measurePage(tab, `${server.baseUrl}/${encodeURIComponent(path.basename(staged))}`, { screenshot: path.join(shots, `${shotName}-design.png`) });
           const build = await measurePage(tab, page.liveUrl, { screenshot: path.join(shots, `${shotName}-build.png`) });
-          const { blocks: designBlocks, text: designText, ...designMeasure } = design;
-          const { blocks: buildBlocks, text: buildText, ...buildMeasure } = build;
+          const { blocks: designBlocks, text: designText, headings: designHeadings, ...designMeasure } = design;
+          const { blocks: buildBlocks, text: buildText, headings: _buildHeadings, ...buildMeasure } = build;
           const problems = likenessProblems(design, build, label);
-          const content = contentProblems(contentDifference(designBlocks, buildBlocks, { designText, buildText }), label);
+          const content = contentProblems(contentDifference(designBlocks, buildBlocks, { designText, buildText, designHeadings }), label);
           const pageBlockers = [...problems.blockers, ...content];
           if (pageBlockers.length === 0 && !page.representative) {
             await rm(path.join(shots, `${shotName}-design.png`), { force: true });

@@ -38,7 +38,7 @@ import {
 import type { BriefManifest, Prov, SourcesFile } from '../types.ts';
 import type { ModelRuleFinding } from '../readiness/model-rules.ts';
 import {
-  checkModelStructure, insertBeforeOutput, normaliseModel, SELECTOR_RULES, structureReportSection, unmappedFamilies,
+  checkModelStructure, normaliseModel, SELECTOR_RULES, unmappedFamilies,
   type SiteMapFamily, type StructureReport,
 } from './structure.ts';
 
@@ -256,13 +256,9 @@ async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
 
 // -------------------------------------------------------------------------------------------- sessions ---
 
-async function renderPrompt(ctx: Context, phase: 'P2-modeler' | 'P2-verifier', out: string, section = ''): Promise<{ file: string; text: string; kb: number }> {
+async function renderPrompt(ctx: Context, phase: 'P2-modeler' | 'P2-verifier', out: string): Promise<{ file: string; text: string; kb: number }> {
   await runPocScript('render-prompt.mjs', ['--run', ctx.runDir, '--phase', phase, '--out', out], { logDir: path.join(ctx.runDir, 'logs'), logName: `render-prompt-${path.basename(out, '.prompt.md')}` });
-  let text = await readFile(out, 'utf8');
-  if (section) {
-    text = insertBeforeOutput(text, section);
-    await writeFile(out, text, 'utf8');
-  }
+  const text = await readFile(out, 'utf8');
   return { file: out, text, kb: Math.round(Buffer.byteLength(text, 'utf8') / 102.4) / 10 };
 }
 
@@ -493,7 +489,7 @@ export async function runModel(dir: string, options: ModelOptions = {}): Promise
       pass++;
       log(`  pass ${pass}`);
       if (!verifyOnly) {
-        const prompt = await renderPrompt(ctx, 'P2-modeler', path.join(runDir, 'prompts', `P2-modeler-${two(pass)}.prompt.md`), structureReportSection(structure));
+        const prompt = await renderPrompt(ctx, 'P2-modeler', path.join(runDir, 'prompts', `P2-modeler-${two(pass)}.prompt.md`));
         const destination = path.join(ctx.responsesDir, `modeler-${two(pass)}.json`);
         const phase = await respond(ctx, { label: `P2-modeler-${two(pass)}`, role: 'modeler', pass, prompt, destination, sampleName: 'P2-content-model-modeler.json' });
         ctx.phases.push(phase);

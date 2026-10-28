@@ -200,6 +200,8 @@ const checks = [
       const problems = [];
       for (const { channel, menus } of measured.channels) {
         for (const { live, built, travel } of menus) {
+          // References captured before the capture skipped them list a search toggle as a menu with no links.
+          if ((live.links ?? []).length === 0) continue;
           if (built === null) {
             problems.push(`${channel.codeName}: no header menu "${live.label}" at ${MENU_WIDTH} px (live has one)`);
             continue;

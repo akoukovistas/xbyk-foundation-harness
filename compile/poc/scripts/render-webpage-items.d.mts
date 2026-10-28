@@ -26,5 +26,5 @@ export interface SkeletonRoute {
   menuPath?: string[];
 }
 
-export function renderTree(routes: SkeletonRoute[], options: { brand: string; channelCode: string; primary: string; domain: string | undefined; languages: string[] }): string;
+export function renderTree(routes: SkeletonRoute[], options: { brand: string; channelCode: string; primary: string; domain: string | undefined; languages: string[]; detected?: Array<{ culture: string; pathPrefix?: string }> }): string;
 export function renderTable(routes: SkeletonRoute[], options: { languages: string[]; primary: string }): string;

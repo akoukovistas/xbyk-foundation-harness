@@ -79,6 +79,15 @@ test('a root route whose channel home page names no item is still a blocker', as
   assert.match(result.findings[0].evidence, /no canonical URL path '\/' for route 'home'/);
 });
 
+test('a URL path count keyed Channel:culture, as ingest writes it, is asserted', async () => {
+  const dir = await workspace();
+  const value = await spec();
+  value.expected.routesPerChannelLanguage = { 'AcmeWeb:en-US': 99 };
+  const { result, exitCode } = await run(dir, value, ['--only', 'urlPaths']);
+  assert.equal(exitCode, 1);
+  assert.match(result.findings[0].evidence, /AcmeWeb en-US: expected 99 URL paths, found \d+/);
+});
+
 test('a page-item count that disagrees with the spec is a blocker', async () => {
   const dir = await workspace();
   await rm(ci(dir, 'AcmeWeb', 'cms.webpageitem', 'contact-e5.xml'));

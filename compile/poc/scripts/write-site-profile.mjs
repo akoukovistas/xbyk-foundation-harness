@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path'
 
 import { isMain, parseArgs, runMain } from './lib/cli.mjs'
 import { readJson, writeJson } from './lib/io.mjs'
-import { toCulture } from './lib/locale.mjs'
+import { cultureUrlPrefix, toCulture } from './lib/locale.mjs'
 import { slugify } from './lib/url.mjs'
 
 const OPTIONS = {
@@ -126,6 +126,7 @@ export function resolveLanguageDecision ({ siteMap, requested, primaryLanguage, 
         isPrimary: false,
         source: 'user',
         mode: wasDetected ? 'port' : 'translate',
+        pathPrefix: cultureUrlPrefix(culture, siteMap.locales?.detected),
       })
       if (!wasDetected) {
         warnings.push(`${culture} was requested but not detected on the source site, so its copy will be machine-translated from ${primaryLanguage} and must be flagged for human review`)

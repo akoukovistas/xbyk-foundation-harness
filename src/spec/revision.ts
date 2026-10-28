@@ -15,6 +15,20 @@ export interface AddRevisionRouteOptions {
 }
 
 /**
+ * ConvertTo-RouteFlag (POC af8653b): a flag a brief may write as a boolean or as the string "true" or "false". Before
+ * it, "false" was a truthy string and the page went into the sitemap (D-03).
+ */
+function routeFlag(value: unknown, fallback: boolean): boolean {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string') {
+    const text = value.trim().toLowerCase();
+    if (text === 'true' || text === 'false') return text === 'true';
+    throw new Error(`'${value}' is not a boolean; write true or false.`);
+  }
+  return psTruthy(value);
+}
+
+/**
  * The brief declares new pages in a fenced block tagged `json revise-routes`: an array of { channel, routeKey, path,
  * title, archetype, pageType, template, parentRouteKey?, sourceUrl?, culture?, inSitemap?, menuPath? }. A route whose
  * channel and key already exist (without regard to case) is skipped. Returns the added route keys; the spec file is
@@ -60,10 +74,10 @@ export async function addRevisionRoute(specPath: string, brief: string, options:
       template: entry.template,
       parentRouteKey: entry.parentRouteKey ?? null,
       container: false,
-      inSitemap: entry.inSitemap === null || entry.inSitemap === undefined ? true : psTruthy(entry.inSitemap),
+      inSitemap: routeFlag(entry.inSitemap, true),
       navOrder: 0,
-      // @($entry['menuPath']): an entry without one gets [null], as the POC writes it.
-      menuPath: entry.menuPath === undefined || entry.menuPath === null ? [null] : psArray(entry.menuPath),
+      // An entry without a menu path gets [] (POC af8653b; it wrote [null] before, D-03).
+      menuPath: psArray(entry.menuPath).filter((segment) => segment !== null && segment !== undefined),
       variants: { [culture]: variant },
     });
 

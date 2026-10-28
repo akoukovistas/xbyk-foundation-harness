@@ -39,7 +39,7 @@ node tools/parity/record-node.ts success          # the Node harness, compared w
 ```
 
 The normaliser is trusted only while two POC runs of the same scenario compare equal (the self-test). Differences the
-port makes on purpose are listed in `KNOWN-POC-DIFFERENCES.md`; the ones that change a record (D-02, D-14) are removed
+port makes on purpose are listed in `KNOWN-POC-DIFFERENCES.md`; the ones that change a record (D-02, D-14, D-24) are removed
 from it before comparing by `tools/parity/known-differences.ts`, in the T1 test and in `record-node.ts` alike.
 
 `baseline/stages*.psd1.json` are the POC stage manifests as JSON, the reference for the pack converter.
