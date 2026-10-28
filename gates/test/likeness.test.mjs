@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, mkdir, writeFile, readdir, rm } from 'node:fs/promises';
 
-import { likenessProblems, serveDirectory, stageDesign } from '../lib/likeness.mjs';
+import { contentDifference, contentProblems, likenessProblems, serveDirectory, stageDesign } from '../lib/likeness.mjs';
 
 const page = (overrides = {}) => ({ height: 6000, pictures: 30, images: 20, backgrounds: 10, revealed: 0, brokenCount: 0, broken: [], ...overrides });
 
@@ -19,6 +19,27 @@ describe('likeness', () => {
     assert.match(blockers[0], /4315px tall and its design 6145px \(70%\)/);
     assert.match(blockers[1], /design shows 33 pictures .* the build 9/);
     assert.match(blockers[2], /36 sections of the design animate in .* none of the build's do/);
+  });
+
+  it('blocks a missing main heading that fits inside the content slack', () => {
+    // agencysite.example /what-we-do/paid-media: the hero headline was absent, a few dozen characters on a long page.
+    const body = 'Our paid media team plans, buys and optimises campaigns across search, social and programmatic. '.repeat(20);
+    const difference = contentDifference([body], [body], {
+      designText: `Specialist B2B paid media agency B2B paid media that builds demand, not clicks ${body}`,
+      buildText: `Specialist B2B paid media agency ${body}`,
+      designHeadings: ['Specialist B2B paid media agency', 'B2B paid media that builds demand, not clicks', 'FAQs'],
+    });
+    const problems = contentProblems(difference, 'inner');
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /1 of the design's main headings are not on the build: "b2b paid media that builds demand, not clicks"/);
+  });
+
+  it('accepts a main heading the build shows at another level, and ignores short labels', () => {
+    const difference = contentDifference([], [], {
+      designText: 'Our work FAQs', buildText: 'our work',
+      designHeadings: ['Our work', 'FAQs'],
+    });
+    assert.deepEqual(contentProblems(difference, 'listing'), []);
   });
 
   it('notes rather than blocks a height gap when the design reference overflows its viewport', () => {

@@ -6,7 +6,7 @@ Primary language {{PRIMARY_LANGUAGE}}; this stage serves {{LANGUAGES}}.
 Read `CLAUDE.md` first — it carries the platform traps, the sanctioned commands and the codegen recipe.
 You are the last work package of this stage. The code and the content exist, and the compose sessions before you
 have put every page together, each on its own group of pages. This session makes them one site: it makes the code
-changes they asked for, checks every page against its design, and writes the tests.
+changes they asked for, writes the tests, and then checks every page against its design once.
 
 ## Inputs (mounted read-only — never write into them)
 
@@ -43,13 +43,17 @@ Where design and content model disagree, follow the content model and record the
    editable-areas response does not carry it), then add the widget to that zone id. A widget property
    holds a layout choice or a genuinely one-off sentence — every repeated or business-object value is a
    reference to a content item. No text property holds a hand-typed internal URL.
-2. **Every page as its design, 1:1.** `pwsh -File scripts/verify.ps1 -Gate design > claude-local-artifacts/verify.log 2>&1`
-   runs the likeness check over every page (length, pictures, scroll animation, and content both ways) and names
-   each page that differs. Fix the page, not the design, until it names none. Compare them rendered, not as source: serve `build_resources/html_design` (for example
-   `npx http-server build_resources/html_design`) and open `/design/<file>.html` beside the built page, scrolled to
-   the bottom, at 1440 px. Every section the design shows, with its photos, logos and background images, is on the
-   built page in the same arrangement. The `design` gate's likeness check measures page height, the pictures shown
-   and the scroll animations against the design and leaves both screenshots in `.harness/design-shots/`.
+2. **Every page as its design, 1:1 — one bounded pass, done last.** Do items 1, 3, 4 and 5 first, so the site is
+   built, tested, serialized and committed before any polishing. Then run
+   `pwsh -File scripts/verify.ps1 -Gate design > claude-local-artifacts/verify.log 2>&1` **once**. It runs the
+   likeness check over every page (length, pictures, scroll animation, and content both ways), names each page
+   that differs and leaves both screenshots in `.harness/design-shots/`; look at those, not at source. Fix what it
+   names that is structural: a missing or extra section, missing copy, missing photos or logos, a band in the wrong
+   colour. Run it a second time to confirm, and stop there: whatever is still named goes into
+   `docs/design-deviations.md`, and the harness's own gate and fix passes take it from there. Do not write your own
+   measuring scripts, and do not tune pixel heights or spacing. The design files are a mirror without the site's
+   scripts, so a carousel or slider in them lays out unstyled and too wide; build it as the carousel the live site
+   has. After any content change here, re-serialize (`--kxp-ci-store`, site stopped) and commit before you finish.
 3. **Playwright specs**, iterating the harness-generated tables in `tests/e2e/routes.ts`,
    `channels.ts` and `languages.ts`. Write one `test()` per route with
    `for (const route of routes) { test(..., async ({ page }) => { ... }) }` — **never a loop inside one

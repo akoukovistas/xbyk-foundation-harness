@@ -218,9 +218,11 @@ const checks = [
             }
           }
         }
-        const expectedCount = ctx.spec.expected?.routesPerChannelLanguage?.[channel.codeName];
-        if (Number.isFinite(expectedCount)) {
-          for (const culture of channel.languages ?? []) {
+        // The contract keys the count `Channel:culture`; a bare channel key, from older specs, applies to every language.
+        const expectedCounts = ctx.spec.expected?.routesPerChannelLanguage ?? {};
+        for (const culture of channel.languages ?? []) {
+          const expectedCount = expectedCounts[`${channel.codeName}:${culture}`] ?? expectedCounts[channel.codeName];
+          if (Number.isFinite(expectedCount)) {
             const languageName = cultures.get(culture) ?? culture.split('-')[0];
             const actual = live.filter((row) => row.language === languageName).length;
             if (actual !== expectedCount) {

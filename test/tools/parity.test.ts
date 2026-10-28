@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { diffValues } from '../../tools/parity/compare.ts';
-import { pocGatePassView, withoutPageLists } from '../../tools/parity/known-differences.ts';
+import { pocGatePassView, withCarriedPocChanges, withoutPageLists } from '../../tools/parity/known-differences.ts';
 import { normaliseRun, Tokeniser, type ParityRecord } from '../../tools/parity/normalise.ts';
 
 test('paths, timestamps, stamps and ports become tokens in every spelling', () => {
@@ -113,4 +113,28 @@ test('D-02: only the page-list lines of the compose-pages prompts are dropped', 
   assert.equal(diffValues(withoutPageLists(poc), withoutPageLists(changed)).length, 1);
   const elsewhere = recordWith({ texts: { '02/prompt-02.1.md': '- `about` (en-US) at `/about`, design `d`, source s' } });
   assert.equal(withoutPageLists(elsewhere).texts['02/prompt-02.1.md'], '- `about` (en-US) at `/about`, design `d`, source s');
+});
+
+test('D-24: the golden moves forward to the carried POC fixes, and nothing else changes', () => {
+  const fixCall = (budget: number, attempt: number) => ({ session: '<session:02.5#1>', role: 'builder', mode: 'success', arguments: `-p --max-budget-usd ${budget} --debug-file <run>/evidence/02-brochure_site/builder-fix${attempt}-1.debug.log` });
+  const golden = recordWith({
+    journal: [
+      { event: 'wp-start', stageId: '02-brochure_site', workPackageId: 'fix1', maxBudgetUsd: 260 },
+      { event: 'wp-start', stageId: '02-brochure_site', workPackageId: 'fix2', maxBudgetUsd: 0.6 },
+      { event: 'wp-start', stageId: '02-brochure_site', workPackageId: '02.5', maxBudgetUsd: 260 },
+      { event: 'wp-start', stageId: '03-localization', workPackageId: 'fix1', maxBudgetUsd: 260 },
+    ],
+    claudeCalls: [fixCall(260, 1), fixCall(195, 2), { session: '<session:02.1#1>', role: 'builder', mode: 'success', arguments: '-p --max-budget-usd 260' }],
+    texts: {
+      '02-brochure_site/prompt-02.5.md': 'changes they asked for, checks every page against its design, and writes the tests.',
+      '02-brochure_site/prompt-02.1.md': 'changes they asked for, checks every page against its design, and writes the tests.',
+      '02-brochure_site/stage-spec.resolved.json': '{ "NorthwindWeb|en-US": 3 }',
+    },
+  });
+  const carried = withCarriedPocChanges(golden);
+  assert.deepEqual((carried.journal as { maxBudgetUsd: number }[]).map((e) => e.maxBudgetUsd), [280, 1.2, 260, 260]);
+  assert.deepEqual(carried.claudeCalls.map((c) => c.arguments.split(' ')[2]), ['280', '210', '260']);
+  assert.equal(carried.texts['02-brochure_site/prompt-02.5.md'], 'changes they asked for, writes the tests, and then checks every page against its design once.');
+  assert.equal(carried.texts['02-brochure_site/prompt-02.1.md'], golden.texts['02-brochure_site/prompt-02.1.md']);
+  assert.equal(carried.texts['02-brochure_site/stage-spec.resolved.json'], '{ "NorthwindWeb:en-US": 3 }');
 });

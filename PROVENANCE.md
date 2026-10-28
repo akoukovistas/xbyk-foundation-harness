@@ -38,6 +38,24 @@ CRLF normalised to LF.
 | `compile/poc/samples/**` | `ingest/test/samples/**` (P2 modeler and verifier, P3, P4, P5-03..06 and its README; the dry-run answers) |
 | `compile/poc/prompts/P2-content-model-*.md`, `compile/poc/references/**`, `compile/poc/scripts/apply-selector-limits.mjs`, `compile/poc/scripts/vendor/content-model/{validate,render}-content-model.mjs` | `ingest/prompts/P2-content-model-{modeler,verifier}.md`, `ingest/references/**` (content-model schema, guardrails, the content-model rule pack and rubric), `ingest/scripts/apply-selector-limits.mjs`, `ingest/scripts/vendor/content-model/*.mjs` (vendored by the POC from the sales CLI's design-content-model skill; its vitest tests are not carried); verbatim, driven by `src/brief/model/` (`kfb model`) |
 
+## Carried over after the baseline
+
+Reviewed 2026-10-28 against the POC at `d1932fd`; each file's `edits` in `provenance.json` names the commit.
+
+| POC commit | What came over | Where |
+|---|---|---|
+| `af8653b` | #3 P2 structure report slot, `name` required by the content-model schema; #4 stage 02 ceiling 700 (dry run 4); #7 route count key `Channel:culture` and the revision-route fixes | `compile/poc/prompts`, `compile/poc/scripts/render-prompt.mjs`, both content-model schemas, `packs/`, `gates/ci-repo.mjs`, `fixtures/demo-3page`, `src/spec/revision.ts` (port) |
+| `c7ae6ad` | 02.5 compose: one bounded design pass, done last | `packs/kentico.brochure-site/package-compose.md.tmpl` |
+| `b5b6090` | Design gate: a missing main heading blocks | `gates/design.mjs`, `gates/lib/likeness.mjs` |
+| `c496a45` | Chrome gate: a header control with no links is not a menu | `gates/chrome.mjs` |
+| `51bd6f3` | Builders never borrow another item's picture (here: a labelled placeholder) | `agent-resources/CLAUDE.md.template` |
+| `a1eabc3` | Time asleep does not count against a session timeout | `src/claude/runner.ts` (port) |
+| `32ac9af` | Language variants under the site's own URL prefix | `compile/poc/scripts/{lib/locale,render-webpage-items,write-site-profile,assemble-stage}.mjs` |
+
+Not carried: the crawler and ingest-only fixes (`aa7d64a`, `c0474dc`, `4223bc3`, `b1c461d`, the mirror's asset budget),
+and the Azure handover deploy (`e9dcd76` and its bicep follow-ups) and partner-package rewrites (`d1932fd`), which are
+input for `kfb package` (M7). The rest of `af8653b` was already fixed in the port (D-01, D-02, D-04 to D-06, D-09, D-11).
+
 ## Edits made on arrival
 
 Recorded per file in `provenance.json` (`edits`):

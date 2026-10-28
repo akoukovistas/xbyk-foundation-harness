@@ -19,10 +19,9 @@ test('the dryrun profile reproduces the POC dry-run manifest', async () => {
   assert.deepEqual(toPocManifest(await loadPackSet({ profile: 'dryrun' })), await baseline('stages.dryrun.psd1.json'));
 });
 
-test('budget sums the POC manifest breaks are warnings, worded like its lint', async () => {
+test('budget sums above the run cap are warnings, worded like the POC lint (stage 02 fits its ceiling since af8653b)', async () => {
   assert.deepEqual((await loadPackSet()).warnings, [
-    'stage 02-brochure_site: work-package budgets total $690, above the stage ceiling of $650',
-    'the stage ceilings total $2150, above the run cap of $1200',
+    'the stage ceilings total $2200, above the run cap of $1200',
   ]);
 });
 

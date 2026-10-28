@@ -194,6 +194,7 @@ async function gatherSlots (run, options) {
   slots.SOURCE_MODEL = await readJsonFence(join(run, 'ingest', 'SOURCE-MODEL.json'), '_(no adapter model; this is a reconstruction from a live site, not a migration)_')
   slots.MODEL_DRAFT = await readJsonFence(join(run, 'content-model', 'responses', 'modeler-latest.json'), '_(no draft yet)_')
   slots.VERIFIER_REPORT = await readJsonFence(join(run, 'content-model', 'responses', 'verifier-latest.json'), '_(first pass: there is no previous review)_')
+  slots.STRUCTURE_REPORT = await readJsonFence(join(run, 'content-model', 'responses', 'structure-latest.json'), '_(first pass: the structural validator has not run yet)_')
   slots.REVIEW_HISTORY = await readReviewHistory(join(run, 'content-model', 'responses'))
 
   if (options.stage !== undefined) {

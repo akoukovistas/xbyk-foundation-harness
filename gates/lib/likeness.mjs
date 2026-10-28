@@ -135,6 +135,10 @@ function readBlocks() {
     .filter((element) => !skip(element) && shown(element) && element.querySelector(BLOCKS) === null)
     .map((element) => (element.innerText ?? '').replace(/\s+/g, ' ').trim())
     .filter((text) => text.length > 0);
+  const headings = [...document.querySelectorAll('h1, h2')]
+    .filter((element) => !skip(element) && shown(element))
+    .map((element) => (element.innerText ?? '').replace(/\s+/g, ' ').trim())
+    .filter((text) => text.length > 0);
   // All visible text outside the chrome, whatever element holds it: a block is "present" when it is anywhere in here,
   // so a design that keeps a sentence in a <div> and a build that puts it in a <p> agree.
   const parts = [];
@@ -144,7 +148,7 @@ function readBlocks() {
     if (parent === null || skip(parent) || !shown(parent) || node.textContent.trim() === '') continue;
     parts.push(node.textContent);
   }
-  return { blocks, text: parts.join(' ').replace(/\s+/g, ' ') };
+  return { blocks, headings, text: parts.join(' ').replace(/\s+/g, ' ') };
 }
 
 /** Lower-cased, quote- and dash-folded, whitespace-collapsed text: the form both sides of a content comparison take. */
@@ -164,12 +168,17 @@ export const BLOCK_MIN = 25;
 /** Text in characters, and as a share of the page, that may differ before the page counts as a different page. */
 export const CONTENT_SLACK_CHARS = 300;
 export const CONTENT_SLACK_SHARE = 0.2;
+/**
+ * A design h1 or h2 at least this long must be on the build whatever the slack: agencysite.example's paid-media hero
+ * headline (45 characters) was missing from a page whose slack it fit, and only the runtime judge saw it.
+ */
+export const HEADING_MIN = 12;
 
 /**
  * Which blocks of one side are not on the other. A block is present when its first 60 normalised characters occur
  * anywhere in the other side's text, so a paragraph split or merged differently still counts as present.
  */
-export function contentDifference(designBlocks, buildBlocks, { designText = null, buildText = null } = {}) {
+export function contentDifference(designBlocks, buildBlocks, { designText = null, buildText = null, designHeadings = [] } = {}) {
   const joined = (blocks) => blocks.map(normaliseBlock).join(' \u2016 ');
   const designAll = designText === null ? joined(designBlocks) : `${normaliseBlock(designText)} \u2016 ${joined(designBlocks)}`;
   const buildAll = buildText === null ? joined(buildBlocks) : `${normaliseBlock(buildText)} \u2016 ${joined(buildBlocks)}`;
@@ -179,8 +188,10 @@ export function contentDifference(designBlocks, buildBlocks, { designText = null
   const size = (blocks) => blocks.reduce((sum, block) => sum + block.length, 0);
   const missing = absent(designBlocks, buildAll);
   const extra = absent(buildBlocks, designAll);
+  const missingHeadings = [...new Set(designHeadings.map(normaliseBlock))]
+    .filter((heading) => heading.length >= HEADING_MIN && !buildAll.includes(heading.slice(0, 60)));
   return {
-    missing, extra,
+    missing, extra, missingHeadings,
     missingChars: size(missing), extraChars: size(extra),
     designChars: size(designBlocks.map(normaliseBlock)), buildChars: size(buildBlocks.map(normaliseBlock)),
   };
@@ -196,6 +207,9 @@ export function contentProblems(difference, label) {
   }
   if (tooMuch(difference.missingChars, difference.designChars)) {
     problems.push(`${label}: ${difference.missingChars} characters of the design's content are not on the build (${difference.missing.length} blocks), for example ${quote(difference.missing)}`);
+  }
+  if ((difference.missingHeadings ?? []).length > 0) {
+    problems.push(`${label}: ${difference.missingHeadings.length} of the design's main headings are not on the build: ${quote(difference.missingHeadings)}`);
   }
   return problems;
 }

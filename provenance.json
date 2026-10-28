@@ -11,8 +11,11 @@
     "agent-resources/CLAUDE.md.template": {
       "source": "poc",
       "from": "agent-resources/CLAUDE.md.template",
-      "sha256": "add7e6aee6a7d6360f67f470b740b5fcca0bd59f30ebae4a9ca192a076875813",
-      "pinned": true
+      "sha256": "5d9109c0232da2349e7c59312cbbd616997a46582bb558f6a9088c91c5a077f7",
+      "pinned": true,
+      "edits": [
+        "POC 51bd6f3 carried over and changed on purpose: an item whose media is missing never borrows another item's picture or a stock image; unlike the POC (leave it empty), the view renders an unmistakable labelled placeholder (data-placeholder=\"media\", no <img>) so an editor sees what still has to be supplied."
+      ]
     },
     "agent-resources/CLAUDE.pitfalls.fallback.md": {
       "source": "poc",
@@ -200,8 +203,11 @@
     "compile/poc/prompts/P2-content-model-modeler.md": {
       "source": "poc",
       "from": "ingest/prompts/P2-content-model-modeler.md",
-      "sha256": "5550327d2235b4ea1ff725abd333c9d59896e4c97eeb94301775f0e2330c8fe1",
-      "pinned": true
+      "sha256": "b4b57873e6011d9fe97f19369442b1bdd866a5087a05fe015cec74f7b45eab51",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over (#3): the STRUCTURE_REPORT slot after the verifier's review and the rule that types and schemas are keyed by name; kfb model fills the slot through render-prompt.mjs instead of inserting its own section."
+      ]
     },
     "compile/poc/prompts/P2-content-model-verifier.md": {
       "source": "poc",
@@ -230,8 +236,11 @@
     "compile/poc/references/content-model.schema.json": {
       "source": "poc",
       "from": "ingest/references/content-model.schema.json",
-      "sha256": "3462dc62e7ad6852f659a3fe8efa30ee45125bbc1e93a0ca302bfcd87a143a16",
-      "pinned": true
+      "sha256": "08de41824cab7a703a747fb981b2a4881100479c73632abc7457bb542f1e8199",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over (#3): contentTypes and reusableFieldSchemas items require a non-empty name."
+      ]
     },
     "compile/poc/references/content-model/agents/content-model-verifier.md": {
       "source": "poc",
@@ -410,8 +419,11 @@
     "compile/poc/scripts/assemble-stage.mjs": {
       "source": "poc",
       "from": "ingest/scripts/assemble-stage.mjs",
-      "sha256": "d03291198078d1a085c913b4f35fc48e57868970ee877d467fc0326bf1457c36",
-      "pinned": true
+      "sha256": "e871c4f017f2e35f70500c9247c3dd999686390e1f8dd79b5675096e06daf7ba",
+      "pinned": true,
+      "edits": [
+        "POC 32ac9af carried over: translate-mode variants use the language's recorded pathPrefix, else the lower-cased language code."
+      ]
     },
     "compile/poc/scripts/check-acceptance.mjs": {
       "source": "poc",
@@ -476,8 +488,11 @@
     "compile/poc/scripts/lib/locale.mjs": {
       "source": "poc",
       "from": "ingest/scripts/lib/locale.mjs",
-      "sha256": "b1fe6df9b55e3d5526a6215edd67ac82e46fca102e6b0c57841a77670ee112ab",
-      "pinned": true
+      "sha256": "cccf9486d471ebd18a61372d395c74a85af7e9d68447653a8bd0d4eb434e6347",
+      "pinned": true,
+      "edits": [
+        "POC 32ac9af carried over: cultureUrlPrefix and localisePath (a variant takes the source site's detected prefix and replaces the primary's instead of stacking on it)."
+      ]
     },
     "compile/poc/scripts/lib/schema.mjs": {
       "source": "poc",
@@ -512,14 +527,20 @@
     "compile/poc/scripts/render-prompt.mjs": {
       "source": "poc",
       "from": "ingest/scripts/render-prompt.mjs",
-      "sha256": "0c75dafd4590d2730ad1980e02c96919315de8dfbdfcee397bb4587e5143fbec",
-      "pinned": true
+      "sha256": "050e07dd12083a00f3cc05641c8b73a00597674cf34e8a30a80bbd739484bd40",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over (#3): STRUCTURE_REPORT is filled from content-model/responses/structure-latest.json, which kfb model writes after every modeler pass."
+      ]
     },
     "compile/poc/scripts/render-webpage-items.mjs": {
       "source": "poc",
       "from": "ingest/scripts/render-webpage-items.mjs",
-      "sha256": "4205fed74b3d0738cadfa5021ee9b479e93b2fc9ccbfa5ad7a91c222560c0dd8",
-      "pinned": true
+      "sha256": "78edf4b4ba21d65a33d7c01ea736e72fd0d584d03dd975b20671491a95fa7805",
+      "pinned": true,
+      "edits": [
+        "POC 32ac9af carried over: crawled, container and menu-group paths and the tree note use localisePath/cultureUrlPrefix. Without a detected pathPrefix (every brief today) the paths are as before."
+      ]
     },
     "compile/poc/scripts/vendor/content-model/render-content-model.mjs": {
       "source": "poc",
@@ -536,8 +557,11 @@
     "compile/poc/scripts/write-site-profile.mjs": {
       "source": "poc",
       "from": "ingest/scripts/write-site-profile.mjs",
-      "sha256": "f488301dff4e9a28077ce61ab1da013bcac89075a197ba7ba6188df9572fdbd6",
-      "pinned": true
+      "sha256": "74a52930d13f8df4d54940fa62cd8ce574c9107abc5233c1f805c12f5644a235",
+      "pinned": true,
+      "edits": [
+        "POC 32ac9af carried over: a requested language records its pathPrefix."
+      ]
     },
     "contract/BUILD-RESOURCES-CONTRACT.md": {
       "source": "poc",
@@ -560,8 +584,11 @@
     "docs/poc/stages/stages.psd1": {
       "source": "poc",
       "from": "stages/stages.psd1",
-      "sha256": "d132ec1c8420e4dc3bb5c69aae049b89529e7f3691252802a18db188519a988f",
-      "pinned": true
+      "sha256": "b5070b2f027aa6ff1e39f7ed5899722edc7b0b0ae8ab888bca0db2a0f97a7f2c",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over (#4): stage 02 ceiling 650 -> 700 to cover the three compose-pages shards (reference copy; packs/kentico.brochure-site/pack.json carries the value)."
+      ]
     },
     "docs/PREREQUISITES.md": {
       "source": "poc",
@@ -1022,25 +1049,30 @@
     "fixtures/demo-3page/stage-spec.json": {
       "source": "poc",
       "from": "fixtures/demo-3page/stage-spec.json",
-      "sha256": "ba9ddc7137012d07450d259ba2bedda15791eab111e00c3c839e58dad5dd979b",
-      "pinned": true
+      "sha256": "954445667c235210cc13c38bdf90ed8fc2c74360f977c80b5579a6906944dd25",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over: routesPerChannelLanguage keyed NorthwindWeb:en-US (was NorthwindWeb|en-US, which no gate read)."
+      ]
     },
     "gates/chrome.mjs": {
       "source": "poc",
       "from": "verify/gates/chrome.mjs",
-      "sha256": "cb7727b8e688d2abb23c4f1e1f3431ac794fa1ea49d96d4c73ca75200e4094da",
+      "sha256": "3465a2d22013b61e48d99d5979dd4232bd0924ac64c1e1d264692b5a46d75a0e",
       "pinned": true,
       "edits": [
-        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
+        "POC c496a45 carried over: a captured header control whose panel holds no links (a search toggle) is not a menu."
       ]
     },
     "gates/ci-repo.mjs": {
       "source": "poc",
       "from": "verify/gates/ci-repo.mjs",
-      "sha256": "87f2e01a101b28c08ff82e22c7f66b5434f9e8218952318be556f34b88518d03",
+      "sha256": "03445aff80591efd2ee4621324de38c073da185ac4f8086dcbbe8ca9e207c854",
       "pinned": true,
       "edits": [
-        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
+        "POC af8653b carried over (#7): expected.routesPerChannelLanguage is read as Channel:culture, the contract's key, falling back to a bare channel key; before, the per-language route count never ran on a compiled or revised spec."
       ]
     },
     "gates/codegen.mjs": {
@@ -1055,11 +1087,12 @@
     "gates/design.mjs": {
       "source": "poc",
       "from": "verify/gates/design.mjs",
-      "sha256": "47de453f07855b7f39a5f4cbccaf5497214ff4039568334b5eab618bf4b99db1",
+      "sha256": "741643b39fe05516f90503e51c3e597f70ab98fcf5bc47e33d24fb21ef2add00",
       "pinned": true,
       "edits": [
         "comparer path ../design-validation -> ../vendor/design-validation",
-        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
+        "POC b5b6090 carried over: the likeness reader's h1/h2 headings reach contentDifference, so a missing main heading blocks whatever the content slack."
       ]
     },
     "gates/e2e-lint.mjs": {
@@ -1134,8 +1167,11 @@
     "gates/lib/likeness.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/likeness.mjs",
-      "sha256": "6a913ba4ec60e747afd680664964c8afade33e4f29be3f232ad55c61d5153638",
-      "pinned": true
+      "sha256": "a6f55fd415329eb8efd7dbb209eeb9e7827ae35a721437ddb93af62b0856fc6e",
+      "pinned": true,
+      "edits": [
+        "POC b5b6090 carried over: readBlocks records visible h1/h2; a design main heading of HEADING_MIN (12) characters or more absent from the build is a blocker."
+      ]
     },
     "gates/lib/required-specs.mjs": {
       "source": "poc",
@@ -1212,8 +1248,11 @@
     "gates/test/ci-repo.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/ci-repo.test.mjs",
-      "sha256": "920fa9bf9c186348c2c806225c813dc384e2832511033be57b3e1bfbbd01ab24",
-      "pinned": true
+      "sha256": "088c97dac32dc9f236c3c45028e64ef6b9e7d55d8797d6ad933cd721068a2dde",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over: test for the Channel:culture route count key."
+      ]
     },
     "gates/test/codegen.test.mjs": {
       "source": "poc",
@@ -1851,8 +1890,11 @@
     "gates/test/likeness.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/likeness.test.mjs",
-      "sha256": "822034ff274437b64e20e0b4d7acf56da475442e835713a0f03f9ce0dd50ea55",
-      "pinned": true
+      "sha256": "c907d2ed3f3b91fe42fc306e32fcd255516e5d984ac77e1b3e326e279c83a24c",
+      "pinned": true,
+      "edits": [
+        "POC b5b6090 carried over: tests for the missing-main-heading blocker."
+      ]
     },
     "gates/test/required-specs.test.mjs": {
       "source": "poc",
@@ -1983,8 +2025,11 @@
     "packs/kentico.brochure-site/package-compose.md.tmpl": {
       "source": "poc",
       "from": "stages/02-brochure_site/package-compose.md.tmpl",
-      "sha256": "eaad9b636fcaa7b09cb18847f4469cc71994eb79adb0f5f86e201ef28d712d65",
-      "pinned": true
+      "sha256": "c9486184c637bac2eb5db8cd4e45a83bf2bb531e8a8b0a758f499399e2432b06",
+      "pinned": true,
+      "edits": [
+        "POC c7ae6ad carried over: 02.5's design check is one bounded pass after the requests, tests and ci-store, confirmed once, the rest recorded as deviations; a mirrored carousel is built as the live one."
+      ]
     },
     "packs/kentico.brochure-site/package-content.md.tmpl": {
       "source": "poc",
@@ -2103,8 +2148,11 @@
     "schemas/content-model.v1.schema.json": {
       "source": "poc",
       "from": "ingest/references/content-model.schema.json",
-      "sha256": "3462dc62e7ad6852f659a3fe8efa30ee45125bbc1e93a0ca302bfcd87a143a16",
-      "pinned": true
+      "sha256": "08de41824cab7a703a747fb981b2a4881100479c73632abc7457bb542f1e8199",
+      "pinned": true,
+      "edits": [
+        "POC af8653b carried over (#3): contentTypes and reusableFieldSchemas items require a non-empty name, so a codeName-only model is not ready and goes through kfb model, which normalises it."
+      ]
     },
     "schemas/stage-spec.v1.schema.json": {
       "source": "poc",

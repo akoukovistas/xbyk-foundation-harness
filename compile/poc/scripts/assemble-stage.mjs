@@ -266,7 +266,8 @@ export function mergeStageSpec ({
       if (variants[language.culture] !== undefined) continue
       const primary = variants[profile.primaryLanguage] ?? route.variants?.[profile.primaryLanguage]
       if (primary === undefined) continue
-      const prefix = `/${language.culture.split('-')[0]}`
+      // The site's own prefix when the crawl saw one (write-site-profile records it), else the language code.
+      const prefix = language.pathPrefix ?? `/${language.culture.split('-')[0].toLowerCase()}`
       variants[language.culture] = {
         path: primary.path === '/' ? `${prefix}/` : `${prefix}${primary.path}`,
         slug: primary.slug,

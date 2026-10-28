@@ -83,6 +83,12 @@ demands it, but say why in `notes`.
 
 {{VERIFIER_REPORT}}
 
+### Structural validator report on your previous draft
+
+Every finding here is a hard failure, whatever the review above says. Fix each one.
+
+{{STRUCTURE_REPORT}}
+
 ## Output
 
 One JSON object conforming to this schema, no prose around it:
@@ -95,6 +101,8 @@ Beyond that schema, this pipeline requires:
   a reason. A family that does neither is a page nobody will build.
 - Every type carries `evidence[]`: page ids or copy-index block hashes. A type with no evidence is
   a type you invented.
+- Content types, reusable field schemas and their fields are keyed by `name` (for example
+  `"name": "Acme.Article"`), never by `codeName` alone; references to a schema or type use that `name`.
 - Every field declares `translatable` true or false with a reason when false.
 - No field of a reusable field schema is `required`: schema columns live in the one table every content item shares,
   and a required one blocks the creation of every other type. Required-ness belongs on the type's own fields.

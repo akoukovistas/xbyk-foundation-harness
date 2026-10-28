@@ -14,7 +14,8 @@ import { expandPromptTemplateFile } from '../../src/template/expand.ts';
 import { formatPageShard, splitPageShard } from '../../src/template/shards.ts';
 import { testPromptSymmetry } from '../../src/template/symmetry.ts';
 import { newPromptValueMap, setPromptValue } from '../../src/template/values.ts';
-import { Tokeniser } from '../../tools/parity/normalise.ts';
+import { withCarriedPocChanges } from '../../tools/parity/known-differences.ts';
+import { type ParityRecord, Tokeniser } from '../../tools/parity/normalise.ts';
 
 const STAGE = '02-brochure_site';
 
@@ -29,8 +30,9 @@ const WORKSPACE_TOOLS = [
   "| Management API without MCP | `pwsh -File tools/Invoke-ManagementApi.ps1 -Method POST -Path v1/... -Body '{...}'` |",
 ].join('\n');
 
+// D-24 (tools/parity/known-differences.ts): the golden moved forward to the POC fixes carried after the baseline.
 async function golden() {
-  const record = JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'goldens', 'success.json'), 'utf8')) as { texts: Record<string, string> };
+  const record = withCarriedPocChanges(JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'goldens', 'success.json'), 'utf8')) as ParityRecord);
   // The golden spec is already tokenised (<port>, <workspace>, <stamp>); rendering from it puts the same tokens where
   // the POC had the concrete values, and the tokeniser below handles anything the templates themselves contain.
   const spec = parseJson(record.texts[`${STAGE}/stage-spec.resolved.json`], { preserveNumbers: true });

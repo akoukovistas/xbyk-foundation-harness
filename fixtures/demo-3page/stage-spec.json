@@ -122,7 +122,7 @@
   "localization": { "enabled": false, "mode": "none", "slugPolicy": "none", "languages": [] },
   "expected": {
     "pageItemsPerChannel": { "NorthwindWeb": 3 },
-    "routesPerChannelLanguage": { "NorthwindWeb|en-US": 3 },
+    "routesPerChannelLanguage": { "NorthwindWeb:en-US": 3 },
     "reusableItemsMin": 3,
     "contentTypeCodeNames": ["Northwind.Page", "Northwind.Article"],
     "taxonomyCodeNames": ["northwind.section"]

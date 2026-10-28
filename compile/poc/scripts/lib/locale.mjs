@@ -137,3 +137,30 @@ export function resolveLocales (signals, options = {}) {
     switcher: signals.switcher,
   }
 }
+
+/**
+ * The URL path prefix a non-primary culture is served under: the source site's own prefix for it when the
+ * crawl detected one (countysite.example serves Irish under `/ga-ie/`, not `/ga/`), otherwise the language code.
+ * @param {string} culture
+ * @param {Array<{ culture: string, pathPrefix?: string }>} [detected] SITE-MAP.json `locales.detected`
+ */
+export function cultureUrlPrefix (culture, detected = []) {
+  const own = detected.find((entry) => entry.culture === culture)?.pathPrefix
+  return own === undefined ? `/${culture.split('-')[0].toLowerCase()}` : own.toLowerCase()
+}
+
+/**
+ * A crawled path re-rooted for one culture. A detected locale prefix comes off first (countysite.example's English
+ * pages sit under `/en-ie/`), so a variant's prefix replaces the primary's rather than stacking on it
+ * (`/ga/en-ie/home`); the primary culture is then served at the root and every other under its prefix.
+ */
+export function localisePath (path, culture, { primary, detected = [] }) {
+  const lower = path.toLowerCase()
+  const found = detected
+    .map((entry) => entry.pathPrefix?.toLowerCase())
+    .find((prefix) => prefix !== undefined && (lower === prefix || lower.startsWith(`${prefix}/`)))
+  const bare = found === undefined ? path : (path.slice(found.length) || '/')
+  if (culture === primary) return bare
+  const prefix = cultureUrlPrefix(culture, detected)
+  return bare === '/' ? `${prefix}/` : `${prefix}${bare}`
+}

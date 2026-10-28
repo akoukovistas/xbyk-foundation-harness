@@ -75,7 +75,7 @@
       "BuilderTimeoutMinutes": 240,
       "Model": "opus",
       "MaxFixAttempts": 2,
-      "MaxBudgetUsd": 650,
+      "MaxBudgetUsd": 700,
       "Judge": {
         "MaxBudgetUsd": 80,
         "Model": "opus",

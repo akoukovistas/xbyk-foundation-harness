@@ -82,37 +82,6 @@ export function checkModelStructure(model: unknown, normalised: NormaliseResult 
   };
 }
 
-/**
- * The section appended to the next modeler prompt (the POC fix af8653b put the same report in a template slot; the
- * prompt here is the 2e335ae text, verbatim, so the report is inserted before its "## Output" heading instead).
- * Empty when there is nothing to report, so a clean pass renders exactly the POC's prompt.
- */
-export function structureReportSection(report: StructureReport | undefined): string {
-  if (!report || (report.findings.length === 0 && report.renamed.length === 0)) return '';
-  const lines = [
-    '### Structural validator report on your previous draft',
-    '',
-    'Every finding here is a hard failure, whatever the review above says. Fix each one. Content types, reusable field',
-    'schemas and their fields are keyed by `name` (for example `"name": "Acme.Article"`), never by `codeName` alone;',
-    'references to a schema or type use that `name`.',
-    '',
-  ];
-  if (report.renamed.length > 0) {
-    lines.push(`- ${report.renamed.length} item(s) had a \`codeName\` and no \`name\` (${report.renamed.slice(0, 8).join(', ')}${report.renamed.length > 8 ? ', ...' : ''}); the pipeline copied the codeName across. Use \`name\` yourself.`);
-  }
-  for (const finding of report.findings.slice(0, 60)) lines.push(`- \`${finding.ruleId}\` at \`${finding.path}\`: ${finding.message}`);
-  if (report.findings.length > 60) lines.push(`- ... and ${report.findings.length - 60} more finding(s) of the same kinds.`);
-  return `${lines.join('\n')}\n`;
-}
-
-/** Inserts `section` before the rendered prompt's final "## Output" heading (appends when there is none). */
-export function insertBeforeOutput(prompt: string, section: string): string {
-  if (!section) return prompt;
-  const marker = prompt.lastIndexOf('\n## Output\n');
-  if (marker < 0) return `${prompt.replace(/\s*$/, '')}\n\n${section}`;
-  return `${prompt.slice(0, marker + 1)}${section}\n${prompt.slice(marker + 1)}`;
-}
-
 export interface SiteMapFamily {
   kind?: string;
   exemplars?: string[];

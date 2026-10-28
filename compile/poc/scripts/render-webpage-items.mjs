@@ -17,6 +17,7 @@ import { join, resolve } from 'node:path'
 
 import { isMain, parseArgs, runMain } from './lib/cli.mjs'
 import { readJson, writeJson, writeText } from './lib/io.mjs'
+import { cultureUrlPrefix, localisePath } from './lib/locale.mjs'
 import { slugify } from './lib/url.mjs'
 
 const OPTIONS = {
@@ -71,7 +72,7 @@ export async function renderWebpageItems (options) {
   const siteByPageId = new Map(siteMap.pages.filter((page) => page.selected).map((page) => [page.pageId, page]))
 
   const routes = buildRoutes({ pageMap, siteMap, siteByPageId, copyByPageId, prefix, channelCode, languages, primary, contentModel })
-  const tree = renderTree(routes, { brand, channelCode, primary, domain: options.domainHint ?? new URL(siteMap.target.url).hostname, languages })
+  const tree = renderTree(routes, { brand, channelCode, primary, domain: options.domainHint ?? new URL(siteMap.target.url).hostname, languages, detected: siteMap.locales?.detected })
   const table = renderTable(routes, { languages, primary })
 
   return { routes, tree, table, channelCode, brand, primary, languages }
@@ -84,6 +85,8 @@ function buildRoutes ({ pageMap, siteMap, siteByPageId, copyByPageId, prefix, ch
     return `${prefix}.${(ARCHETYPE_TYPES[archetype] ?? ARCHETYPE_TYPES.inner).type}`
   }
   const templateFor = (archetype) => `${prefix}.Templates.${(ARCHETYPE_TYPES[archetype] ?? ARCHETYPE_TYPES.inner).template}`
+  const detected = siteMap.locales?.detected ?? []
+  const at = (path, language) => localisePath(path, language, { primary, detected })
 
   /** @type {Map<string, object>} */
   const routes = new Map()
@@ -103,6 +106,7 @@ function buildRoutes ({ pageMap, siteMap, siteByPageId, copyByPageId, prefix, ch
         designFile,
       )
     }
+    for (const [language, variant] of Object.entries(variants)) variant.path = at(variant.path, language)
     routes.set(routeKey, {
       routeKey,
       archetype,
@@ -140,7 +144,7 @@ function buildRoutes ({ pageMap, siteMap, siteByPageId, copyByPageId, prefix, ch
         inSitemap: false,
         container: true,
         variants: Object.fromEntries(languages.map((language) => [language, {
-          path: language === primary ? path : `/${language.split('-')[0]}${path}`,
+          path: at(path, language),
           title: titleCase(segments[depth - 1]),
         }])),
         family: `${segments[depth - 1]}-container`,
@@ -150,7 +154,7 @@ function buildRoutes ({ pageMap, siteMap, siteByPageId, copyByPageId, prefix, ch
   }
 
   applyMenuGrouping(routes, siteMap.navigation, {
-    primary, languages, channelCode, containerType: typeFor('listing'), containerTemplate: templateFor('listing'),
+    primary, languages, detected, channelCode, containerType: typeFor('listing'), containerTemplate: templateFor('listing'),
   })
 
   // Parent links and sibling order.
@@ -169,7 +173,7 @@ function buildRoutes ({ pageMap, siteMap, siteByPageId, copyByPageId, prefix, ch
  * menu order becomes navOrder, and every menu page records its menu path. Pages the menu never names keep
  * their crawl-derived place.
  */
-export function applyMenuGrouping (routes, navigation, { primary, languages, channelCode, containerType, containerTemplate }) {
+export function applyMenuGrouping (routes, navigation, { primary, languages, detected = [], channelCode, containerType, containerTemplate }) {
   const items = navigation?.items ?? []
   if (items.length === 0) return routes
   const keyOf = (url) => {
@@ -229,7 +233,7 @@ export function applyMenuGrouping (routes, navigation, { primary, languages, cha
         inSitemap: false,
         container: true,
         variants: Object.fromEntries(languages.map((language) => [language, {
-          path: language === primary ? `/${key}` : `/${language.split('-')[0]}/${key}`,
+          path: localisePath(`/${key}`, language, { primary, detected }),
           title: item.label,
         }])),
         family: `${key}-container`,
@@ -255,11 +259,8 @@ export function applyMenuGrouping (routes, navigation, { primary, languages, cha
       route.navOrder = order
       route.menuPath = trail
       for (const [language, variant] of Object.entries(route.variants)) {
-        const segments = variant.path.split('/').filter(Boolean)
-        const code = language.split('-')[0]
-        const prefixed = language !== primary && segments[0] === code
-        const leaf = segments[segments.length - 1] ?? leafKey
-        variant.path = `/${[...(prefixed ? [code] : []), ...parent.routeKey.split('/'), leaf].join('/')}`
+        const leaf = variant.path.split('/').filter(Boolean).pop() ?? leafKey
+        variant.path = localisePath(`/${[...parent.routeKey.split('/'), leaf].join('/')}`, language, { primary, detected })
       }
       // Its children move with it (associationsite: continuing-education-accreditation kept the old parent and failed the check).
       if (newKey === oldKey) return
@@ -324,7 +325,7 @@ function byTreeOrder (left, right) {
 }
 
 /** The benchmark's ASCII channel tree. The spec writer copies this verbatim. */
-export function renderTree (routes, { brand, channelCode, primary, domain, languages }) {
+export function renderTree (routes, { brand, channelCode, primary, domain, languages, detected = [] }) {
   const home = routes.find((route) => route.routeKey === 'home')
   const childrenOf = (parentKey) => routes.filter((route) => route.parentRouteKey === parentKey && route.routeKey !== 'home')
 
@@ -356,7 +357,7 @@ export function renderTree (routes, { brand, channelCode, primary, domain, langu
     '```',
   ]
   if (languages.length > 1) {
-    lines.push('', `The primary language ${primary} carries no URL path prefix. ${languages.filter((language) => language !== primary).map((language) => `${language} is served under \`/${language.split('-')[0]}/\``).join('; ')}.`)
+    lines.push('', `The primary language ${primary} carries no URL path prefix. ${languages.filter((language) => language !== primary).map((language) => `${language} is served under \`${cultureUrlPrefix(language, detected)}/\``).join('; ')}.`)
   }
   return lines.join('\n')
 }

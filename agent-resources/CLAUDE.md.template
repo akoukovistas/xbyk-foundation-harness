@@ -100,6 +100,15 @@ stop rather than working around it silently.
    app writes, so nothing does this for you - and the next stage restores from exactly these files.
    Content that is not in the CI repository does not exist as far as the rest of the build is concerned.
 
+Every picture and video belongs to the item the source shows it on. When an item's media is missing from
+`build_resources` (the mirror's budget or a video it could not keep; `ASSET-MANIFEST.json` lists what was dropped
+and why), leave that item's media field empty and record it in `docs/design-deviations.md`. Never borrow another
+item's picture, and never fill the slot with a stock or generated image: a wrong picture reads as the real one, so
+it is worse than none. The view renders an empty media field as an unmistakable placeholder instead: a neutral
+block at the slot's size and aspect ratio, labelled "Image placeholder" (or "Video placeholder") with the item's
+name, and marked `data-placeholder="media"`. Never an `<img>` that could pass for a real picture, and never a slot
+that silently collapses, so an editor sees at once which picture still has to be supplied.
+
 ## Coding conventions
 
 - Never hand-edit `Models/**/*.generated.cs`; change the content type and regenerate.

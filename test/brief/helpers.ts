@@ -30,7 +30,7 @@ export const MINIMAL_MODEL = {
   requirements: { businessGoals: [], audiences: [], journeys: [], approach: 'test', channels: [], languages: [], assumptions: [], exclusions: [] },
   reusableFieldSchemas: [],
   taxonomies: [],
-  contentTypes: [{ codeName: 'Northwind.Page' }],
+  contentTypes: [{ name: 'Northwind.Page' }],
   relationships: [],
   pageBuilder: { templates: [], sections: [], widgets: [] },
   rationale: [],

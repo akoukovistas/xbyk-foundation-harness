@@ -49,6 +49,8 @@ export interface BuilderRecord {
   permissionDenials?: string[];
   rateLimitEvents?: number;
   rateLimitResetsAtUnix?: number;
+  /** Seconds the machine was asleep during the session; only present when it was. */
+  suspendedSeconds?: number;
   resultText: string;
   maxBudgetUsd?: number;
   timeoutMinutes?: number;
@@ -255,6 +257,7 @@ export async function runBuilder(ctx: PipelineContext, options: BuilderOptions):
     permissionDenials: outcomeInfo.permissionDenials,
     rateLimitEvents: run.rateLimitEventCount,
     rateLimitResetsAtUnix: run.rateLimitResetsAtUnix,
+    ...(run.suspendedSeconds > 0 ? { suspendedSeconds: run.suspendedSeconds } : {}),
     resultText: getTruncatedText(getClaudeResultText(claudeResult), 2000),
     maxBudgetUsd,
     timeoutMinutes,

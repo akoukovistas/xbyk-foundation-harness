@@ -53,7 +53,7 @@
             Id                    = '02'
             Name                  = 'brochure_site'
             RunWhen               = 'Always'
-            MaxBudgetUsd          = 650
+            MaxBudgetUsd          = 700
             BuilderTimeoutMinutes = 240
             FixTimeoutMinutes     = @(90, 60)
             FixBudgetFraction     = @(0.4, 0.3)

@@ -10,7 +10,7 @@ import { confirmScope } from '../../src/brief/confirm.ts';
 import { hashFile, isFile, loadBrief } from '../../src/brief/load.ts';
 import { MODEL_RUN_DIR, ModelRefused, runModel } from '../../src/brief/model/run.ts';
 import {
-  checkModelStructure, insertBeforeOutput, normaliseModel, structureReportSection, unmappedFamilies,
+  checkModelStructure, normaliseModel, unmappedFamilies,
 } from '../../src/brief/model/structure.ts';
 import { runReadiness } from '../../src/brief/readiness/ready.ts';
 import { main } from '../../src/cli/main.ts';
@@ -38,8 +38,9 @@ const SCHEMA_MODEL = (): Json => ({
 test('POC issue #3: a codeName-only model fails the validator rules and passes them once normalised', () => {
   const model = SCHEMA_MODEL();
   const before = checkModelStructure(model);
-  // What koukovistas run 20261020-085555 saw: every name undefined, so duplicates, unknown schemas and unknown targets.
-  assert.deepEqual([...new Set(before.findings.map((f) => f.ruleId))].sort(), ['schema-reference', 'selector-target', 'unique-content-type-names']);
+  // What koukovistas run 20261020-085555 saw: every name undefined, so duplicates, unknown schemas and unknown targets;
+  // the schema (since POC af8653b) also requires the name.
+  assert.deepEqual([...new Set(before.findings.map((f) => f.ruleId))].sort(), ['schema', 'schema-reference', 'selector-target', 'unique-content-type-names']);
   const normalised = normaliseModel(model);
   assert.deepEqual(normalised.renamed, ['reusableFieldSchemas[0]', 'reusableFieldSchemas[0].fields[0]', 'contentTypes[0]', 'contentTypes[0].fields[0]', 'contentTypes[1]']);
   assert.deepEqual(normalised.rejected, []);
@@ -70,18 +71,6 @@ test('selector findings alone do not block: the post-loop repair handles them', 
   assert.deepEqual(report.findings.map((f) => f.ruleId), ['selector-limits']);
   assert.equal(report.blocking, 0);
   assert.equal(report.valid, false);
-});
-
-test('the structure report goes before the prompt\'s Output heading, and nothing is added for a clean pass', () => {
-  const prompt = '# Role\n\n### Previous review to address\n\nreview\n\n## Output\n\nOne JSON object\n';
-  assert.equal(insertBeforeOutput(prompt, structureReportSection(undefined)), prompt);
-  assert.equal(structureReportSection({ schemaVersion: 1, kind: 'content-model-structure', valid: true, renamed: [], findings: [], blocking: 0 }), '');
-  const section = structureReportSection({ schemaVersion: 1, kind: 'content-model-structure', valid: false, renamed: ['contentTypes[0]'], findings: [{ ruleId: 'item-name', severity: 'error', path: 'contentTypes[1]', message: 'no name' }], blocking: 1 });
-  const rendered = insertBeforeOutput(prompt, section);
-  assert.ok(rendered.indexOf('### Structural validator report on your previous draft') > rendered.indexOf('review'));
-  assert.ok(rendered.indexOf('### Structural validator report') < rendered.indexOf('## Output'));
-  assert.match(rendered, /`item-name` at `contentTypes\[1\]`: no name/);
-  assert.match(rendered, /keyed by `name`/);
 });
 
 test('MODEL-GATE families: only repeating families, matched by stem or exemplar, ignoring case', () => {
@@ -175,14 +164,15 @@ test('kfb model on a sales-cli brief: structure fed forward, selector limits rep
   assert.match(modeler1.prompt, /sources\/sales-cli\/content-model\.draft\.json/, 'the draft is adapter evidence');
   assert.match(modeler1.prompt, /content-model\/docs\/content-model\.md/);
   assert.doesNotMatch(modeler1.prompt, /_\(no adapter model/);
-  assert.doesNotMatch(modeler1.prompt, /Structural validator report/, 'a first pass is the POC prompt as it was');
+  assert.match(modeler1.prompt, /_\(first pass: the structural validator has not run yet\)_/, 'a first pass has no report yet');
   assert.match(modeler1.prompt, /#### `page-001`/, 'page copy reaches PAGE_EXEMPLARS');
   // The verifier sees the normalised draft.
   assert.match(verifier1.prompt, /"name": "Northwind\./);
-  // Pass 2 gets the structural findings beside the verifier's review, before the Output section.
+  // Pass 2 gets the structural findings beside the verifier's review, in the POC prompt's STRUCTURE_REPORT slot.
   assert.match(modeler2.prompt, /### Structural validator report on your previous draft/);
-  assert.match(modeler2.prompt, /`item-name` at `contentTypes\[0\]\.fields\[\d+\]`/);
-  assert.match(modeler2.prompt, /had a `codeName` and no `name`/);
+  assert.match(modeler2.prompt, /"ruleId": "item-name"/);
+  assert.match(modeler2.prompt, /"path": "contentTypes\[0\]\.fields\[\d+\]"/);
+  assert.match(modeler2.prompt, /"renamed": \[\s+"reusableFieldSchemas\[0\]",\s+"contentTypes\[0\]"/);
   assert.ok(modeler2.prompt.indexOf('Structural validator report') < modeler2.prompt.lastIndexOf('\n## Output\n'));
   // The repair resumes the last modeler session, with the POC's prompt.
   assert.equal(limits.options.resumeSessionId, 'session-P2-modeler-02');
@@ -282,6 +272,12 @@ test('a dry run reads the POC samples behind the stub and writes nothing into th
 
 test('--verify-only normalises a codeName-only model in place and runs the verifier alone', async (t) => {
   const brief = await makeDemoBrief(t);
+  // The schema requires `name` (POC af8653b), so a ready brief carries one; the owner then swaps in a codeName-only model.
+  const modelPath = path.join(brief, 'content-model', 'model.json');
+  const supplied = await readJsonFile(modelPath);
+  supplied.contentTypes = supplied.contentTypes.map(({ name, ...type }: { name: string }) => ({ codeName: name, ...type }));
+  await writeFile(modelPath, `${JSON.stringify(supplied, null, 2)}
+`, 'utf8');
   const sessions = fakeSessions({ 'P2-verifier-01': () => REVIEW_OK });
   const result = await runModel(brief, { verifyOnly: true, runSession: sessions.runSession });
   assert.deepEqual(sessions.calls.map((c) => c.options.label), ['P2-verifier-01']);

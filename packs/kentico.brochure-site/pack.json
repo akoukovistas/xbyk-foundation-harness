@@ -20,7 +20,7 @@
         "always": true
       },
       "budget": {
-        "maxUsd": 650,
+        "maxUsd": 700,
         "fixFractions": [
           0.4,
           0.3
