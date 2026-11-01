@@ -62,7 +62,7 @@ const commands: Record<string, Command> = {
     run: initCommand,
   },
   ingest: {
-    summary: 'Read an existing project (KX13, KX12, ...) into a source inventory and run the ingest gates (ingest --source <dir> --out <dir> [--json]; --help)',
+    summary: 'An existing project (KX13, KX12, ...): scan it into a source inventory and the ingest gates, run its site locally, stop it (ingest [scan|run|stop] --source <dir> --out <dir> ...; --help)',
     run: ingestCommand,
   },
   prepare: {
