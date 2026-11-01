@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { inventoryRefs } from '../../src/ingest/gates.ts';
-import { classFields, isPlatformResource, kindOf, readKenticoDatabase } from '../../src/ingest/platforms/kentico/database.ts';
+import { classFields, formFields, isPlatformResource, kindOf, readKenticoDatabase, resourceKeyOf } from '../../src/ingest/platforms/kentico/database.ts';
 import { readSourceCode } from '../../src/ingest/read-source.ts';
 import { REPO_ROOT } from '../../src/packs/loader.ts';
 import { resolveSqlTarget } from '../../src/platform/sql/index.ts';
@@ -61,6 +61,26 @@ describe('the KX13 database adapter', () => {
     assert.deepEqual(classFields(null), []);
   });
 
+  it('reads a form\'s fields in the order its Form Builder layout shows them, with options and resolved labels', () => {
+    const definition = '<form version="2"><field column="ContactID" columntype="integer" guid="00000000-0000-0000-0000-000000000000" isPK="true" />'
+      + '<field column="FormInserted" columntype="datetime" guid="00000000-0000-0000-0000-000000000001" system="true" />'
+      + '<field column="Email" columntype="text" guid="11111111-1111-1111-1111-111111111111" visible="true"><properties><fieldcaption>{$acme.forms.email$}</fieldcaption></properties><settings><componentidentifier>Kentico.EmailInput</componentidentifier></settings></field>'
+      + '<field allowempty="true" column="Topic" columntype="text" guid="22222222-2222-2222-2222-222222222222" visible="true"><properties><fieldcaption>Topic</fieldcaption></properties><settings><componentidentifier>Kentico.DropDown</componentidentifier><DataSource>sales;Sales &amp; pricing\r\nsupport;Support</DataSource><DataSourceValueSeparator>;</DataSourceValueSeparator></settings></field>'
+      + '<field allowempty="true" column="Hidden" columntype="text" guid="33333333-3333-3333-3333-333333333333"><settings><componentidentifier>DocumentFieldComponent</componentidentifier></settings></field>'
+      + '<field allowempty="true" column="Campaign" columntype="text" guid="44444444-4444-4444-4444-444444444444" visible="true"><properties><fieldcaption>Campaign</fieldcaption></properties><settings><componentidentifier>Kentico.TextInput</componentidentifier></settings><visibilityconditiondata><VisibilityConditionConfiguration>\r\n  <Identifier>Kentico.NeverVisible</Identifier>\r\n  <VisibilityCondition />\r\n</VisibilityConditionConfiguration></visibilityconditiondata></field></form>';
+    const layout = JSON.stringify({ editableAreas: [{ sections: [{ zones: [{ formComponents: [{ identifier: '22222222-2222-2222-2222-222222222222' }, { identifier: '11111111-1111-1111-1111-111111111111' }, { identifier: '44444444-4444-4444-4444-444444444444' }] }] }] }] });
+    const strings = new Map([['acme.forms.email', 'Business email']]);
+    assert.deepEqual(formFields(definition, layout, strings), [
+      { name: 'Topic', label: 'Topic', component: 'Kentico.DropDown', dataType: 'text', required: false, options: [{ value: 'sales', text: 'Sales & pricing' }, { value: 'support', text: 'Support' }] },
+      { name: 'Email', label: 'Business email', component: 'Kentico.EmailInput', dataType: 'text', required: true },
+      { name: 'Campaign', label: 'Campaign', component: 'Kentico.TextInput', dataType: 'text', required: false, hidden: true },
+    ]);
+    // No layout: the visible fields, in definition order; an unresolved resource string is no label.
+    assert.deepEqual(formFields(definition, null).map((f) => [f.name, f.label]), [['Email', null], ['Topic', 'Topic'], ['Campaign', 'Campaign']]);
+    assert.equal(resourceKeyOf('{$acme.forms.email$}'), 'acme.forms.email');
+    assert.equal(resourceKeyOf('Email'), null);
+  });
+
   it('tells pages, reusable content, folders, forms, custom tables, module classes and the platform\'s own apart', () => {
     const page = { ClassIsDocumentType: true, ClassIsCoupledClass: true };
     assert.equal(kindOf({ ...page, ClassName: 'Acme.Article', ClassHasURL: true }), 'page');
@@ -95,7 +115,7 @@ describe('the KX13 database adapter', () => {
 
     assert.deepEqual(inventory.forms, [{
       codeName: 'Contact', displayName: 'Contact us', contentType: 'BizForm.Contact', submissions: 1200, lastModified: '2026-01-02T00:00:00',
-      afterSubmit: 'redirect', notificationRecipients: 2, autoresponder: true, submitText: 'Send', source: { table: 'CMS_Form', key: 'Contact' },
+      afterSubmit: 'redirect', notificationRecipients: 2, autoresponder: true, submitText: 'Send', fields: [], source: { table: 'CMS_Form', key: 'Contact' },
     }]);
     assert.equal(JSON.stringify(inventory).includes('acme.test; sales'), false);
     assert.equal(JSON.stringify(inventory).includes('web@acme.test'), false);

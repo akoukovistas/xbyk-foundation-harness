@@ -173,7 +173,21 @@ export interface FormEntry {
   notificationRecipients: number;
   autoresponder: boolean;
   submitText: string | null;
+  /** The fields a visitor sees, in the order the form shows them (KX: the Form Builder layout), labels resolved. */
+  fields?: FormFieldEntry[];
   source: SourceRef;
+}
+
+export interface FormFieldEntry {
+  name: string;
+  label: string | null;
+  /** The source's form component (KX: Kentico.TextInput, or a custom one). */
+  component: string | null;
+  dataType: string;
+  required: boolean;
+  options?: { value: string; text: string }[];
+  /** Never shown to the visitor; the site fills it in (KX: the Kentico.NeverVisible visibility condition). */
+  hidden?: boolean;
 }
 
 export interface MediaEntry {
@@ -213,6 +227,8 @@ export interface SourcePage {
   template: string | null;
   widgets: string[];
   sections: string[];
+  /** Forms its widgets show (KX: a widget's selectedForm property), by code name. */
+  forms?: string[];
 }
 
 export interface InventoryFinding {

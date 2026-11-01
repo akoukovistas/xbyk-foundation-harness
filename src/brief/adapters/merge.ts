@@ -445,6 +445,11 @@ export async function applyContribution(dir: string, sourceId: string, c: Contri
   if (hasDesign && manifest.sections.design?.status !== 'present') manifest.sections.design = { status: 'present', _prov: sectionProv(`${c.ref} (design)`) };
   const pageCount = (await listFilesRecursive(briefPath(root, BRIEF_PATHS.pages))).filter((f) => f.endsWith('.md')).length;
   if (pageCount > 0 && manifest.sections.content?.status !== 'present') manifest.sections.content = { status: 'present', _prov: sectionProv(`${c.ref} (content)`) };
+  // A feature section the source brought (features/<id>/pack.json) is listed so the brief loads it.
+  for (const file of c.files) {
+    const feature = new RegExp(`^${BRIEF_PATHS.features}/([^/]+)/pack\\.json$`).exec(file.to)?.[1];
+    if (feature && !manifest.features.some((f) => f.id === feature)) manifest.features.push({ id: feature });
+  }
   if (!isFile(briefPath(root, BRIEF_PATHS.model))) {
     const modelFollowUp = c.followUps.find((f) => f.step === 'model');
     if (modelFollowUp && manifest.sections.contentModel?.status !== 'present') {

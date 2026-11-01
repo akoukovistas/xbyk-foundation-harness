@@ -1,11 +1,13 @@
 // kfb compile's stage 07 (forms): the inventory comes from the brief's forms section or from the forms on its design
 // reference pages, write-forms-delta.mjs writes the delta, and the assembled stage passes the same checks as the rest.
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
 import { compileBrief } from '../../src/brief/compile.ts';
+import { fitFormsDocuments } from '../../src/compile/compile.ts';
 import { readJson, writeJson } from '../../src/brief/load.ts';
 import { runReadiness } from '../../src/brief/readiness/ready.ts';
 import type { BriefManifest } from '../../src/brief/types.ts';
@@ -99,4 +101,22 @@ test('a brief whose pages have no form compiles stage 07 disabled', async (t) =>
   const { spec } = await formsStage(brief);
   assert.equal(spec.enabled, false);
   assert.equal(spec.disabledReason, 'no data-entry form was found on the captured pages');
+});
+
+test('a stage 07 document set over the cap stops naming the largest carried documents, never forms.md', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'kfb-fit-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const docs = path.join(dir, 'build_resources', 'content_model');
+  await mkdir(docs, { recursive: true });
+  const lines = (n: number) => Array.from({ length: n }, (_, i) => `line ${i}`).join('\n');
+  await writeFile(path.join(docs, 'forms.md'), lines(700));
+  await writeFile(path.join(docs, 'content-items.md'), lines(480));
+  await writeFile(path.join(docs, 'content-types.md'), lines(270));
+  await writeFile(path.join(docs, 'content-model.md'), lines(60));
+  await writeJson(path.join(dir, 'stage-spec.json'), { contentModelDocs: ['forms.md', 'content-items.md', 'content-types.md', 'content-model.md'], notes: [] });
+  assert.deepEqual(await fitFormsDocuments(dir), ['content-items.md']);
+  const spec = await readJsonFile<StageSpec>(path.join(dir, 'stage-spec.json'));
+  assert.deepEqual(spec.contentModelDocs, ['forms.md', 'content-types.md', 'content-model.md']);
+  assert.match((spec.notes as string[]).at(-1)!, /content-items\.md \(still in content_model\/\)/);
+  assert.deepEqual(await fitFormsDocuments(dir), []);
 });
