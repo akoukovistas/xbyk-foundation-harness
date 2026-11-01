@@ -419,10 +419,11 @@
     "compile/poc/scripts/assemble-stage.mjs": {
       "source": "poc",
       "from": "ingest/scripts/assemble-stage.mjs",
-      "sha256": "e871c4f017f2e35f70500c9247c3dd999686390e1f8dd79b5675096e06daf7ba",
+      "sha256": "b0a9a507b6657294559d2952d5ae6e2bc638fa983ca4bf67a2957f3d9272e1a7",
       "pinned": true,
       "edits": [
-        "POC 32ac9af carried over: translate-mode variants use the language's recorded pathPrefix, else the lower-cased language code."
+        "POC 32ac9af carried over: translate-mode variants use the language's recorded pathPrefix, else the lower-cased language code.",
+        "POC e30db6e carried over: stage 07 (forms) - STAGE_IDS '07': '07-forms', and mergeStageSpec takes the delta's forms block and disables the stage when it has no form"
       ]
     },
     "compile/poc/scripts/check-acceptance.mjs": {
@@ -554,6 +555,15 @@
       "sha256": "603875a840457653321718dd17b0302594df5c544ed97cebbcbef59ca9919c9c",
       "pinned": true
     },
+    "compile/poc/scripts/write-forms-delta.mjs": {
+      "source": "poc",
+      "from": "ingest/scripts/write-forms-delta.mjs",
+      "sha256": "f1b2864a2d4fc1abd954eb6f586c73ed54e5844b7d9f43e96eace713734ad6c4",
+      "pinned": true,
+      "edits": [
+        "POC e30db6e, verbatim: stage 07 delta from the forms inventory"
+      ]
+    },
     "compile/poc/scripts/write-site-profile.mjs": {
       "source": "poc",
       "from": "ingest/scripts/write-site-profile.mjs",
@@ -584,10 +594,11 @@
     "docs/poc/stages/stages.psd1": {
       "source": "poc",
       "from": "stages/stages.psd1",
-      "sha256": "b5070b2f027aa6ff1e39f7ed5899722edc7b0b0ae8ab888bca0db2a0f97a7f2c",
+      "sha256": "65ac865ce32c417a3294b9a00ef5720b919f753ee95e08ddbd83f3050d10ccb8",
       "pinned": true,
       "edits": [
-        "POC af8653b carried over (#4): stage 02 ceiling 650 -> 700 to cover the three compose-pages shards (reference copy; packs/kentico.brochure-site/pack.json carries the value)."
+        "POC af8653b carried over (#4): stage 02 ceiling 650 -> 700 to cover the three compose-pages shards (reference copy; packs/kentico.brochure-site/pack.json carries the value).",
+        "POC e30db6e carried over (reference copy): stage 07 forms with MinXperienceVersion 31.10.1, the forms gate in the catalog; packs/kentico.forms/pack.json says the same"
       ]
     },
     "docs/PREREQUISITES.md": {
@@ -1127,6 +1138,15 @@
       "from": "verify/gates/lib/css.mjs",
       "sha256": "6279c3c2a39283b82edc34f7c5ae4322a84c483e5fd05406aeda89def31bc5f1",
       "pinned": true
+    },
+    "gates/lib/form-submit.mjs": {
+      "source": "poc",
+      "from": "verify/gates/lib/form-submit.mjs",
+      "sha256": "879c2cd16ef3f7243f1466d8dccd73fc755faed2810119d5eca0387121fbfa80",
+      "pinned": true,
+      "edits": [
+        "POC e30db6e; header comment points at src/gates/builtin/forms.ts and gates/lib/ instead of Invoke-FormsGate and verify/gates/lib/"
+      ]
     },
     "gates/lib/fs.mjs": {
       "source": "poc",
@@ -2049,6 +2069,33 @@
       "sha256": "cfbbed29d81b91d08d6378b12b5831e0325d7c3f751079b54aecb4ffd99471dc",
       "pinned": true
     },
+    "packs/kentico.forms/package-forms.md.tmpl": {
+      "source": "poc",
+      "from": "stages/07-forms/package-forms.md.tmpl",
+      "sha256": "dbf6508aa208c58207efad7816dccc0d53447bb605ea1df80b224035b7a06927",
+      "pinned": true,
+      "edits": [
+        "POC e30db6e, verbatim"
+      ]
+    },
+    "packs/kentico.forms/reference/forms-pattern.md": {
+      "source": "poc",
+      "from": "stages/07-forms/reference/forms-pattern.md",
+      "sha256": "72e4e6a7a59d0ea481fb90628a1913870e119aa881929de7523d6498336d0b00",
+      "pinned": true,
+      "edits": [
+        "POC e30db6e, verbatim"
+      ]
+    },
+    "packs/kentico.forms/requirements.md.tmpl": {
+      "source": "poc",
+      "from": "stages/07-forms/requirements.md.tmpl",
+      "sha256": "bab3cdfc016392577e03047d22fe0a2be56888a2b838087611b203573468df0d",
+      "pinned": true,
+      "edits": [
+        "POC e30db6e, verbatim"
+      ]
+    },
     "packs/kentico.localization/package-plumbing.md.tmpl": {
       "source": "poc",
       "from": "stages/03-localization/package-plumbing.md.tmpl",
@@ -2157,8 +2204,11 @@
     "schemas/stage-spec.v1.schema.json": {
       "source": "poc",
       "from": "ingest/stage-spec.schema.json",
-      "sha256": "9de4c91ea19ab1db381b9823b7786c345ed100cd67900fcb33237b38d44fc814",
-      "pinned": true
+      "sha256": "b6847ac7c6ddce7c0211a64194b83ec8a92bbbc06834b03fadf8e906814214f1",
+      "pinned": true,
+      "edits": [
+        "POC e30db6e carried over: stage ids 02-07, the forms block and form definition, the forms gate and A-07-NN acceptance ids"
+      ]
     },
     "vendor/design-validation/.gitignore": {
       "source": "poc",

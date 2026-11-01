@@ -122,7 +122,7 @@ export interface GateResult {
   findings: GateFinding[];
 }
 
-/** Implemented by src/gates/builtin/<id>.ts, each exporting `run: RunBuiltinGate`, for mcp, build, unit, ci-store, boot, e2e, a11y. */
+/** Implemented by src/gates/builtin/<id>.ts, each exporting `run: RunBuiltinGate`, for mcp, build, unit, ci-store, boot, forms, e2e, a11y. */
 export type RunBuiltinGate = (context: GateContext) => Promise<GateResult>;
 
 // -------------------------------------------------------------- checkpoint ---
@@ -157,6 +157,19 @@ export interface CheckpointResult {
 export type SaveStageCheckpoint = (options: CheckpointOptions) => Promise<CheckpointResult>;
 
 // ---------------------------------------------------------- build resources ---
+
+// ------------------------------------------------------------ xperience update ---
+
+/**
+ * Implemented by src/workspace/xperience.ts as `updateXperienceVersion` (POC Update-XperienceVersion): the documented
+ * in-place update of a CI project to `version`, as one commit; `updated` is false when the workspace is new enough.
+ */
+export type UpdateXperienceVersion = (options: {
+  workspacePath: string;
+  version: string;
+  logDirectory: string;
+  log?: (line: string) => void;
+}) => Promise<{ updated: boolean; from: string; to: string; commit?: string }>;
 
 /** Implemented by src/workspace/build-resources.ts: link <workspace>/build_resources to a stage's inputs (POC Set-WorkspaceBuildResource). */
 export type LinkBuildResources = (options: { workspacePath: string; buildResourcesPath: string; projectPath?: string }) => Promise<boolean>;

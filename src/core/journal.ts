@@ -23,6 +23,7 @@ export const JOURNAL_EVENTS = [
   'downgrade',
   'interrupted',
   'wp-retry',
+  'xperience-update',
 ] as const;
 
 export type JournalEventType = (typeof JOURNAL_EVENTS)[number];

@@ -9,11 +9,13 @@
 //                          such a brief back into stage specs is M6 part 2.
 //
 // Both modes carry the owner's scope decisions (inputs/SCOPE-DECISIONS.json) and custom instructions
-// (inputs/OWNER-NOTES.md). The run folder is only read.
+// (inputs/OWNER-NOTES.md); decompose also carries the forms the run detected (discovery/FORMS.json) and the owner's
+// forms brief (inputs/FORMS-BRIEF.md) into features/kentico.forms/. The run folder is only read.
 import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { StageSpec, StageSpecRoute } from '../../spec/validate.ts';
+import { FORMS_BRIEF_FILE, FORMS_FEATURE_DIR, FORMS_FEATURE_ID } from '../../forms/feature.ts';
 import { formatFrontMatter } from '../frontmatter.ts';
 import { INSTRUCTIONS_TEMPLATE, emptyScope, initBrief } from '../init.ts';
 import {
@@ -189,11 +191,13 @@ export async function prepareFromPocRun(dir: string, location: string, requested
     counts.stages = stages.length;
   } else {
     Object.assign(counts, await decompose(root, runDir, stages, manifest, warnings));
+    const forms = await importForms(root, runDir, manifest);
+    if (forms !== null) counts.forms = forms;
   }
 
   // --------------------------------------------------------------------------------------------------- sources ---
   const files: Record<string, string> = {};
-  for (const relative of ['inputs/SCOPE-DECISIONS.json', 'inputs/OWNER-NOTES.md', 'content-model/artifacts/CONTENT-MODEL.json', 'site-profile.json', 'run.json']) {
+  for (const relative of ['inputs/SCOPE-DECISIONS.json', 'inputs/OWNER-NOTES.md', 'inputs/FORMS-BRIEF.md', 'discovery/FORMS.json', 'content-model/artifacts/CONTENT-MODEL.json', 'site-profile.json', 'run.json']) {
     if (isFile(path.join(runDir, ...relative.split('/')))) files[relative] = await hashFile(path.join(runDir, ...relative.split('/')));
   }
   for (const stage of stages) files[`stages/${stage.stageId}/stage-spec.json`] = await hashFile(path.join(stage.dir, 'stage-spec.json'));
@@ -210,6 +214,29 @@ export async function prepareFromPocRun(dir: string, location: string, requested
   await writeJson(briefPath(root, BRIEF_PATHS.manifest), manifest);
 
   return { mode, sourceId: SOURCE_ID, stages: stages.map((s) => ({ stageId: s.stageId, enabled: s.spec.enabled !== false })), counts, warnings };
+}
+
+// ------------------------------------------------------------------------------------------------------- forms ---
+
+/**
+ * The run's forms inventory (POC ingest after e30db6e) and the owner's forms brief, as the brief's forms section.
+ * Returns the number of forms, or null for a run older than the forms phase (compile then detects them).
+ */
+async function importForms(root: string, runDir: string, manifest: BriefManifest): Promise<number | null> {
+  const inventoryFile = path.join(runDir, 'discovery', 'FORMS.json');
+  const ownerBrief = path.join(runDir, 'inputs', 'FORMS-BRIEF.md');
+  if (!isFile(inventoryFile) && !isFile(ownerBrief)) return null;
+  const dir = briefPath(root, FORMS_FEATURE_DIR);
+  await mkdir(dir, { recursive: true });
+  let forms = 0;
+  if (isFile(inventoryFile)) {
+    const inventory = await readJson<{ forms?: unknown[] }>(inventoryFile);
+    forms = Array.isArray(inventory.forms) ? inventory.forms.length : 0;
+    await writeJson(path.join(dir, 'pack.json'), { schemaVersion: 1, id: FORMS_FEATURE_ID, data: { inventory }, _prov: prov('discovery/FORMS.json') });
+    if (!manifest.features.some((feature) => feature.id === FORMS_FEATURE_ID)) manifest.features.push({ id: FORMS_FEATURE_ID });
+  }
+  if (isFile(ownerBrief)) await cp(ownerBrief, path.join(dir, FORMS_BRIEF_FILE));
+  return forms;
 }
 
 // ---------------------------------------------------------------------------------------------------- decompose ---

@@ -16,6 +16,8 @@
 #                          (plan: codegen freshness is a warning for 03 and 06, a blocker elsewhere).
 #   PerLanguage            work package — fan out one session per language (03: every non-primary
 #                          language; 06: every Tier-B language). Zero languages means zero sessions.
+#   MinXperienceVersion    stage — the pipeline updates an older workspace to this version (packages, database,
+#                          CI repository, one commit) before the stage's builders start.
 #   Builds                 work package — this package may run tools/Restart-Site.ps1 and dotnet build.
 #                          AT MOST ONE package per Group has Builds = $true (a group of content-only
 #                          or resx-only packages has none). This replaces the contract's "only one
@@ -45,6 +47,7 @@
         a11y     = @{ Kind = 'powershell'; Function = 'Invoke-A11yGate' }
         design   = @{ Kind = 'node';       Script   = 'verify/gates/design.mjs' }
         chrome   = @{ Kind = 'node';       Script   = 'verify/gates/chrome.mjs' }
+        forms    = @{ Kind = 'powershell'; Function = 'Invoke-FormsGate' }
     }
 
     Stages         = @(
@@ -162,6 +165,29 @@
             Gates                 = @('static', 'build', 'codegen', 'unit', 'e2e-lint', 'ci-store', 'ci-xml', 'boot', 'smoke', 'e2e', 'a11y')
             MinorGates            = @('codegen')
             Judge                 = @{ Static = $true; Runtime = $false; Model = 'opus'; Effort = 'medium'; MaxBudgetUsd = 60; TimeoutMinutes = 20 }
+        }
+
+        @{
+            Id                    = '07'
+            Name                  = 'forms'
+            # The spec disables the stage when the crawl found no data-entry form.
+            RunWhen               = 'Always'
+            # The Management MCP's Form tools arrived in 31.10.0; an older workspace is updated before the builder starts.
+            MinXperienceVersion   = '31.10.1'
+            MaxBudgetUsd          = 250
+            BuilderTimeoutMinutes = 90
+            FixTimeoutMinutes     = @(45, 30)
+            FixBudgetFraction     = @(0.4, 0.3)
+            MaxFixAttempts        = 2
+            Model                 = 'opus'
+            Effort                = 'high'
+            WorkPackages          = @(
+                @{ Id = '07.1'; Name = 'forms'; Template = 'package-forms.md.tmpl'; DependsOn = @(); Group = 'A'; Owns = 'code'; Builds = $true; MaxBudgetUsd = 150; TimeoutMinutes = 90 }
+            )
+            # forms runs after smoke: it needs the booted site, and it deletes the records it submits before e2e runs.
+            Gates                 = @('static', 'build', 'codegen', 'unit', 'e2e-lint', 'ci-store', 'ci-xml', 'boot', 'smoke', 'forms', 'e2e', 'a11y', 'design', 'chrome')
+            MinorGates            = @()
+            Judge                 = @{ Static = $true; Runtime = $true; Model = 'opus'; Effort = 'medium'; MaxBudgetUsd = 80; TimeoutMinutes = 25 }
         }
     )
 }

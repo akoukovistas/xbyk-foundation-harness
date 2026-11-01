@@ -71,6 +71,7 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
   add(`| Evidence | \`${runPath}\` |`);
   add(`| Harness commit | ${text(result, 'harnessCommit')} |`);
   add(`| Claude Code | ${text(result, 'claudeVersion')} |`);
+  if (psTruthy(get(result, 'environment.xperience'))) add(`| Xperience by Kentico | ${text(result, 'environment.xperience')} |`);
   if (psTruthy(get(result, 'failureReason'))) {
     add();
     add(`**Why it is not green:** ${text(result, 'failureReason')}`);

@@ -21,6 +21,7 @@ export const POC_STAGE_IDS: Record<string, string> = {
   '04': '04-multi_channel',
   '05': '05-integrations',
   '06': '06-admin_localization',
+  '07': '07-forms',
 };
 
 /** The whole-document-set cap check-build-resources enforces (Invoke-Ingest.ps1 $script:maxDocLines). */

@@ -18,6 +18,9 @@
 //   content-model/artifacts/CONTENT-MODEL.json        content-model/model.json
 //   inputs/OWNER-NOTES.md                   scope/instructions.md (unless it is still the kfb init template)
 //   inputs/SCOPE-DECISIONS.json             scope/scope.json in the POC's shape
+//   discovery/FORMS.json                    features/kentico.forms/pack.json's inventory, else the forms detected on
+//                                           the primary channel's design reference pages (src/forms/detect.ts)
+//   inputs/FORMS-BRIEF.md                   features/kentico.forms/FORMS-BRIEF.md, the owner's forms decisions
 //   second-channel/                         the owner-confirmed second property's pages, when the scope says
 //                                           `detected` and the brief carries routes on a second channel
 //
@@ -29,7 +32,9 @@ import path from 'node:path';
 import { INSTRUCTIONS_TEMPLATE } from '../brief/init.ts';
 import { BRIEF_PATHS, briefPath, isDirectory, isFile, listFilesRecursive, readJson, writeJson, type ContentPage, type LoadedBrief } from '../brief/load.ts';
 import type { BriefRoute, RouteVariant } from '../brief/types.ts';
-import { runPocScript } from './poc.ts';
+import { buildInventory, detectPage, type DetectedPage, type FormsInventory } from '../forms/detect.ts';
+import { briefFormsBriefPath, briefFormsInventory } from '../forms/feature.ts';
+import { runPocScript, sortKeys } from './poc.ts';
 
 export const SECOND_CHANNEL_DIR = 'second-channel';
 
@@ -54,6 +59,8 @@ export interface ShimResult {
   hasAssetManifest: boolean;
   /** design/conventions.md was supplied, so P3 does not run. */
   conventionsSupplied: boolean;
+  /** Where discovery/FORMS.json came from, and what it holds. */
+  forms: { source: 'brief' | 'detected'; forms: number; external: number; briefed: boolean };
   warnings: string[];
 }
 
@@ -321,6 +328,29 @@ export async function writeShim(brief: LoadedBrief, runDir: string): Promise<Shi
     await cp(conventions, path.join(runDir, 'out', 'agent-resources', 'design-conventions', 'SKILL.md'));
   }
 
+  // ---- forms -------------------------------------------------------------------------------------------------
+  // The brief's inventory when it has one (an import of a POC run that detected them); otherwise the forms on the
+  // primary channel's pages, read from their design reference the way the POC read its captured markup.
+  let inventory = briefFormsInventory(brief);
+  const formsSource: ShimResult['forms']['source'] = inventory ? 'brief' : 'detected';
+  if (!inventory) {
+    const pages: DetectedPage[] = [];
+    const routeKeyByUrl = new Map<string, string>();
+    for (const route of routes) {
+      const variant = route.variants[primaryLanguage];
+      if (route.container || !variant?.design) continue;
+      const file = path.join(briefPath(brief.dir, BRIEF_PATHS.reference), ...variant.design.split('/'));
+      if (!isFile(file)) continue;
+      const url = variant.sourceUrl ?? new URL(variant.path, target).href;
+      routeKeyByUrl.set(url, route.routeKey);
+      pages.push(detectPage(await readFile(file, 'utf8'), url));
+    }
+    inventory = buildInventory(pages, { prefix, routeKeyByUrl, pageCount: pages.length });
+  }
+  await writeJson(path.join(runDir, 'discovery', 'FORMS.json'), sortKeys(inventory) as FormsInventory);
+  const formsBrief = briefFormsBriefPath(brief.dir);
+  if (formsBrief) await cp(formsBrief, path.join(runDir, 'inputs', 'FORMS-BRIEF.md'));
+
   // ---- second channel ----------------------------------------------------------------------------------------
   if (secondRoutes.length > 0) {
     await writeSecondChannel(brief, runDir, secondRoutes, primaryLanguage, pageForVariant, warnings);
@@ -341,7 +371,9 @@ export async function writeShim(brief: LoadedBrief, runDir: string): Promise<Shi
 
   return {
     runDir, prefix, brand, primaryLanguage, languages, primaryChannel, routes, secondRoutes, contentFiles, pageIds,
-    hasSourceUrl: Boolean(sourceUrl), hasTokens, hasAssetManifest, conventionsSupplied, warnings,
+    hasSourceUrl: Boolean(sourceUrl), hasTokens, hasAssetManifest, conventionsSupplied,
+    forms: { source: formsSource, forms: inventory.forms.length, external: inventory.external.length, briefed: Boolean(formsBrief) },
+    warnings,
   };
 }
 

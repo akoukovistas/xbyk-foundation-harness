@@ -38,6 +38,7 @@ test('a compiled decomposed brief builds stage 02 green in a dry run', async (t)
     workspaceSide: fake.side,
     gateScriptRoot,
     maxRunBudgetUsd: 1200,
+    xperienceVersion: '31.10.1',
     preflight: async () => ({
       checkedAt: '', machine: 'test', node: process.version, os: 'test', dotnetSdks: [], dotnetRuntimes: [], templateVersion: null,
       xperienceVersion: '31.8.4', npm: null, git: null, claude: 'stub (--dry-run)', mcpServers: {}, sqlServer: '', localDbInstances: [],

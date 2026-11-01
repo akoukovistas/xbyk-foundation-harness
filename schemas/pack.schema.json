@@ -147,6 +147,8 @@
           }
         },
         "maxFixAttempts": { "type": "integer", "minimum": 0 },
+        "minXperienceVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "The lowest Xperience by Kentico version the stage's builders need; an older workspace is updated in place before they start (POC MinXperienceVersion)" },
+        "inputsOptional": { "type": "boolean", "description": "Skip the stage when the run has no inputs for it (inputs prepared before the stage existed) instead of stopping the run" },
         "builder": { "$ref": "#/$defs/modelChoice" },
         "workPackages": { "type": "array", "items": { "$ref": "#/$defs/workPackage" }, "minItems": 1 },
         "gates": {

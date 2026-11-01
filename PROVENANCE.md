@@ -40,7 +40,8 @@ CRLF normalised to LF.
 
 ## Carried over after the baseline
 
-Reviewed 2026-10-28 against the POC at `d1932fd`; each file's `edits` in `provenance.json` names the commit.
+Reviewed 2026-10-28 against the POC at `d1932fd` and 2026-11-01 at `f419bff`; each file's `edits` in `provenance.json`
+names the commit.
 
 | POC commit | What came over | Where |
 |---|---|---|
@@ -51,10 +52,14 @@ Reviewed 2026-10-28 against the POC at `d1932fd`; each file's `edits` in `proven
 | `51bd6f3` | Builders never borrow another item's picture (here: a labelled placeholder) | `agent-resources/CLAUDE.md.template` |
 | `a1eabc3` | Time asleep does not count against a session timeout | `src/claude/runner.ts` (port) |
 | `32ac9af` | Language variants under the site's own URL prefix | `compile/poc/scripts/{lib/locale,render-webpage-items,write-site-profile,assemble-stage}.mjs` |
+| `e30db6e` | Stage 07 forms: the delta writer, stage 07 in `assemble-stage.mjs` and the v1 schema, the stage templates and pattern, the browser half of the forms gate; ported: the detector (D-25, no cheerio), the forms gate (`Invoke-FormsGate`), the stage's `MinXperienceVersion` update | `compile/poc/scripts/write-forms-delta.mjs`, `packs/kentico.forms/`, `gates/lib/form-submit.mjs`, `schemas/stage-spec.v1.schema.json`; ports in `src/forms/`, `src/gates/builtin/forms.ts`, `src/workspace/xperience.ts` |
+| `2d09e90`, `f419bff` | Xperience update: only the packages pinned at the platform version move (Lucene keeps 15.x); CI disabled with the old binaries; a failed build restores the packages and CI | `src/workspace/xperience.ts` (port) |
+
+Not carried from `e30db6e`: the hand-over and partner package notes and their copy of `docs/FORMS-FOLLOW-UP.md`
+(packaging is out of scope, `docs/TODO.md`), and `-FormsBrief` as an option (a brief carries it as `features/kentico.forms/FORMS-BRIEF.md`).
 
 Not carried: the crawler and ingest-only fixes (`aa7d64a`, `c0474dc`, `4223bc3`, `b1c461d`, the mirror's asset budget),
-and the Azure handover deploy (`e9dcd76` and its bicep follow-ups) and partner-package rewrites (`d1932fd`), which are
-input for `kfb package` (M7). The rest of `af8653b` was already fixed in the port (D-01, D-02, D-04 to D-06, D-09, D-11).
+and the Azure handover deploy (`e9dcd76` and its bicep follow-ups) and partner-package rewrites (`d1932fd`): packaging is out of scope for now (`docs/TODO.md`). The rest of `af8653b` was already fixed in the port (D-01, D-02, D-04 to D-06, D-09, D-11).
 
 ## Edits made on arrival
 

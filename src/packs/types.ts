@@ -46,6 +46,10 @@ export interface Stage {
   budget: { maxUsd: number; perLanguageUsd?: number; fixFractions: number[] };
   timeouts: { builderMinutes: number; fixMinutes: number[] };
   maxFixAttempts: number;
+  /** The lowest Xperience version the builders need; an older workspace is updated before they start. */
+  minXperienceVersion?: string;
+  /** No inputs for the stage skip it (inputs prepared before it existed) instead of stopping the run. */
+  inputsOptional?: boolean;
   builder: { model: string; effort: Effort };
   workPackages: WorkPackage[];
   gates: { order: string[]; minor: string[] };

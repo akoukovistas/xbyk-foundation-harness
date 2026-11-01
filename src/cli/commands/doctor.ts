@@ -26,7 +26,8 @@ export async function doctorCommand(args: string[]): Promise<number> {
       args, strict: true,
       options: {
         fix: { type: 'boolean' }, probe: { type: 'boolean' }, json: { type: 'boolean' }, license: { type: 'string' },
-        'sql-server': { type: 'string' }, 'workspace-root': { type: 'string' }, project: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+        'sql-server': { type: 'string' }, 'workspace-root': { type: 'string' }, project: { type: 'string' }, 'xperience-version': { type: 'string' },
+        help: { type: 'boolean', short: 'h' },
       },
     }).values;
   } catch (error) {
@@ -45,6 +46,7 @@ export async function doctorCommand(args: string[]): Promise<number> {
     ...(values['sql-server'] ? { sqlServer: values['sql-server'] } : {}),
     ...(values['workspace-root'] ? { workspaceRoot: values['workspace-root'] } : {}),
     ...(values.project ? { projectDir: values.project } : {}),
+    ...(values['xperience-version'] ? { xperienceVersion: values['xperience-version'] } : {}),
     log: (line) => console.error(line),
   });
   console.log(json ? JSON.stringify(report, null, 2) : formatDoctorReport(report));

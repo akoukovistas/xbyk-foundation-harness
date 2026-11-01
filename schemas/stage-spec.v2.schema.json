@@ -116,6 +116,32 @@
         }
       }
     },
+    "forms": {
+      "type": "object",
+      "required": ["items", "notifications"],
+      "description": "Stage 07: the data-entry forms detect-forms.mjs read off the pages. Fields are observations; the builder adds none.",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/form" } },
+        "notifications": { "type": "string", "enum": ["placeholder", "briefed"], "description": "placeholder: each form notifies only the disabled placeholder user (placeholderEmail), no autoresponder or automation (the forms gate checks it); briefed: follow inputs/FORMS-BRIEF.md" },
+        "placeholderEmail": { "type": "string", "description": "The obviously fake recipient address (a reserved example.com address) the owner must replace" },
+        "placeholderUser": { "type": "string" },
+        "followUpDocument": { "type": "string", "description": "Workspace-relative path of the owner's follow-up checklist the builder writes" },
+        "followUps": { "type": "array", "items": { "type": "string" }, "description": "What the build cannot finish and a person must: unsupported fields, real recipients, reCAPTCHA keys, external forms" },
+        "external": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["url"],
+            "properties": {
+              "url": { "type": "string", "format": "uri" },
+              "host": { "type": "string" },
+              "label": { "type": "string" },
+              "routeKeys": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
     "expected": {
       "type": "object",
       "required": ["pageItemsPerChannel"],
@@ -199,6 +225,40 @@
         "codeName": { "type": "string" },
         "displayName": { "type": "string" },
         "terms": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "form": {
+      "type": "object",
+      "required": ["codeName", "displayName", "placement", "routeKeys", "fields"],
+      "properties": {
+        "codeName": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,92}$" },
+        "displayName": { "type": "string", "minLength": 1 },
+        "placement": { "type": "string", "enum": ["site-wide", "page"] },
+        "routeKeys": { "type": "array", "items": { "type": "string" }, "description": "Pages the form appears on (a sample of up to 5 for a site-wide form); the forms gate submits it on the first" },
+        "heading": { "type": "string" },
+        "submitText": { "type": "string" },
+        "captcha": { "type": "string", "enum": ["none", "recaptcha"] },
+        "unsupportedFields": {
+          "type": "array",
+          "description": "Source fields Form Builder has no component for; not built, listed as follow-ups",
+          "items": { "type": "object", "required": ["label", "reason"], "properties": { "name": { "type": "string" }, "label": { "type": "string" }, "sourceType": { "type": "string" }, "reason": { "type": "string" } } }
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "label", "component", "required"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+              "label": { "type": "string" },
+              "component": { "type": "string", "enum": ["Text", "Text area", "Email", "Number", "Drop-down list", "Radio buttons", "Checkboxes", "Single checkbox", "Upload file", "Consent agreement", "U.S. phone number"] },
+              "required": { "type": "boolean" },
+              "placeholder": { "type": "string" },
+              "options": { "type": "array", "items": { "type": "object", "required": ["value", "text"], "properties": { "value": { "type": "string" }, "text": { "type": "string" } } } }
+            }
+          }
+        }
       }
     },
     "route": {

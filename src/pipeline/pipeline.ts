@@ -116,6 +116,13 @@ export async function runStagePipeline(ctx: PipelineContext, options: PipelineOp
     }
 
     const stageInputPath = await getStageInputPath(ctx.runDir, stage.id);
+    if (!stageInputPath && stage.inputsOptional) {
+      // Inputs prepared before the stage existed (a POC run older than its forms stage): nothing to build, not an error.
+      const reason = 'no stage inputs (they were prepared before this stage existed)';
+      ctx.log.info(`Skipping ${stageId} (${reason}).`);
+      records.push({ id: stageId, outcome: 'skipped', reason });
+      continue;
+    }
     if (!stageInputPath) {
       throw new Error(`No stage inputs for ${stageId} under ${path.join(ctx.runDir, 'stages')}. Pass --inputs to kfb build.`);
     }

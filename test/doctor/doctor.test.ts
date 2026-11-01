@@ -74,7 +74,7 @@ async function setup(): Promise<{ root: string; config: string; project: string;
   fakes.set('npm', [{ match: 'view @kentico/management-api-mcp version', stdout: '31.9.3\n' }]);
   fakes.set('reg', [{ stdout: '\r\nHKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\r\n    LongPathsEnabled    REG_DWORD    0x1\r\n' }]);
   fakes.set('claude', []);
-  return { root, config, project, fakes, base: { claudeConfigDir: config, projectDir: project, env: { PATH: fakes.path } } };
+  return { root, config, project, fakes, base: { claudeConfigDir: config, projectDir: project, env: { PATH: fakes.path }, resolveXperienceVersion: async () => '31.8.4' } };
 }
 
 describe('plugin checks', () => {
@@ -259,14 +259,14 @@ describe('runDoctor', () => {
     process.env[key] = fakes.bin; // fakes only: no real tool can answer
     delete process.env.CI;
     try {
-      const report = await runDoctor({ claudeConfigDir: config, projectDir: project, licenseFile: licence, workspaceRoot: root, harnessRoot: harness, env: { PATH: fakes.bin } });
+      const report = await runDoctor({ claudeConfigDir: config, projectDir: project, licenseFile: licence, workspaceRoot: root, harnessRoot: harness, env: { PATH: fakes.bin }, resolveXperienceVersion: async () => '31.8.4' });
       const status = Object.fromEntries(report.checks.map((c) => [c.id, c.status]));
       for (const id of ['node', 'git', 'dotnet-sdk', 'aspnet-runtime', 'xperience-templates', 'sql', 'license', 'claude-code', 'docs-mcp', 'playwright-mcp', 'management-api-mcp', 'kentico-plugin-installed', 'kentico-plugin-enabled', 'design-comparer', 'playwright-chromium']) {
         assert.equal(status[id], 'ok', `${id}: ${report.checks.find((c) => c.id === id)?.message}`);
       }
       assert.equal(report.ready, true, JSON.stringify(report.checks.filter((c) => c.status === 'blocker')));
 
-      const cli = await quiet(() => main(['doctor', '--json', '--license', licence, '--workspace-root', root, '--project', project]));
+      const cli = await quiet(() => main(['doctor', '--json', '--license', licence, '--workspace-root', root, '--project', project, '--xperience-version', '31.8.4']));
       const output = JSON.parse(cli.out);
       assert.deepEqual(Object.keys(output).sort(), ['checks', 'fixesApplied', 'message', 'ready', 'restartRequired', 'schemaVersion']);
       assert.deepEqual(output.checks.map((c: { id: string }) => c.id), [...DOCTOR_CHECK_IDS]);

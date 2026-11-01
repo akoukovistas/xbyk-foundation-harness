@@ -66,7 +66,8 @@ export const BUILD_USAGE = `Usage:
   --license <file>             Xperience licence file; default XBYK_LICENSE_FILE
   --workspace-root <dir>       Where workspaces are created (default C:\\xbyk-builds on Windows, ~/xbyk-builds elsewhere)
   --sql-server <instance>      Default (localdb)\\MSSQLLocalDB
-  --xperience-version <v>      Default 31.8.4
+  --xperience-version <v>      Default: the latest stable release on NuGet (a resume: the workspace's own);
+                               the build stops when NuGet cannot be reached and no version is given
   --template-version <v>       Kentico.Xperience.Templates version
   --primary-language <c>       Default en-US
   --languages <c,c>            Extra content languages the owner confirmed (none: the languages stage is skipped)

@@ -23,7 +23,8 @@ judges, fixes what fails, and commits and tags every green stage.
 ## Requirements
 
 - Node.js 22.18 or later
-- .NET SDK and ASP.NET Core runtime matching the pinned `Kentico.Xperience.Templates` version
+- .NET SDK and ASP.NET Core runtime for the latest `Kentico.Xperience.Templates` (`kfb build` builds on the latest stable
+  Xperience release from NuGet unless `--xperience-version` names one)
 - SQL Server: LocalDB on Windows, or a SQL Server container on macOS
 - Claude Code with the [KentiCopilot](https://github.com/Kentico/xperience-by-kentico-kenticopilot)
   `kentico-web-development` plugin and the Kentico Docs MCP server

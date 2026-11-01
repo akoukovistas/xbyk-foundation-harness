@@ -67,6 +67,13 @@ Schema: `ingest/stage-spec.schema.json` (JSON Schema 2020-12). Semantics that th
 - Stage 03: `localization.enabled=false` makes the harness skip the stage (`disabledReason` explains). Stage 05:
   `search` is always present; `locations` may be empty (map degrades to a documented empty state = minor).
 - Stage 06: `adminLocalization.tierA` is always true; `tierB.enabled` follows the languages decision.
+- Stage 07: `forms.items` is what the forms detector read off the pages (`discovery/FORMS.json`: the POC's
+  `detect-forms.mjs`, here `src/forms/detect.ts`); the delta is written by `write-forms-delta.mjs`, not a model. Only
+  fields with a Form Builder component are in `fields`; the rest are in `unsupportedFields` and `forms.followUps`,
+  which the builder writes up in `followUpDocument`. No buildable form means `enabled: false`. `forms.notifications` is
+  `placeholder` unless the owner gave a forms brief (`inputs/FORMS-BRIEF.md`): the `forms` gate then requires each form
+  to notify only the disabled user with `placeholderEmail` and no automation trigger. A site-wide form's `routeKeys` is
+  a sample of up to five pages.
 
 ## 3. What the harness renders from the spec (never authored by ingest)
 
@@ -130,10 +137,12 @@ per stage `PerLanguageBudgetUsd`, `FixBudgetFraction`, `MinorGates`; per work pa
 `GateCatalog` maps every gate id to its runner (`@{ Kind='node'; Script='verify/gates/ci-repo.mjs' }` or
 `@{ Kind='powershell'; Function='Invoke-BuildGate' }`); the harness dispatches from it and fails fast at manifest
 load if a `Gates` entry is missing from the catalog. PowerShell gate functions named by the catalog (`Invoke-McpGate`,
-`Invoke-BuildGate`, `Invoke-UnitGate`, `Invoke-CiStoreGate`, `Invoke-BootGate`, `Invoke-E2eGate`, `Invoke-A11yGate`)
+`Invoke-BuildGate`, `Invoke-UnitGate`, `Invoke-CiStoreGate`, `Invoke-BootGate`, `Invoke-E2eGate`, `Invoke-A11yGate`, `Invoke-FormsGate`)
 live in `scripts/modules/gates.psm1`.
 Canonical stage ids (folder names under `stages/`, `stageId` in specs, evidence folder names):
-`02-brochure_site`, `03-localization`, `04-multi_channel`, `05-integrations`, `06-admin_localization`.
+`02-brochure_site`, `03-localization`, `04-multi_channel`, `05-integrations`, `06-admin_localization`, `07-forms`.
+A stage may declare `MinXperienceVersion` (in a pack: `minXperienceVersion`); the pipeline updates an older workspace to
+it (packages, `--kxp-update`, CI re-serialization, one commit) before that stage's builders start.
 
 ## 5. Gate result JSON (`evidence/<stageId>/gates/gate-<id>.json`)
 

@@ -1,0 +1,74 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channel `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}}; the instance serves {{LANGUAGES}}.
+Stages 02-06 are green and committed: the site, its content, search and the admin localization exist. This stage
+adds the site's **forms** as Form Builder forms and nothing else.
+
+Read `CLAUDE.md`, **`build_resources/content_model/forms.md`** and
+**`.harness/reference/07-forms/forms-pattern.md`** before writing a line. forms.md is the field list; the
+pattern file records how forms are created, shown and styled here and the traps that fail silently.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/content_model` — forms.md is this stage's document; the rest describe the site you are changing:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` — how the forms look in the source; the pages that show them:
+{{DESIGN_FILES}}
+- `build_resources/content_source` — the source copy, including the text around each form.
+
+The forms, as the gates will check them:
+
+```json
+{{spec:forms}}
+```
+
+## Rules
+
+1. **Only what the source has.** Every field in the list above, with its label, component and order, and no other.
+   No phone number, consent box or message field the source did not show. A field you cannot create is left out
+   and written into the follow-up; the rest of the form is still built.
+2. **Form Builder, not code.** Forms are created with the Management MCP `Form` tools and shown with the system
+   Form widget. No controller stores a submission; an earlier stage's hand-rolled form is replaced in this change.
+3. **Email addresses are the owner's.** `notifications` above is `{{spec:forms.notifications}}`: when it is
+   `placeholder`, each form notifies only the disabled placeholder user with `{{spec:forms.placeholderEmail}}`, no
+   autoresponder or automation exists, and you invent no other address.
+4. **The rest of the site does not regress.** Pages, content, search and the admin strings stay as stages 02-06 left
+   them; the invariants below are re-checked.
+5. **Nothing is done until `pwsh -File scripts/verify.ps1` is green** and you have submitted each form yourself on
+   the running site and seen the after-submit message.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]`. The PowerShell tool cannot run a
+  script in a headless session (a nested pwsh, `& ./tools/x.ps1` and `./tools/x.ps1` are all refused), so use it only
+  for read-only cmdlets such as `Get-ChildItem` and `Get-Content`. Never mix the two shells' syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root, and a `cd … &&` prefix is denied by the permission rules.
+- Build and run **only** through `pwsh -File tools/Restart-Site.ps1`. This package owns the build.
+- Subagents inherit neither MCP servers nor plugin skills; do the MCP work yourself.
+
+## What this work package owns
+
+1. **The forms**, through the MCP `Form` tools, exactly as listed: code name, display name, fields in order,
+   submit button text. Read each back with `get_form` and compare.
+2. **Showing them** with the Form widget where the source shows them: a site-wide form in the shared layout, a page
+   form on its page. The Page Builder scripts and styles render on every page that shows a form.
+3. **The after-submit message** for each form: one sentence in the site's voice, kept beside the form code name.
+4. **The look**: Form Builder rendering configuration plus the site stylesheet, matched to the design files at
+   desktop and mobile widths, including the validation and after-submit states.
+5. **Removing the hand-rolled version** if an earlier stage built one (controller, POST route, view model, resource
+   strings, tests that exercised it).
+6. **Tests**: `tests/e2e/forms.spec.ts` as the pattern file describes, plus xunit tests for any rendering
+   configuration code you add.
+7. **The placeholder notifications** (pattern file, section 4).
+8. **`{{spec:forms.followUpDocument}}`**: the owner's checklist (pattern file, section 5), covering every item in
+   `followUps` above and anything else you could not do.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}

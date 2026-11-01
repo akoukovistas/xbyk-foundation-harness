@@ -1,0 +1,28 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}} forms
+
+Every item below is graded exactly once, by whoever the tag in brackets names: a deterministic gate id,
+`judge` (a read-only file judge) or `runtime-judge` (a read-only browser judge). A `blocker` item that
+is unmet fails the stage; a `minor` item is recorded and does not.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- The `forms` gate reads each form from the database by its code name: the fields are exactly the spec's (missing,
+  extra, or a source-required field made optional are blockers; a missing field the follow-up document hands to the
+  owner, or the same fields in another order, is minor), and the submit button text matches.
+- With `notifications: placeholder` it requires every form to have a submission notification whose recipients are
+  only the placeholder address, the placeholder user disabled, and zero automation triggers (autoresponders run as
+  automation).
+- It requires the follow-up document to exist and to mention the placeholder address, every unsupported field,
+  reCAPTCHA where the source used it, and every external form's host.
+- It opens each form's sample pages, finds the form by its field labels, fills it with valid values on the first
+  page, submits, and requires one new record in the form's table and a changed page (the after-submit message).
+  It deletes the records it created.
+- `ci-store` serializes the database with the site stopped and requires a clean CI repository, so each form is in
+  `App_Data/CIRepository` as written by the platform.
+- `e2e`, `a11y`, `design` and `chrome` run on every page as in earlier stages; the forms must not break them.

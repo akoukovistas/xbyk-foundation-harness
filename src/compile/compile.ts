@@ -9,6 +9,8 @@
 //   assemble-02  assemble-stage.mjs --stage 02 --write-profile --skill
 //   assemble-NN  P5 stage delta per stage 03-06, assemble-stage.mjs --previous; a document set over the 1200-line cap
 //                gets one "shorten it" turn in the same session (paid sessions only, as in the POC)
+//   assemble-07  forms: no session - write-forms-delta.mjs writes the delta from discovery/FORMS.json (the brief's
+//                inventory or the forms detected on its pages, shim.ts) and the owner's forms brief
 //   design       design acceptance severities from design/archetypes.json (acceptance.ts)
 //   check        check-build-resources.mjs per stage (gating), check-spec-literals.mjs and check-acceptance.mjs
 //                (advisory: the POC never ran them in its pipeline)
@@ -98,6 +100,8 @@ export interface CompiledRecord {
   phases: PhaseRecord[];
   totalCostUsd: number;
   stages: CompiledStage[];
+  /** Stage 07's input: where the forms inventory came from and what it holds. */
+  forms?: ShimResult['forms'];
   designSeverities: DesignSeverityChange[];
   warnings: string[];
   failures: string[];
@@ -343,6 +347,20 @@ async function deltaPhase(ctx: Context, stage: string, previous: string): Promis
   }
 }
 
+/**
+ * Stage 07 (forms): its delta is written from the forms inventory, not by a model - what to build is exactly what was
+ * read off the pages, and a model asked to describe a form adds fields the source never had (POC Invoke-Ingest.ps1).
+ */
+async function formsPhase(ctx: Context, previous: string): Promise<void> {
+  const runDir = ctx.shim.runDir;
+  ctx.log(`  assemble-07  (forms: ${ctx.shim.forms.forms} from the ${ctx.shim.forms.source === 'brief' ? "brief's inventory" : 'design reference pages'}, ${ctx.shim.forms.external} external${ctx.shim.forms.briefed ? ', owner brief' : ''})`);
+  const response = path.join(runDir, 'spec', 'responses', 'P5-07.json');
+  await runPocScript('write-forms-delta.mjs', [
+    '--run', runDir, '--previous', path.join(runDir, 'stages', POC_STAGE_IDS[previous], 'stage-spec.json'), '--out', response,
+  ], { logDir: path.join(runDir, 'logs'), logName: 'forms-delta' });
+  await assemble(ctx, '07', response, previous);
+}
+
 async function designGateStages(): Promise<Set<string>> {
   const packs = await loadPackSet();
   return new Set(packs.stages.filter((s) => (s.gates?.order ?? []).includes('design')).map((s) => s.stageId));
@@ -431,6 +449,7 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
       await deltaPhase(ctx, stage, previous);
       previous = stage;
     }
+    await formsPhase(ctx, previous);
 
     log('  design severities');
     const designStages = await designGateStages();
@@ -488,6 +507,7 @@ async function finish(ctx: Context, input: {
     phases: ctx.phases,
     totalCostUsd: Math.round(ctx.phases.reduce((sum, p) => sum + p.costUsd, 0) * 10000) / 10000,
     stages: input.stages,
+    forms: ctx.shim.forms,
     designSeverities: input.designSeverities,
     warnings: ctx.warnings,
     failures: input.failures,
