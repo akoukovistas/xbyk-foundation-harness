@@ -2,6 +2,7 @@
 // the agent phases and the owner can decide every entry before a brief is written from it.
 //
 //   <out>/inventory/source-inventory.json   what the code (and, once read, the database) holds
+//   <out>/inventory/pages.json              every page with a URL, from the database (Kentico)
 //   <out>/mapping/source-mapping.json       the decisions (kept across rescans; agents and the owner write it)
 //   <out>/INGEST-CHECKS.json, .md           the ingest gates
 import { existsSync } from 'node:fs';
@@ -10,10 +11,13 @@ import path from 'node:path';
 
 import { formatIngestReport, runIngestGates, type IngestReport, type SourceMapping } from './gates.ts';
 import type { SourceInventory } from './inventory.ts';
+import { resolveSqlTarget } from '../platform/sql/index.ts';
+import { readKenticoPages } from './platforms/kentico/pages.ts';
 import { readSourceCode } from './read-source.ts';
 
 export const INGEST_PATHS = {
   inventory: 'inventory/source-inventory.json',
+  pages: 'inventory/pages.json',
   mapping: 'mapping/source-mapping.json',
   checksJson: 'INGEST-CHECKS.json',
   checksMd: 'INGEST-CHECKS.md',
@@ -55,8 +59,14 @@ export async function scanSource(options: ScanOptions): Promise<ScanResult> {
   log(`Reading ${path.resolve(options.source)}`);
   const inventory = await readSourceCode({ root: options.source, database: options.database, log });
   const report = runIngestGates(inventory, await readMapping(out));
+  if (options.database && inventory.coverage.database && (inventory.source.platform === 'kx13' || inventory.source.platform === 'kx12')) {
+    const pages = await readKenticoPages(resolveSqlTarget(options.database.server), options.database.name);
+    await writeJson(at(out, INGEST_PATHS.pages), { schemaVersion: 1, kind: 'source-pages', pages });
+    log(`  ${pages.length} page(s) with a URL, ${pages.filter((p) => p.published).length} live`);
+  }
   const files = {
     inventory: at(out, INGEST_PATHS.inventory),
+    pages: at(out, INGEST_PATHS.pages),
     mapping: at(out, INGEST_PATHS.mapping),
     checksJson: at(out, INGEST_PATHS.checksJson),
     checksMd: at(out, INGEST_PATHS.checksMd),

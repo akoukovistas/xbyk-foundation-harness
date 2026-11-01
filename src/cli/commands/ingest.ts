@@ -5,7 +5,13 @@
 // start), 2 usage or harness error.
 import { parseArgs } from 'node:util';
 
-import { runSource, stopSource, type RuntimeRecord } from '../../ingest/runtime/run.ts';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
+import { captureSite } from '../../ingest/capture.ts';
+import type { SourceInventory, SourcePage } from '../../ingest/inventory.ts';
+import { runSource, runtimeFile, stopSource, type RuntimeRecord } from '../../ingest/runtime/run.ts';
 import { scanSource, type ScanResult } from '../../ingest/scan.ts';
 
 export const INGEST_USAGE = `Usage:
@@ -13,6 +19,7 @@ export const INGEST_USAGE = `Usage:
   kfb ingest run    --source <projectDir> --out <ingestDir> --sql-server <instance> --database <name>
                     [--work-dir <dir>] [--port <n>] [--repair-attempts <n>] [--repair-budget-usd <n>] [--skip-frontend]
                     [--dry-run] [--json]
+  kfb ingest capture --out <ingestDir> [--max-pages <n>] [--json]
   kfb ingest stop   --out <ingestDir> [--json]
 
 scan  Reads an existing project - its code and its database (restored on a SQL Server you can reach) - into a source
@@ -25,6 +32,9 @@ run   Runs the source site locally so its pages can be captured: a working copy 
       stand-ins for configuration the source keeps out of git, the platform's database settings (each recorded),
       the frontend built with its own package manager, then started on a free port and probed.
       Writes <out>/runtime/runtime.json. Kentico Xperience 13 live sites so far.
+capture  Renders the slice of the running site (\`run\`) the build covers page by page: the fewest live pages that show
+      every page template, widget, section and page type, plus the pages the home page's navigation links to and their
+      ancestors (inventory/slice.json). Writes <out>/capture/ in the crawl format kfb prepare --source ingest:<out> reads.
 stop  Stops the site \`run\` started and puts back the database settings it changed.
 
   --source   The project's root folder (a solution, a WordPress install, ...)
@@ -46,7 +56,8 @@ Exit codes: 0 ok (scan: the gates passed; run: the site answers), 1 not, 2 usage
 
 interface IngestOutput {
   schemaVersion: 1;
-  kind: 'kfb-ingest' | 'kfb-ingest-run' | 'kfb-ingest-stop';
+  kind: 'kfb-ingest' | 'kfb-ingest-run' | 'kfb-ingest-capture' | 'kfb-ingest-stop';
+  capture?: { dir: string; pages: number; captured: number; assets: number; failures: number };
   exitCode: 0 | 1 | 2;
   error: string | null;
   out?: string;
@@ -58,13 +69,13 @@ interface IngestOutput {
   runtime?: RuntimeRecord;
 }
 
-const SUBCOMMANDS = ['scan', 'run', 'stop'] as const;
+const SUBCOMMANDS = ['scan', 'run', 'capture', 'stop'] as const;
 type Subcommand = (typeof SUBCOMMANDS)[number];
 
 export async function ingestCommand(argv: string[]): Promise<number> {
   const sub: Subcommand = (SUBCOMMANDS as readonly string[]).includes(argv[0]) ? (argv[0] as Subcommand) : 'scan';
   const args = sub === 'scan' && argv[0] !== 'scan' ? argv : argv.slice(1);
-  const kind = sub === 'scan' ? 'kfb-ingest' : sub === 'run' ? 'kfb-ingest-run' : 'kfb-ingest-stop';
+  const kind = sub === 'scan' ? 'kfb-ingest' : sub === 'run' ? 'kfb-ingest-run' : sub === 'capture' ? 'kfb-ingest-capture' : 'kfb-ingest-stop';
   let json = args.includes('--json');
   const emit = (output: IngestOutput): number => {
     if (json) console.log(JSON.stringify(output, null, 2));
@@ -79,7 +90,7 @@ export async function ingestCommand(argv: string[]): Promise<number> {
       options: {
         source: { type: 'string' }, out: { type: 'string' }, 'sql-server': { type: 'string' }, database: { type: 'string' },
         'work-dir': { type: 'string' }, port: { type: 'string' }, 'repair-attempts': { type: 'string' }, 'repair-budget-usd': { type: 'string' },
-        'skip-frontend': { type: 'boolean' }, 'dry-run': { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+        'skip-frontend': { type: 'boolean' }, 'max-pages': { type: 'string' }, 'dry-run': { type: 'boolean' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
       },
     }).values;
   } catch (error) {
@@ -97,6 +108,21 @@ export async function ingestCommand(argv: string[]): Promise<number> {
       const runtime = await stopSource(values.out, log);
       if (!json) log(`Stopped; the database settings are back as they were.`);
       return emit({ schemaVersion: 1, kind, exitCode: 0, error: null, runtime });
+    }
+    if (sub === 'capture') {
+      const runtime = existsSync(runtimeFile(values.out)) ? (JSON.parse(await readFile(runtimeFile(values.out), 'utf8')) as RuntimeRecord) : null;
+      if (!runtime || runtime.state !== 'running' || !runtime.url) return fail(1, 'no running site: start it with kfb ingest run first');
+      const pagesFile = path.join(values.out, 'inventory', 'pages.json');
+      if (!existsSync(pagesFile)) return fail(1, 'no page list: scan the source with its database first (kfb ingest scan --sql-server --database)');
+      const pages = (JSON.parse(await readFile(pagesFile, 'utf8')) as { pages: SourcePage[] }).pages;
+      const inventory = JSON.parse(await readFile(path.join(values.out, 'inventory', 'source-inventory.json'), 'utf8')) as SourceInventory;
+      const culture = inventory.sites[0]?.defaultCulture ?? pages[0]?.culture ?? 'en-US';
+      const result = await captureSite({ out: values.out, url: runtime.url, pages, culture, max: values['max-pages'] ? Number(values['max-pages']) : undefined, log });
+      if (!json) log(`Captured ${result.captured} of ${result.slice.pages.length} page(s) and ${result.assets} asset(s) into ${result.dir}${result.failures.length ? `; ${result.failures.length} failed` : ''}`);
+      return emit({
+        schemaVersion: 1, kind, exitCode: result.failures.length === 0 ? 0 : 1, error: result.failures.length ? `${result.failures.length} page(s) failed to render` : null,
+        capture: { dir: result.dir, pages: result.slice.pages.length, captured: result.captured, assets: result.assets, failures: result.failures.length },
+      });
     }
     if (!values.source) return fail(2, 'usage: --source is required');
     if (Boolean(values['sql-server']) !== Boolean(values.database)) return fail(2, 'usage: --sql-server and --database go together');

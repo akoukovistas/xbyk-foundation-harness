@@ -499,6 +499,34 @@ export async function salesCliContribution(location: string, sourceId: string, b
       if (!label || !target) return undefined;
       return { label, ...target };
     };
+    // A mega menu: the top list's items are labelled by a trigger that is not a link (a button, a div) and hold their
+    // links in nested lists, so "links not inside a nested list" finds almost nothing. Each item becomes its label with
+    // those links as children; an item that is a link itself keeps its own target.
+    if (nested && !visible) {
+      const topList = findFirst(region, (e) => e.tag === 'ul' || e.tag === 'ol');
+      const tops = (topList?.children ?? []).filter((n): n is HtmlElement => (n as HtmlElement).tag === 'li');
+      const inNestedList = (a: HtmlElement, li: HtmlElement) => {
+        for (let e = a.parent; e && e !== li; e = e.parent) if (e.tag === 'ul' || e.tag === 'ol') return true;
+        return false;
+      };
+      const megaItems: NavigationItem[] = [];
+      let triggers = 0;
+      for (const li of tops) {
+        const links = findAll(li, (e) => e.tag === 'a' && Boolean(e.attrs.href));
+        const own = links.filter((a) => !inNestedList(a, li));
+        const childItems = links.filter((a) => inNestedList(a, li)).map(toItem).filter((i): i is NavigationItem => Boolean(i));
+        let item: NavigationItem | undefined = own.length > 0 ? toItem(own[0]) : undefined;
+        if (!item) {
+          const trigger = li.children.find((n) => (n as HtmlElement).tag && !findFirst(n as HtmlElement, (e) => e.tag === 'ul' || e.tag === 'ol') && textOf(n as HtmlElement)) as HtmlElement | undefined;
+          if (!trigger || childItems.length === 0) continue;
+          item = { label: textOf(trigger) };
+          triggers++;
+        }
+        if (childItems.length > 0) item.children = childItems;
+        megaItems.push(item);
+      }
+      if (triggers > 0) return megaItems;
+    }
     for (const anchor of ordered) {
       const item = toItem(anchor);
       if (!item) continue;

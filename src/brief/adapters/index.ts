@@ -8,6 +8,7 @@ import { BRIEF_PATHS, BriefError, briefPath, isFile, readJson } from '../load.ts
 import type { SourcesFile } from '../types.ts';
 import { allocateSourceId, type Contribution, type FollowUp } from './common.ts';
 import { contentModelContribution } from './content-model.ts';
+import { ingestContribution } from './ingest.ts';
 import { markdownContribution } from './markdown.ts';
 import { applyContribution } from './merge.ts';
 import { prepareFromPocRun, type PrepareMode } from './poc-run.ts';
@@ -20,6 +21,7 @@ export const SOURCE_KINDS = {
   'sales-cli': 'a sales agent CLI project folder (with .scratch/crawl) or its crawl folder',
   'content-model': 'a content model JSON file (schemas/content-model.v1.schema.json)',
   markdown: 'a folder of Markdown pages with front matter (pageKey/routeKey/path, culture, archetype, parent, navOrder, title)',
+  ingest: 'an existing project ingested by kfb ingest (scan with its database, run, capture): its rendered slice and source model',
 } as const;
 
 export type SourceKind = keyof typeof SOURCE_KINDS;
@@ -76,6 +78,7 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
   let contribution: Contribution;
   if (kind === 'sales-cli') contribution = await salesCliContribution(location, sourceId, root);
   else if (kind === 'content-model') contribution = await contentModelContribution(location, sourceId);
+  else if (kind === 'ingest') contribution = await ingestContribution(location, sourceId, root);
   else contribution = await markdownContribution(location, sourceId, root);
   const merged = await applyContribution(root, sourceId, contribution, { brand: options.brand, prefix: options.prefix });
   return {
