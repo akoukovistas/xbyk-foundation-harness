@@ -7,6 +7,7 @@ import { buildCommand } from './commands/build.ts';
 import { DETACHED_RUN_COMMAND, detachedRunCommand } from './detach.ts';
 import { doctorCommand } from './commands/doctor.ts';
 import { gateCommand } from './commands/gate.ts';
+import { ingestCommand } from './commands/ingest.ts';
 import { modelCommand } from './commands/model.ts';
 import { statusCommand } from './commands/status.ts';
 
@@ -59,6 +60,10 @@ const commands: Record<string, Command> = {
   init: {
     summary: 'Start an empty foundation brief (init <dir> --brand <name> --prefix <Prefix> [--source-url <url>])',
     run: initCommand,
+  },
+  ingest: {
+    summary: 'Read an existing project (KX13, KX12, ...) into a source inventory and run the ingest gates (ingest --source <dir> --out <dir> [--json]; --help)',
+    run: ingestCommand,
   },
   prepare: {
     summary: 'Import a source into a brief (prepare --brief <dir> --source poc-run:<run> [--mode passthrough|decompose] [--json])',
