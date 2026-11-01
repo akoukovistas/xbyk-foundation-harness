@@ -187,7 +187,7 @@ if (role === 'judge') {
     .filter(Boolean);
   if (ids.length === 0) {
     // Sort-Object -Unique: ordered and de-duplicated without regard to case.
-    const found = [...promptBody.matchAll(/A-0[2-6]-[0-9]{2}/g)].map((match) => match[0]);
+    const found = [...promptBody.matchAll(/A-0[2-7]-[0-9]{2}/g)].map((match) => match[0]);
     ids = [...new Set(found)].sort((a, b) => a.localeCompare(b, 'en-US', { sensitivity: 'accent' }));
   }
   const verdict = {

@@ -50,6 +50,8 @@ export function buildOptionsFor(scenario: Scenario): Partial<BuildOptions> {
     maxFixAttempts: Number(value('-MaxFixAttempts') ?? 2),
     maxRunBudgetUsd: 1200,
     skipNpmInstall: args.includes('-SkipNpmInstall'),
+    // build.ps1's default when the goldens were recorded; kfb build now asks NuGet for the latest release.
+    xperienceVersion: '31.8.4',
   };
 }
 

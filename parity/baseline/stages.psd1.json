@@ -484,6 +484,63 @@
         45,
         30
       ]
+    },
+    {
+      "RunWhen": "Always",
+      "Id": "07",
+      "MinXperienceVersion": "31.10.1",
+      "WorkPackages": [
+        {
+          "Owns": "code",
+          "MaxBudgetUsd": 150,
+          "Builds": true,
+          "Group": "A",
+          "Id": "07.1",
+          "Template": "package-forms.md.tmpl",
+          "TimeoutMinutes": 90,
+          "Name": "forms",
+          "DependsOn": []
+        }
+      ],
+      "BuilderTimeoutMinutes": 90,
+      "MaxFixAttempts": 2,
+      "MaxBudgetUsd": 250,
+      "Gates": [
+        "static",
+        "build",
+        "codegen",
+        "unit",
+        "e2e-lint",
+        "ci-store",
+        "ci-xml",
+        "boot",
+        "smoke",
+        "forms",
+        "e2e",
+        "a11y",
+        "design",
+        "chrome"
+      ],
+      "Model": "opus",
+      "Name": "forms",
+      "FixBudgetFraction": [
+        0.4,
+        0.3
+      ],
+      "MinorGates": [],
+      "FixTimeoutMinutes": [
+        45,
+        30
+      ],
+      "Effort": "high",
+      "Judge": {
+        "Static": true,
+        "Runtime": true,
+        "Model": "opus",
+        "Effort": "medium",
+        "MaxBudgetUsd": 80,
+        "TimeoutMinutes": 25
+      }
     }
   ],
   "MaxRunBudgetUsd": 1200,
@@ -547,6 +604,10 @@
     "search": {
       "Script": "verify/gates/search.mjs",
       "Kind": "node"
+    },
+    "forms": {
+      "Function": "Invoke-FormsGate",
+      "Kind": "powershell"
     }
   },
   "SchemaVersion": 1

@@ -58,6 +58,14 @@ export const CORE_PACK_PLANS: PackPlan[] = [
     gateIds: [],
     requires: ['kentico.core', 'kentico.brochure-site'],
   },
+  {
+    id: 'kentico.forms',
+    title: 'Forms',
+    description: 'Stage 07: the site\'s data-entry forms as Form Builder forms, shown with the Form widget, placeholder notifications and an owner follow-up checklist. The spec disables it when no buildable form was found.',
+    stageIds: ['07'],
+    gateIds: ['forms'],
+    requires: ['kentico.core', 'kentico.brochure-site'],
+  },
 ];
 
 async function readManifest(name: string): Promise<PocManifest> {

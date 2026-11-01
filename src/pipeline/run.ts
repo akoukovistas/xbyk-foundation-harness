@@ -24,6 +24,7 @@ import type { Effort } from '../packs/types.ts';
 import { buildReport } from '../report/build-report.ts';
 import { addRevisionRoute } from '../spec/revision.ts';
 import { readWorkspaceInfo, saveWorkspaceInfo } from '../workspace/info.ts';
+import { resolveLatestXperienceVersion } from '../workspace/xperience.ts';
 import { readWorkspaceSecret } from '../workspace/secrets.ts';
 import { consoleLogger, loadWorkspaceSide, type Logger, type PipelineContext, type WorkspaceSide } from './context.ts';
 import { testEnvironment, type EnvironmentRecord, type Preflight } from './environment.ts';
@@ -54,6 +55,7 @@ export interface BuildOptions {
   /** Owner-confirmed second channel (url, 'regional' or 'none'). */
   secondChannel?: string;
   sqlServer?: string;
+  /** A fresh build: default the latest stable Kentico.Xperience.WebApp on NuGet. A resume: the workspace's own. */
   xperienceVersion?: string;
   templateVersion?: string;
   /** Run only these stage ids or numbers. */
@@ -97,6 +99,8 @@ export interface BuildOptions {
   workspaceSide?: WorkspaceSide;
   preflight?: Preflight;
   log?: Logger;
+  /** Finds the latest stable Xperience version (default: NuGet's flat-container index); tests pass a fixed one. */
+  resolveXperienceVersion?: () => Promise<string>;
   sleep?: (ms: number) => Promise<void>;
   /** Write runs/<runId>/heartbeat.jsonl and hold a system-awake request; default true. */
   heartbeat?: boolean;
@@ -337,7 +341,14 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   if (!adminLanguage && languages.length > 0) adminLanguage = languages[0];
   const workspaceRoot = options.workspaceRoot ?? defaultWorkspaceRoot();
   const sqlServer = options.sqlServer ?? '(localdb)\\MSSQLLocalDB';
-  const xperienceVersion = options.xperienceVersion ?? '31.8.4';
+  // Always the latest release for a new workspace (31.10.0 brought the Management MCP's Form tools; a pinned 31.8.4 had
+  // to be updated mid-run), never a silent fallback when NuGet cannot be reached. A resume keeps the workspace's own:
+  // a stage that needs newer tooling updates it in place (stage.ts).
+  let xperienceVersion = options.xperienceVersion ?? (workspaceInfo ? psString(workspaceInfo.xperienceVersion) : '');
+  if (!xperienceVersion) {
+    xperienceVersion = await (options.resolveXperienceVersion ?? (() => resolveLatestXperienceVersion()))();
+    log.info(`Xperience by Kentico ${xperienceVersion} (the latest stable release on NuGet)`);
+  }
   const licenseFile = options.licenseFile ?? process.env.XBYK_LICENSE_FILE ?? '';
   const dryRun = scope.dryRun ?? false;
 
@@ -540,6 +551,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
       node: environment?.node ?? null,
       claude: environment?.claude ?? null,
       templates: environment?.templateVersion ?? null,
+      xperience: (workspacePath ? await readWorkspaceInfo(workspacePath).then((info) => psString(info.xperienceVersion) || null).catch(() => null) : null) ?? xperienceVersion,
       os: environment?.os ?? null,
     },
   };

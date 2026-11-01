@@ -19,7 +19,7 @@ import { prepareBrief } from '../../src/brief/prepare-poc-run.ts';
 import { makeDemoRun, quiet, readJsonFile, tempDir } from '../brief/helpers.ts';
 import { DEMO_SAMPLES, makeDemoBrief, POC_DEMO_GOLDEN } from './helpers.ts';
 
-const STAGES = ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization'];
+const STAGES = ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization', '07-forms'];
 
 async function stageSpec(brief: string, stageId: string): Promise<StageSpec> {
   return readJsonFile<StageSpec>(path.join(brief, 'compiled', 'stages', stageId, 'stage-spec.json'));

@@ -1,33 +1,32 @@
 # TODO
 
 What is left of the approved plan (`docs/ROADMAP.md`, full plan https://claude.ai/artifact/LzScK7KKHBkV55Khpq59ct),
-in the order it will be done. Updated 2026-10-22.
+in the order it will be done. Updated 2026-11-01.
 
 Done so far: M0-M6 on Windows (Node harness, packs, T1/T2 parity, real parity R2, brief + adapters + compile +
 readiness + `kfb model`), the agent-interface gaps (`--detach`, `status`, `resolve`, `--json`, runs root) and R3 (the
 improved tool built koukovistas stage 02 green with no fix pass).
 
 ## Now: forms (`kentico.forms` pack)
-Forms are released today, so they jump ahead of the deferred list. The brief and pack shapes were reserved for this
-(`features[]` in `brief.json`, `features/<pack>/pack.json`, `modes`, form notification emails as an owner confirmation).
+Ported from the POC (e30db6e, 2d09e90, f419bff) on 2026-11-01: stage 07 builds the site's data-entry forms as Form
+Builder forms (Management MCP `Form` tools, 31.10.0+), shown with the Form widget. Notifications go to a disabled
+placeholder user (`placeholder@example.com`) unless the owner briefed them; what the build cannot finish is an owner
+checklist, `docs/FORMS-FOLLOW-UP.md`. This replaces the earlier plan of owner-confirmed addresses before the build.
 
-- [ ] Source what was released: the forms feature/skills/MCP tools in KentiCopilot and which XbyK version they need.
-      Pin the version the build uses (the templates are pinned at 31.8.4).
-- [ ] Brief: a `features/kentico.forms/` section - forms (name, fields, types, validation, required, consent,
-      thank-you message or redirect, page it appears on) and notification emails, each with `_prov`.
-- [ ] Inputs: detect forms in each source - POC ingest run, sales CLI crawl (`rendered.html`, `interactions.json`),
-      content-model JSON, markdown - and record them in the section; never invent a field.
-- [ ] Readiness: forms referenced by a page exist; every form has a notification address or an explicit "none";
-      addresses are confirmed by the owner via `kfb confirm` (ask only when forms were detected; never pick one);
-      placeholder addresses (example.com etc.) block.
-- [ ] Pack `packs/kentico.forms/`: a stage (or work package added to stage 02) that builds the forms with the
-      released tooling, places them on their pages, configures notification emails; `when` = the brief asks for forms.
-- [ ] Gates: form exists in the admin with the expected fields; renders on its page; a test submission is stored and
-      the notification email is queued (no real send). Acceptance rows rendered into the stage spec.
-- [ ] Compile: forms section -> stage-spec fragment (stage-spec v2 already has open gate/archetype ids).
-- [ ] Plugin: `foundation-brief-review` asks for form emails; doctor checks whatever the forms tooling needs.
-- [ ] A real run on a site with at least one form (koukovistas has a contact form? check), compared with a run without
-      the pack.
+- [x] Version: new workspaces build on the latest stable Xperience from NuGet (`--xperience-version` overrides); a
+      stage's `minXperienceVersion` updates an older workspace in place first (`src/workspace/xperience.ts`).
+- [x] Detection: `src/forms/detect.ts` (the POC detector on a dependency-free HTML tree, D-25); `kfb compile` reads
+      the brief's `features/kentico.forms/pack.json` inventory, else detects on the primary channel's design pages;
+      `kfb prepare --source poc-run:... --mode decompose` carries the run's `FORMS.json` and `FORMS-BRIEF.md`.
+- [x] Compile: stage 07's delta from the inventory (`write-forms-delta.mjs`, no session); disabled when nothing is
+      buildable.
+- [x] Pack `packs/kentico.forms/` (stage 07, `inputsOptional`), builtin `forms` gate (SQL definitions, placeholder
+      notifications, a real submission counted and deleted, the follow-up document).
+- [ ] A real stage 07 run (koukovistas: two contact forms; Districtsite: a newsletter sign-up). Unverified in the POC
+      too: the builder creating the placeholder role, user and notification, and the full forms gate passing.
+- [ ] Readiness R-12: forms checks (a form's pages exist in the sitemap, the owner brief names only forms that exist).
+- [ ] Plugin: `foundation-brief-review` shows the detected forms and offers `FORMS-BRIEF.md` (recipients,
+      autoresponders, reCAPTCHA keys, external forms to rebuild); doctor already compares templates with the latest.
 
 ## M7: agentic inputs (split by vertical; each needs its own sample project)
 Exit for each vertical: a brief from that source alone reaches `ready` and a green stage 02.
@@ -77,7 +76,6 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 ## Follow-ups
 - [ ] `kfb compile --detach` for long decomposed compiles.
 - [ ] Readiness R-10.
-- [ ] `kfb package` (handover).
 - [ ] Optional brief sections for literals/components.
 - [ ] Static gate skips gitignored paths in general (POC #11).
 - [ ] Gate reproduce commands name `kfb gate --gate <id>`.
@@ -88,3 +86,8 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 ## Deferred
 Marketing automation and commerce packs, remote builds, a UI, URL crawling in this tool, real-run parity for stages
 04-06.
+
+## Out of scope for now
+The tool is inputs + harness = build: it ends at a green workspace. Packaging what was built (the POC's
+`New-HandoverPackage.ps1` / `New-PartnerPackage.ps1`, their Azure deploy and partner rewrites, and the forms note and
+`FORMS-FOLLOW-UP.md` copy from e30db6e) is parked until a build needs to leave the machine it was made on.

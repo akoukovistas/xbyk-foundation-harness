@@ -26,6 +26,7 @@ import { claudeCommand, invokeClaudeHeadless, isStubCommand, type ClaudeCommandO
 import { runNative } from '../core/proc.ts';
 import { REPO_ROOT } from '../packs/loader.ts';
 import { testEnvironment, type EnvironmentRecord, type Preflight } from '../pipeline/environment.ts';
+import { resolveLatestXperienceVersion } from '../workspace/xperience.ts';
 import { defaultWorkspaceRoot } from '../pipeline/run.ts';
 import { findExecutable, getEnvValue } from '../platform/exe.ts';
 import { redactedSqlServer } from '../platform/sql/target.ts';
@@ -116,7 +117,10 @@ export interface DoctorOptions {
   probe?: boolean;
   licenseFile?: string | null;
   sqlServer?: string;
+  /** The version builds will use; default the latest stable release on NuGet (what kfb build takes). */
   xperienceVersion?: string;
+  /** Finds the latest stable Xperience version; tests pass a fixed one. */
+  resolveXperienceVersion?: () => Promise<string>;
   workspaceRoot?: string;
   /** Where project-scoped Claude settings are read (.claude/settings.json, settings.local.json); default cwd. */
   projectDir?: string;
@@ -260,7 +264,9 @@ async function collect(ctx: Context): Promise<{ checks: DoctorCheck[]; servers: 
   const record = await preflight({
     licenseFile: options.licenseFile ?? getEnvValue(ctx.env, 'XBYK_LICENSE_FILE') ?? null,
     sqlServer,
-    xperienceVersion: options.xperienceVersion ?? '31.8.4',
+    // kfb build takes the latest release; when NuGet cannot be reached the templates check says so instead of naming one.
+    xperienceVersion: options.xperienceVersion
+      ?? await (options.resolveXperienceVersion ?? (() => resolveLatestXperienceVersion({ timeoutMs: 10_000 })))().catch(() => 'the latest release (NuGet could not be reached)'),
     workspaceRoot: options.workspaceRoot ?? defaultWorkspaceRoot(),
     // In CI the real CLI may not run: the preflight then records the stub, and the Claude checks are skipped below.
     dryRun: ctx.claudeBlocked,
@@ -502,7 +508,7 @@ export async function runDoctor(options: DoctorOptions = {}): Promise<DoctorRepo
 
 export const DOCTOR_USAGE = `Usage:
   kfb doctor [--fix] [--probe] [--json] [--license <file>] [--sql-server <instance>] [--workspace-root <dir>]
-             [--project <dir>]
+             [--project <dir>] [--xperience-version <v>]
 
 Checks this machine for what kfb needs: the build preflight (Node, npm, git, .NET, the Xperience templates, SQL,
 licence path, disk, Claude Code, the Docs MCP, the design comparer's Playwright and Chromium), Windows long paths,
@@ -514,6 +520,8 @@ the kentico-web-development plugin (installed and enabled), the Playwright MCP a
   --probe        Also start one tiny headless claude -p session (haiku, --max-budget-usd 0.05) that calls the Kentico
                  Docs search tool, to show it is visible and authorised to headless sessions. Costs a few cents.
   --project      Where project-scoped Claude settings are read (.claude/settings*.json); default the current folder
+  --xperience-version  The version the templates check compares with; default the latest stable release on NuGet,
+                 which kfb build uses
   --json         Print one JSON object on stdout:
                    { "schemaVersion": 1, "checks": [ { "id", "status": "ok|warning|blocker|skipped", "message",
                      "fix" } ], "restartRequired", "ready", "fixesApplied": [ { "id", "command", "exitCode", "ok",

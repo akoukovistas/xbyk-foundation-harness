@@ -1,0 +1,95 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.forms",
+  "version": "1.0.0",
+  "title": "Forms",
+  "description": "Stage 07: the site's data-entry forms as Form Builder forms, shown with the Form widget, placeholder notifications and an owner follow-up checklist. The spec disables it when no buildable form was found.",
+  "requires": [
+    "kentico.core",
+    "kentico.brochure-site"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "gates": {
+    "forms": {
+      "runner": "builtin",
+      "builtin": "forms",
+      "needs": [
+        "boot"
+      ]
+    }
+  },
+  "stages": [
+    {
+      "id": "07",
+      "slug": "forms",
+      "order": 70,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 250,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 90,
+        "fixMinutes": [
+          45,
+          30
+        ]
+      },
+      "maxFixAttempts": 2,
+      "minXperienceVersion": "31.10.1",
+      "inputsOptional": true,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "07.1",
+          "name": "forms",
+          "template": "package-forms.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 150,
+          "timeoutMinutes": 90
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "forms",
+          "e2e",
+          "a11y",
+          "design",
+          "chrome"
+        ],
+        "minor": []
+      },
+      "judge": {
+        "static": true,
+        "runtime": true,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 80,
+        "timeoutMinutes": 25
+      }
+    }
+  ]
+}

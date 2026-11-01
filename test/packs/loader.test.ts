@@ -21,13 +21,13 @@ test('the dryrun profile reproduces the POC dry-run manifest', async () => {
 
 test('budget sums above the run cap are warnings, worded like the POC lint (stage 02 fits its ceiling since af8653b)', async () => {
   assert.deepEqual((await loadPackSet()).warnings, [
-    'the stage ceilings total $2200, above the run cap of $1200',
+    'the stage ceilings total $2450, above the run cap of $1200',
   ]);
 });
 
 test('stages run in order and carry their pack folder and stageId', async () => {
   const set = await loadPackSet();
-  assert.deepEqual(set.stages.map((s) => s.stageId), ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization']);
+  assert.deepEqual(set.stages.map((s) => s.stageId), ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization', '07-forms']);
   assert.equal(set.stages[0].packDir, path.join(PACKS_DIR, 'kentico.brochure-site'));
   assert.equal(set.gates.search.packId, 'kentico.search-maps');
 });

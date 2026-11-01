@@ -5,6 +5,7 @@ import { run as boot } from './boot.ts';
 import { run as build } from './build.ts';
 import { run as ciStore } from './ci-store.ts';
 import { run as e2e } from './e2e.ts';
+import { run as forms } from './forms.ts';
 import { run as mcp } from './mcp.ts';
 import { run as unit } from './unit.ts';
 
@@ -14,6 +15,7 @@ export const BUILTIN_GATES: Readonly<Record<string, RunBuiltinGate>> = Object.fr
   unit,
   boot,
   'ci-store': ciStore,
+  forms,
   e2e,
   a11y,
 });

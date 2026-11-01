@@ -114,7 +114,7 @@ test('a brief with no source URL compiles to stage-spec v2 without one', async (
   await writeJsonFile(manifestFile, manifest);
   await runReadiness(brief);
   const result = await compileBrief(brief, { dryRun: true, responsesDir: DEMO_SAMPLES });
-  assert.deepEqual(result.stages.map((s) => s.schemaVersion), [2, 2, 2, 2, 2]);
+  assert.deepEqual(result.stages.map((s) => s.schemaVersion), [2, 2, 2, 2, 2, 2]);
   const spec = await readJsonFile(path.join(brief, 'compiled', 'stages', '02-brochure_site', 'stage-spec.json'));
   assert.equal(spec.sourceUrl, undefined);
   assert.equal(spec.channels[0].domainHint, undefined);

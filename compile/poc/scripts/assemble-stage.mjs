@@ -38,6 +38,7 @@ export const STAGE_IDS = {
   '04': '04-multi_channel',
   '05': '05-integrations',
   '06': '06-admin_localization',
+  '07': '07-forms',
 }
 
 /** What the same stage is called in the devex benchmark, for cross-reference only. */
@@ -51,7 +52,7 @@ export const BENCHMARK_STAGE_FOLDERS = {
 
 const OPTIONS = {
   run: { describe: 'Run directory', required: true, placeholder: 'dir' },
-  stage: { describe: 'Stage number: 02, 03, 04, 05 or 06', required: true, placeholder: '02' },
+  stage: { describe: 'Stage number: 02 to 07', required: true, placeholder: '02' },
   'out-root': { describe: 'Stage root (default <run>/stages)', placeholder: 'dir' },
   response: { describe: 'Spec-writer or stage-delta response JSON', placeholder: 'file' },
   previous: { describe: 'Stage number whose documents are carried forward', placeholder: '02' },
@@ -406,6 +407,13 @@ export function mergeStageSpec ({
     // Tier A is always in scope, so stage 06 never disables itself the way stage 03 does.
     spec.enabled = proposed.enabled ?? true
     delete spec.disabledReason
+  }
+  if (stageNumber === '07') {
+    spec.forms = proposed.forms ?? { items: [], notifications: 'placeholder', followUps: [], external: [] }
+    if (spec.forms.items.length === 0 && spec.enabled) {
+      spec.enabled = false
+      spec.disabledReason = 'no data-entry form was found on the captured pages'
+    }
   }
   return spec
 }

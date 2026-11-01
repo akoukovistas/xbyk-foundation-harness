@@ -218,6 +218,20 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
     gateScriptRoot: ctx.gateScriptRoot,
   });
 
+  // ------------------------------------------------------- xperience version ---
+  // A stage built on newer platform tooling (07: the Management MCP's Form tools arrived in 31.10.0) first brings an
+  // older workspace up to that version, as its own commit, so the builders find the tools they are told to use.
+  if (stage.minXperienceVersion && !ctx.dryRun && ctx.workspaceSide.updateXperienceVersion) {
+    const update = await ctx.workspaceSide.updateXperienceVersion({
+      workspacePath: ctx.workspacePath, version: stage.minXperienceVersion, logDirectory: evidencePath, log: (line) => ctx.log.info(line),
+    });
+    if (update.updated) {
+      ctx.log.info(`Updated Xperience ${update.from} -> ${update.to} for ${stageId}`);
+      writeJournalEvent(ctx.runDir, 'xperience-update', { stageId, data: { from: update.from, to: update.to } });
+      ctx.workspaceInfo.xperienceVersion = update.to;
+    }
+  }
+
   // -------------------------------------------------------------- site + mcp ---
   // The site comes up FIRST: the Management MCP builds its toolset from the running app's OpenAPI document, so an
   // mcp gate against a stopped site tests nothing - which is exactly what a resumed run hits.

@@ -172,7 +172,8 @@ export async function testEnvironment(options: PreflightOptions): Promise<Enviro
       add('Kentico.Xperience.Templates', templateVersion === options.xperienceVersion ? 'ok' : 'warning', templateVersion,
         `Provisioning installs ${options.xperienceVersion} when it differs.`);
     } else {
-      add('Kentico.Xperience.Templates', 'warning', 'Not installed.', `dotnet new install Kentico.Xperience.Templates@${options.xperienceVersion}`);
+      const pinned = /^\d+(\.\d+)+$/.test(options.xperienceVersion) ? `@${options.xperienceVersion}` : '';
+      add('Kentico.Xperience.Templates', 'warning', 'Not installed.', `dotnet new install Kentico.Xperience.Templates${pinned}`);
     }
   }
 

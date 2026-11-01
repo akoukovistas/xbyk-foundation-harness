@@ -28,6 +28,8 @@ export interface PocStage {
   FixTimeoutMinutes: number[];
   FixBudgetFraction: number[];
   MaxFixAttempts: number;
+  /** POC e30db6e: the version an older workspace is updated to before the stage's builders start. */
+  MinXperienceVersion?: string;
   Model: string;
   Effort: Stage['builder']['effort'];
   WorkPackages: PocWorkPackage[];
@@ -54,6 +56,7 @@ const POC_GATE_FUNCTIONS: Record<string, string> = {
   boot: 'Invoke-BootGate',
   e2e: 'Invoke-E2eGate',
   a11y: 'Invoke-A11yGate',
+  forms: 'Invoke-FormsGate',
 };
 
 // Invoke-StagePipeline.ps1 runs these concurrently once the sequential gates pass.
@@ -75,6 +78,7 @@ export const GATE_NEEDS: Readonly<Record<string, readonly string[]>> = {
   a11y: ['boot'],
   design: ['boot'],
   chrome: ['boot'],
+  forms: ['boot'],
 };
 
 export function gateFromPoc(id: string, gate: PocGate): GateDefinition {
@@ -155,6 +159,7 @@ export function stageFromPoc(stage: PocStage): Stage {
     },
     timeouts: { builderMinutes: stage.BuilderTimeoutMinutes, fixMinutes: stage.FixTimeoutMinutes },
     maxFixAttempts: stage.MaxFixAttempts,
+    ...(stage.MinXperienceVersion ? { minXperienceVersion: stage.MinXperienceVersion } : {}),
     builder: { model: stage.Model, effort: stage.Effort },
     workPackages: stage.WorkPackages.map(packageFromPoc),
     gates: { order: stage.Gates, minor: stage.MinorGates },
@@ -179,6 +184,7 @@ export function stageToPoc(stage: Stage): PocStage {
     FixTimeoutMinutes: stage.timeouts.fixMinutes,
     FixBudgetFraction: stage.budget.fixFractions,
     MaxFixAttempts: stage.maxFixAttempts,
+    ...(stage.minXperienceVersion ? { MinXperienceVersion: stage.minXperienceVersion } : {}),
     Model: stage.builder.model,
     Effort: stage.builder.effort,
     WorkPackages: stage.workPackages.map(packageToPoc),

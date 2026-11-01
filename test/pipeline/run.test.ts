@@ -7,10 +7,10 @@ import { after, describe, it } from 'node:test';
 
 import { buildCommand, parseBuildArguments } from '../../src/cli/commands/build.ts';
 import { getJournalEvents } from '../../src/core/journal.ts';
-import { REPO_ROOT } from '../../src/packs/loader.ts';
-import { silentLogger } from '../../src/pipeline/context.ts';
+import { loadPackSet, REPO_ROOT } from '../../src/packs/loader.ts';
+import { silentLogger, type PipelineContext } from '../../src/pipeline/context.ts';
 import { roundHalfEven } from '../../src/pipeline/numbers.ts';
-import { describeCondition, evaluateCondition, getStageInputPath } from '../../src/pipeline/pipeline.ts';
+import { describeCondition, evaluateCondition, getStageInputPath, runStagePipeline } from '../../src/pipeline/pipeline.ts';
 import { copyStageInput, runBuild } from '../../src/pipeline/run.ts';
 import { buildReport } from '../../src/report/build-report.ts';
 import { fakeWorkspaceSide } from './fakes.ts';
@@ -71,6 +71,16 @@ describe('stage conditions and inputs', () => {
     await assert.rejects(getStageInputPath(runDir, '02'), /Ambiguous stage inputs for 02/);
   });
 
+  it('skips a stage whose inputs are optional and absent (inputs older than the forms stage), and stops on any other', async () => {
+    const runDir = path.join(root, 'optional-inputs-run');
+    await mkdir(path.join(runDir, 'stages'), { recursive: true });
+    const packSet = await loadPackSet();
+    const ctx = { runDir, packSet, manifestLabel: 'packs', log: silentLogger, spent: { usd: 0 } } as unknown as PipelineContext;
+    const result = await runStagePipeline(ctx, { stages: ['07'], facts: { languages: [] }, resume: false, maxRunBudgetUsd: 1200 });
+    assert.deepEqual(result.stages, [{ id: '07-forms', outcome: 'skipped', reason: 'no stage inputs (they were prepared before this stage existed)' }]);
+    await assert.rejects(runStagePipeline(ctx, { stages: ['05'], facts: { languages: [] }, resume: false, maxRunBudgetUsd: 1200 }), /No stage inputs for 05-integrations/);
+  });
+
   it('rounds the way .NET Math.Round does', () => {
     assert.equal(roundHalfEven(0.42 * 8, 4), 3.36);
     assert.equal(roundHalfEven(2.5), 2);
@@ -83,7 +93,7 @@ describe('a run that stops on a harness error', async () => {
   const fake = fakeWorkspaceSide({ root, gates: {}, allowedTools: [], mcpServers: [], stepOneEvents: [] });
   const outcome = await runBuild({
     mode: 'build', buildResourcesPath: path.join(REPO_ROOT, 'fixtures', 'demo-3page'), projectName: 'Demo', dryRun: true, profile: 'dryrun',
-    runsRoot: path.join(root, 'runs'), workspaceRoot: root, workspaceSide: fake.side, log: silentLogger, heartbeat: false,
+    runsRoot: path.join(root, 'runs'), workspaceRoot: root, workspaceSide: fake.side, log: silentLogger, heartbeat: false, xperienceVersion: '31.10.1',
     preflight: async () => { throw new Error('Preflight failed: 1 blocking problem(s) - Xperience license.'); },
   });
 
@@ -103,7 +113,7 @@ describe('the run folder: --run-id and the runs root', async () => {
   const fake = fakeWorkspaceSide({ root, gates: {}, allowedTools: [], mcpServers: [], stepOneEvents: [] });
   const base = {
     mode: 'build' as const, buildResourcesPath: path.join(REPO_ROOT, 'fixtures', 'demo-3page'), projectName: 'Demo', dryRun: true, profile: 'dryrun',
-    runsRoot: path.join(root, 'runs-id'), workspaceRoot: root, workspaceSide: fake.side, log: silentLogger, heartbeat: false,
+    runsRoot: path.join(root, 'runs-id'), workspaceRoot: root, workspaceSide: fake.side, log: silentLogger, heartbeat: false, xperienceVersion: '31.10.1',
     preflight: async () => { throw new Error('stop after the run folder'); },
   };
   const outcome = await runBuild({ ...base, runId: 'detached-1' });

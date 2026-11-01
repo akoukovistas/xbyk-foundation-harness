@@ -6,7 +6,7 @@ import path from 'node:path';
 import type { Effort, PackSet } from '../packs/types.ts';
 import { REPO_ROOT } from '../packs/loader.ts';
 import type {
-  GateContext, GateResult, LinkBuildResources, ProvisionWorkspace, RunBuiltinGate, SaveStageCheckpoint, SiteControl,
+  GateContext, GateResult, LinkBuildResources, ProvisionWorkspace, RunBuiltinGate, SaveStageCheckpoint, SiteControl, UpdateXperienceVersion,
 } from './contracts.ts';
 
 /** The half of the harness src/workspace/** and src/gates/builtin/** implement (see contracts.ts). */
@@ -15,8 +15,13 @@ export interface WorkspaceSide {
   saveStageCheckpoint: SaveStageCheckpoint;
   site: SiteControl;
   linkBuildResources: LinkBuildResources;
-  /** Runs the built-in gate `builtin` (mcp, build, unit, ci-store, boot, e2e, a11y). */
+  /** Runs the built-in gate `builtin` (mcp, build, unit, ci-store, boot, forms, e2e, a11y). */
   runBuiltinGate: (builtin: string, context: GateContext) => Promise<GateResult>;
+  /**
+   * Updates the workspace in place to at least `version` (a stage's minXperienceVersion) and commits it; `updated` is
+   * false when it already is. Absent: stages never update the workspace (a faked side in tests).
+   */
+  updateXperienceVersion?: UpdateXperienceVersion;
 }
 
 export interface Logger {
@@ -51,6 +56,7 @@ export async function loadWorkspaceSide(): Promise<WorkspaceSide> {
   const checkpoint = await importWorkspaceModule('workspace/checkpoint.ts');
   const site = await importWorkspaceModule('workspace/site.ts');
   const buildResources = await importWorkspaceModule('workspace/build-resources.ts');
+  const xperience = await importWorkspaceModule('workspace/xperience.ts');
   const siteControl: SiteControl = {
     startSite: required(site, 'startSite', 'src/workspace/site.ts'),
     stopSite: required(site, 'stopSite', 'src/workspace/site.ts'),
@@ -62,6 +68,7 @@ export async function loadWorkspaceSide(): Promise<WorkspaceSide> {
     saveStageCheckpoint: required(checkpoint, 'saveStageCheckpoint', 'src/workspace/checkpoint.ts'),
     site: siteControl,
     linkBuildResources: required(buildResources, 'linkBuildResources', 'src/workspace/build-resources.ts'),
+    updateXperienceVersion: required(xperience, 'updateXperienceVersion', 'src/workspace/xperience.ts'),
     runBuiltinGate: async (builtin, context) => {
       const gates = required<Record<string, RunBuiltinGate>>(await importWorkspaceModule('gates/builtin/index.ts'), 'BUILTIN_GATES', 'src/gates/builtin/index.ts');
       const run = Object.hasOwn(gates, builtin) ? gates[builtin] : undefined;
