@@ -7,7 +7,7 @@
 // culture is read; user and contact tables and form submissions never are. A form contributes its definition, its
 // submission count and how its notifications are set up, never an address or a submitted value.
 import { runSql, type SqlTarget } from '../../../platform/sql/index.ts';
-import type { ComponentEntry, ComponentKind, ContentField, ContentTypeEntry, ContentTypeKind, FormEntry, ModuleEntry, SiteEntry, SourceInventory } from '../../inventory.ts';
+import type { ComponentEntry, ComponentKind, ContentField, ContentTypeEntry, ContentTypeKind, FormEntry, FormFieldEntry, ModuleEntry, SiteEntry, SourceInventory } from '../../inventory.ts';
 
 export interface DatabaseSource {
   target: SqlTarget;
@@ -61,6 +61,46 @@ export function classFields(definition: string | null | undefined): ContentField
     });
   }
   return fields;
+}
+
+/** `{$xperience.forms.firstname$}` -> `xperience.forms.firstname`; any other caption -> null. */
+export const resourceKeyOf = (caption: string | null) => /^\{\$\s*([\w.-]+)\s*\$\}$/.exec(caption ?? '')?.[1] ?? null;
+
+/**
+ * A form's fields as a visitor sees them: the ones its Form Builder layout places, in that order (every visible field in
+ * definition order when it has no layout), with the options of a drop-down or radio list (DataSource) and the caption's
+ * resource string resolved through `strings`.
+ */
+export function formFields(definition: string | null | undefined, layout: string | null | undefined, strings: ReadonlyMap<string, string> = new Map()): FormFieldEntry[] {
+  if (!definition) return [];
+  const byGuid = new Map<string, { field: FormFieldEntry; visible: boolean }>();
+  const all: { field: FormFieldEntry; visible: boolean }[] = [];
+  for (const match of definition.matchAll(/<field\b([^>]*?)(?:\/>|>([\s\S]*?)<\/field>)/gi)) {
+    const attributes = xmlAttributes(match[1]);
+    const column = attributes.get('column');
+    if (!column || attributes.get('ispk') === 'true' || attributes.get('system') === 'true') continue;
+    const inner = match[2] ?? '';
+    const caption = element(inner, 'fieldcaption');
+    const key = resourceKeyOf(caption);
+    const separator = element(inner, 'DataSourceValueSeparator') || ';';
+    const options = (element(inner, 'DataSource') ?? '').split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line) => {
+      const at = line.indexOf(separator);
+      return at < 0 ? { value: line, text: line } : { value: line.slice(0, at), text: line.slice(at + separator.length) };
+    });
+    const entry = {
+      field: {
+        name: column, label: key ? strings.get(key.toLowerCase()) ?? null : caption || null, component: element(inner, 'componentidentifier'),
+        dataType: attributes.get('columntype') ?? 'text', required: attributes.get('allowempty') !== 'true', ...(options.length ? { options } : {}),
+        // Never shown to the visitor (the Kentico.NeverVisible condition): a value the site fills in, e.g. a campaign.
+        ...(/<Identifier>\s*Kentico\.NeverVisible\s*<\/Identifier>/i.test(inner) ? { hidden: true } : {}),
+      },
+      visible: attributes.get('visible') === 'true',
+    };
+    all.push(entry);
+    if (attributes.get('guid')) byGuid.set(attributes.get('guid')!.toLowerCase(), entry);
+  }
+  const placed = [...(layout ?? '').matchAll(/"identifier"\s*:\s*"([0-9a-f-]{36})"/gi)].map((m) => byGuid.get(m[1].toLowerCase())).filter((e) => e !== undefined);
+  return (placed.length > 0 ? placed : all.filter((e) => e.visible)).map((e) => e.field);
 }
 
 /**
@@ -180,10 +220,20 @@ export async function readKenticoDatabase(inventory: SourceInventory, source: Da
   }
 
   // ---- forms
-  const forms = await query(`SELECT f.FormName, f.FormDisplayName, c.ClassName, f.FormItems, f.FormLastModified, f.FormSubmitButtonText,
+  const forms = await query(`SELECT f.FormName, f.FormDisplayName, c.ClassName, f.FormItems, f.FormLastModified, f.FormSubmitButtonText, f.FormBuilderLayout, c.ClassFormDefinition,
     CASE WHEN ISNULL(f.FormRedirectToUrl, '') <> '' THEN 'redirect' WHEN ISNULL(CAST(f.FormDisplayText AS nvarchar(max)), '') <> '' THEN 'message' ELSE 'none' END AS AfterSubmit,
     f.FormSendToEmail, CASE WHEN ISNULL(f.FormConfirmationEmailField, '') <> '' THEN 1 ELSE 0 END AS Autoresponder
     FROM CMS_Form f JOIN CMS_Class c ON c.ClassID = f.FormClassID ORDER BY f.FormName`);
+  // Field captions that are resource strings (`{$key$}`), in the site's default culture.
+  const keys = [...new Set(forms.flatMap((form) => [...text(form.ClassFormDefinition).matchAll(/<fieldcaption>([^<]*)<\/fieldcaption>/gi)].map((m) => resourceKeyOf(decodeXml(m[1]).trim())?.toLowerCase()).filter((key) => key !== undefined)))];
+  const culture = inventory.sites.find((site) => site.defaultCulture)?.defaultCulture ?? 'en-US';
+  const strings = new Map<string, string>();
+  for (let i = 0; i < keys.length; i += 500) {
+    const list = keys.slice(i, i + 500).map((key) => `N'${key.replace(/'/g, "''")}'`).join(', ');
+    const rows = await query(`SELECT s.StringKey, t.TranslationText FROM CMS_ResourceString s JOIN CMS_ResourceTranslation t ON t.TranslationStringID = s.StringID
+      JOIN CMS_Culture c ON c.CultureID = t.TranslationCultureID WHERE c.CultureCode = N'${culture.replace(/'/g, "''")}' AND s.StringKey IN (${list})`);
+    for (const row of rows) strings.set(text(row.StringKey).toLowerCase(), text(row.TranslationText));
+  }
   inventory.forms = forms.map((form): FormEntry => ({
     codeName: text(form.FormName),
     displayName: text(form.FormDisplayName),
@@ -195,6 +245,7 @@ export async function readKenticoDatabase(inventory: SourceInventory, source: Da
     notificationRecipients: text(form.FormSendToEmail).split(/[;,]/).filter((address) => address.trim()).length,
     autoresponder: num(form.Autoresponder) === 1,
     submitText: text(form.FormSubmitButtonText) || null,
+    fields: formFields(text(form.ClassFormDefinition), text(form.FormBuilderLayout), strings),
     source: { table: 'CMS_Form', key: text(form.FormName) },
   }));
 

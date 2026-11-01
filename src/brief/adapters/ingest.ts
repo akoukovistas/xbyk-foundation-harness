@@ -11,6 +11,8 @@
 // left for the owner, and each page's provenance names its node in the source database instead.
 import path from 'node:path';
 
+import type { FormComponent, FormsInventory, InventoryForm } from '../../forms/detect.ts';
+import { FORMS_FEATURE_DIR, FORMS_FEATURE_ID } from '../../forms/feature.ts';
 import { SOURCE_ORIGIN } from '../../ingest/capture.ts';
 import type { SourceInventory, SourcePage } from '../../ingest/inventory.ts';
 import { BRIEF_PATHS, BriefError, hashFile, isDirectory, isFile, readJson } from '../load.ts';
@@ -69,6 +71,59 @@ export function sourceModelDocument(inventory: SourceInventory, pages: readonly 
     }
   }
   return `${lines.join('\n')}\n`;
+}
+
+// The source's Form Builder components that have a default in Xperience by Kentico; any other is listed, not approximated.
+const FORM_COMPONENTS: Readonly<Record<string, FormComponent>> = {
+  'Kentico.TextInput': 'Text', 'Kentico.EmailInput': 'Email', 'Kentico.TextArea': 'Text area', 'Kentico.DropDown': 'Drop-down list',
+  'Kentico.RadioButtons': 'Radio buttons', 'Kentico.CheckBox': 'Single checkbox', 'Kentico.MultipleChoice': 'Checkboxes',
+  'Kentico.IntInput': 'Number', 'Kentico.FileUploader': 'Upload file',
+};
+
+/**
+ * The forms the slice's pages show, from the source database rather than read off their markup: each with the fields
+ * its Form Builder layout places, in that order, and the submit text the source set. A reCAPTCHA component is the form's
+ * captcha, not a field. Forms on live pages outside the slice come with the content import, not this build.
+ */
+export function sourceFormsInventory(inventory: SourceInventory, pages: readonly SourcePage[], routeKeyByPath: ReadonlyMap<string, string>): { inventory: FormsInventory; missing: string[] } {
+  const byCode = new Map(inventory.forms.map((f) => [f.codeName.toLowerCase(), f]));
+  const placements = new Map<string, { routeKeys: string[]; paths: string[]; pageCount: number }>();
+  for (const page of pages.filter((p) => p.published && !p.secured)) {
+    for (const code of page.forms ?? []) {
+      const entry = placements.get(code.toLowerCase()) ?? { routeKeys: [], paths: [], pageCount: 0 };
+      entry.pageCount++;
+      const routeKey = routeKeyByPath.get(page.urlPath.toLowerCase());
+      if (routeKey && !entry.routeKeys.includes(routeKey)) {
+        entry.routeKeys.push(routeKey);
+        entry.paths.push(page.urlPath);
+      }
+      placements.set(code.toLowerCase(), entry);
+    }
+  }
+  const forms: InventoryForm[] = [];
+  const missing: string[] = [];
+  for (const [code, placement] of [...placements].filter(([, p]) => p.routeKeys.length > 0).sort(([a], [b]) => a.localeCompare(b))) {
+    const form = byCode.get(code);
+    if (!form) {
+      missing.push(code);
+      continue;
+    }
+    const fields = form.fields ?? [];
+    forms.push({
+      codeName: form.codeName, displayName: form.displayName, placement: 'page', region: 'main', routeKeys: placement.routeKeys,
+      sourcePages: placement.paths, pageCount: placement.pageCount, ...(form.submitText ? { submitText: form.submitText } : {}),
+      captcha: fields.some((f) => /recaptcha/i.test(f.component ?? '')) ? 'recaptcha' : 'none', contextText: '',
+      fields: fields.filter((f) => !/recaptcha/i.test(f.component ?? '')).map((f) => {
+        const component = f.hidden ? null : FORM_COMPONENTS[f.component ?? ''] ?? null;
+        return {
+          name: f.name, label: f.label ?? f.name, sourceType: f.component ?? f.dataType, component, required: f.required,
+          ...(component ? {} : { unsupported: f.hidden ? 'a hidden field the source site fills in itself (never shown to the visitor)' : f.component === 'Kentico.ConsentAgreement' ? 'a consent agreement (data protection)' : `the source's own form component ${f.component ?? f.dataType}` }),
+          ...(f.options ? { options: f.options } : {}),
+        };
+      }),
+    });
+  }
+  return { inventory: { schemaVersion: 1, kind: 'forms-inventory', forms, excluded: [], external: [] }, missing };
 }
 
 export async function ingestContribution(location: string, sourceId: string, briefDir: string): Promise<Contribution> {
@@ -153,6 +208,18 @@ export async function ingestContribution(location: string, sourceId: string, bri
   c.archetypes = [...archetypes.values()];
   c.detectedLanguages = [...new Set(inventory.sites.flatMap((s) => s.cultures))].filter((culture) => culture !== primary).sort();
 
+  // ---- forms: the brief's forms section, so compile builds the source's forms instead of detecting them in markup
+  const routeKeyOfPage = new Map<string, string>();
+  for (const route of c.routes.filter((r) => !r.container)) {
+    const routePath = (route.variants[primary]?.path ?? '').toLowerCase().replace(/\/+$/, '') || '/';
+    routeKeyOfPage.set(routePath, route.routeKey);
+  }
+  const forms = sourceFormsInventory(inventory, pages.filter((p) => p.culture === primary), routeKeyOfPage);
+  c.files.push({ from: inventoryFile, to: `${FORMS_FEATURE_DIR}/pack.json`, text: `${JSON.stringify({ schemaVersion: 1, id: FORMS_FEATURE_ID, data: { inventory: forms.inventory }, _prov: makeProv(sourceId, 'inventory/source-inventory.json#forms', 'high') }, null, 2)}\n` });
+  for (const code of forms.missing) c.warnings.push(`a page shows the form ${code}, which the source database does not have`);
+  const liveForms = new Set(pages.filter((p) => p.published && !p.secured && p.culture === primary).flatMap((p) => p.forms ?? []).map((f) => f.toLowerCase()));
+  if (liveForms.size > forms.inventory.forms.length) c.warnings.push(`${liveForms.size - forms.inventory.forms.length} more form(s) are on live pages outside the slice: they come with the content import, not this build`);
+
   // ---- the content-model step's evidence: the source model, not a guess from rendered pages
   c.files.push({ from: inventoryFile, to: SOURCE_MODEL_DOC, text: sourceModelDocument(inventory, pages) });
   c.followUps = c.followUps.filter((f) => f.step !== 'model');
@@ -162,6 +229,6 @@ export async function ingestContribution(location: string, sourceId: string, bri
     refs: [SOURCE_MODEL_DOC],
   });
   c.warnings = c.warnings.filter((w) => !/no content-model\.md found/.test(w));
-  c.counts = { ...c.counts, sourcePages: pages.length, livePages: pages.filter((p) => p.published).length, matchedRoutes: matched, archetypes: c.archetypes.length };
+  c.counts = { ...c.counts, forms: forms.inventory.forms.length, sourcePages: pages.length, livePages: pages.filter((p) => p.published).length, matchedRoutes: matched, archetypes: c.archetypes.length };
   return c;
 }

@@ -11,7 +11,8 @@ import { archetypeId, archetypeOfPage, SOURCE_MODEL_DOC, sourceModelDocument } f
 import { initBrief } from '../../src/brief/init.ts';
 import { listFilesRecursive, loadBrief } from '../../src/brief/load.ts';
 import { archiveDirOf, assetName, rewriteCss, rewriteReferences, SOURCE_ORIGIN } from '../../src/ingest/capture.ts';
-import { newInventory, type SourcePage } from '../../src/ingest/inventory.ts';
+import { briefFormsInventory } from '../../src/forms/feature.ts';
+import { newInventory, type FormFieldEntry, type SourcePage } from '../../src/ingest/inventory.ts';
 import { readKenticoPages, urlPathOf } from '../../src/ingest/platforms/kentico/pages.ts';
 import { selectSlice } from '../../src/ingest/slice.ts';
 import { resolveSqlTarget } from '../../src/platform/sql/index.ts';
@@ -32,15 +33,15 @@ describe('the page list', () => {
           { NodeID: 4, NodeParentID: 3, NodeAliasPath: '/Members/Area', NodeLevel: 2, NodeOrder: 1, ClassName: 'Acme.Page', DocumentID: 11, DocumentCulture: 'en-US', DocumentName: 'Area', UrlPath: 'members/area', Published: 1, Template: 'Acme.PageTemplate' },
         ];
       }
-      if (/OPENJSON/.test(sql)) return [{ DocumentID: 10, Kind: 'widget', Identifier: 'Acme.Hero' }, { DocumentID: 10, Kind: 'section', Identifier: 'Acme.Columns' }];
+      if (/OPENJSON/.test(sql)) return [{ DocumentID: 10, Kind: 'widget', Identifier: 'Acme.Hero' }, { DocumentID: 10, Kind: 'section', Identifier: 'Acme.Columns' }, { DocumentID: 10, Kind: 'form', Identifier: 'ContactUs' }];
       if (/CMSHomePagePath/.test(sql)) return [{ SiteID: null, KeyValue: null }, { SiteID: 1, KeyValue: '/Home' }];
       if (/FROM CMS_Tree`?$|IsSecuredNode FROM CMS_Tree/.test(sql)) return [{ NodeID: 1, NodeParentID: null, IsSecuredNode: null }, { NodeID: 2, NodeParentID: 1, IsSecuredNode: null }, { NodeID: 3, NodeParentID: 1, IsSecuredNode: true }, { NodeID: 4, NodeParentID: 3, IsSecuredNode: null }];
       throw new Error(`unexpected: ${sql.slice(0, 60)}`);
     };
     const pages = await readKenticoPages(resolveSqlTarget('localhost'), 'Acme', query);
-    assert.deepEqual(pages.map((p) => [p.urlPath, p.secured, p.widgets, p.sections, p.template]), [
-      ['/', false, ['Acme.Hero'], ['Acme.Columns'], null],
-      ['/members/area', true, [], [], 'Acme.PageTemplate'],
+    assert.deepEqual(pages.map((p) => [p.urlPath, p.secured, p.widgets, p.sections, p.template, p.forms]), [
+      ['/', false, ['Acme.Hero'], ['Acme.Columns'], null, ['ContactUs']],
+      ['/members/area', true, [], [], 'Acme.PageTemplate', undefined],
     ]);
   });
 });
@@ -103,10 +104,23 @@ describe('kfb prepare --source ingest', () => {
       { codeName: 'Acme.Faq', displayName: 'FAQ', kind: 'reusable', inherits: null, fields: [], usage: { total: 300 }, renderedBy: [], source: {} },
       { codeName: 'CMS.User', displayName: 'User', kind: 'system', inherits: null, fields: [], usage: null, renderedBy: [], source: {} },
     ];
+    const form = (codeName: string, fields: FormFieldEntry[]) => ({
+      codeName, displayName: codeName, contentType: `bizform.${codeName}`, submissions: 3, lastModified: null, afterSubmit: 'message' as const,
+      notificationRecipients: 1, autoresponder: false, submitText: 'Send', fields, source: {},
+    });
+    inventory.forms = [
+      form('Subscribe', [
+        { name: 'Email', label: 'Business email', component: 'Kentico.EmailInput', dataType: 'text', required: true },
+        { name: 'Country', label: 'Country', component: 'CountrySelector', dataType: 'text', required: false },
+        { name: 'Captcha', label: null, component: 'InvisibleRecaptchaV3', dataType: 'text', required: false },
+      ]),
+      form('Webinar', []),
+    ];
     await write('inventory/source-inventory.json', JSON.stringify(inventory));
     await write('inventory/pages.json', JSON.stringify({ pages: [
       page({ nodeId: 2, urlPath: '/', contentType: 'Acme.Home' }),
-      page({ nodeId: 101, urlPath: '/blog/hello', contentType: 'Acme.Post', template: 'Acme.BlogPostTemplate' }),
+      page({ nodeId: 101, urlPath: '/blog/hello', contentType: 'Acme.Post', template: 'Acme.BlogPostTemplate', forms: ['Subscribe'] }),
+      page({ nodeId: 102, urlPath: '/blog/other', contentType: 'Acme.Post', template: 'Acme.BlogPostTemplate', forms: ['Subscribe', 'Webinar'] }),
     ] }));
     const header = '<header><nav><ul><li><div class="trigger">Platform</div><ul><li><a href="blog/hello/page.html">Hello</a></li><li><a href="https://source.invalid/pricing">Pricing</a></li></ul></li><li><a href="https://source.invalid/demo">Demo</a></li></ul></nav></header>';
     await write('capture/crawl.json', JSON.stringify({ url: 'http://localhost:5000/' }));
@@ -141,6 +155,13 @@ describe('kfb prepare --source ingest', () => {
     assert.match(doc, /## Content without a URL/);
     assert.equal(doc.includes('CMS.User'), false);
     assert.deepEqual(loaded.scope?.languages.detected ?? [], ['de-DE']);
+    // The forms the slice shows, from the database: fields in order, the reCAPTCHA as the captcha, a custom component listed.
+    const forms = briefFormsInventory(loaded)!;
+    assert.deepEqual(forms.forms.map((f) => [f.codeName, f.routeKeys, f.pageCount, f.captcha, f.submitText]), [['Subscribe', ['blog/hello'], 2, 'recaptcha', 'Send']]);
+    assert.deepEqual(forms.forms[0].fields.map((f) => [f.name, f.component, f.unsupported ?? null]), [
+      ['Email', 'Email', null], ['Country', null, "the source's own form component CountrySelector"],
+    ]);
+    assert.ok(result.warnings.some((w) => /1 more form\(s\) are on live pages outside the slice/.test(w)));
   });
 
   it('names archetypes after templates, then page types', () => {

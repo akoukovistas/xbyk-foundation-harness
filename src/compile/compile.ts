@@ -359,6 +359,35 @@ async function formsPhase(ctx: Context, previous: string): Promise<void> {
     '--run', runDir, '--previous', path.join(runDir, 'stages', POC_STAGE_IDS[previous], 'stage-spec.json'), '--out', response,
   ], { logDir: path.join(runDir, 'logs'), logName: 'forms-delta' });
   await assemble(ctx, '07', response, previous);
+  const dropped = await fitFormsDocuments(path.join(runDir, 'stages', POC_STAGE_IDS['07']));
+  if (dropped.length > 0) ctx.log(`    stage 07 documents over the ${MAX_DOC_LINES}-line cap; no longer named: ${dropped.join(', ')}`);
+}
+
+/**
+ * Stage 07 carries every document of stage 06 and adds forms.md, and has no writer to shorten them (stages 03-06 get a
+ * "shorten it" turn). A set over the cap stops naming the largest carried documents until it fits: what they describe
+ * was built by the stages before, which the invariants hold; forms.md is always named. The files stay in content_model/.
+ */
+export async function fitFormsDocuments(stageDir: string, keep: readonly string[] = ['forms.md']): Promise<string[]> {
+  const file = path.join(stageDir, 'stage-spec.json');
+  const spec = await readJson<StageSpec>(file);
+  const sizes = new Map<string, number>();
+  for (const document of spec.contentModelDocs ?? []) {
+    const full = path.join(stageDir, 'build_resources', 'content_model', document);
+    sizes.set(document, isFile(full) ? (await readFile(full, 'utf8')).split(/\r?\n/).length : 0);
+  }
+  let total = [...sizes.values()].reduce((sum, lines) => sum + lines, 0);
+  const dropped: string[] = [];
+  for (const [document, lines] of [...sizes].filter(([d]) => !keep.includes(d)).sort((a, b) => b[1] - a[1])) {
+    if (total <= MAX_DOC_LINES) break;
+    dropped.push(document);
+    total -= lines;
+  }
+  if (dropped.length === 0) return dropped;
+  spec.contentModelDocs = (spec.contentModelDocs ?? []).filter((d) => !dropped.includes(d));
+  spec.notes = [...((spec.notes as string[] | undefined) ?? []), `Built by earlier stages and left out of this stage's document set to fit the ${MAX_DOC_LINES}-line judge budget: ${dropped.join(', ')} (still in content_model/).`];
+  await writeJson(file, sortKeys(spec));
+  return dropped;
 }
 
 async function designGateStages(): Promise<Set<string>> {

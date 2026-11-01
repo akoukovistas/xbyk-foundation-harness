@@ -35,6 +35,15 @@ SELECT DISTINCT u.DocumentID, u.Kind, u.Identifier FROM (
     CROSS APPLY OPENJSON(s.zones) WITH (widgets nvarchar(max) AS JSON) z
     CROSS APPLY OPENJSON(z.widgets) WITH ([type] nvarchar(400) '$.type') w
     WHERE ISJSON(d.DocumentPageBuilderWidgets) = 1
+  UNION ALL
+  -- the form a widget shows: Kentico's Form widget and the widgets built on its properties name it selectedForm
+  SELECT d.DocumentID, 'form', JSON_VALUE(v.[value], '$.properties.selectedForm') FROM CMS_Document d
+    CROSS APPLY OPENJSON(d.DocumentPageBuilderWidgets, '$.editableAreas') WITH (sections nvarchar(max) AS JSON) a
+    CROSS APPLY OPENJSON(a.sections) WITH (zones nvarchar(max) AS JSON) s
+    CROSS APPLY OPENJSON(s.zones) WITH (widgets nvarchar(max) AS JSON) z
+    CROSS APPLY OPENJSON(z.widgets) WITH (variants nvarchar(max) AS JSON) w
+    CROSS APPLY OPENJSON(w.variants) v
+    WHERE ISJSON(d.DocumentPageBuilderWidgets) = 1
 ) u WHERE u.Identifier IS NOT NULL`;
 
 /** `about-us/team` or `/about-us/team` -> `/about-us/team`; the home page's empty path -> `/`. */
@@ -61,10 +70,10 @@ export async function readKenticoPages(target: SqlTarget, database: string, quer
     return value;
   };
   const homePath = text(homes.find((h) => h.SiteID !== null && h.SiteID !== undefined && text(h.KeyValue))?.KeyValue ?? homes.find((h) => text(h.KeyValue))?.KeyValue).toLowerCase();
-  const byDocument = new Map<number, { widgets: string[]; sections: string[] }>();
+  const byDocument = new Map<number, { widgets: string[]; sections: string[]; forms: string[] }>();
   for (const row of components) {
-    const entry = byDocument.get(Number(row.DocumentID)) ?? { widgets: [], sections: [] };
-    (text(row.Kind) === 'widget' ? entry.widgets : entry.sections).push(text(row.Identifier));
+    const entry = byDocument.get(Number(row.DocumentID)) ?? { widgets: [], sections: [], forms: [] };
+    (text(row.Kind) === 'widget' ? entry.widgets : text(row.Kind) === 'form' ? entry.forms : entry.sections).push(text(row.Identifier));
     byDocument.set(Number(row.DocumentID), entry);
   }
   return rows.map((row): SourcePage => {
@@ -86,6 +95,7 @@ export async function readKenticoPages(target: SqlTarget, database: string, quer
       template: text(row.Template) || null,
       widgets: [...new Set(parts?.widgets ?? [])].sort(),
       sections: [...new Set(parts?.sections ?? [])].sort(),
+      ...(parts?.forms.length ? { forms: [...new Set(parts.forms)].sort() } : {}),
     };
   });
 }
