@@ -188,6 +188,33 @@ export interface UrlEntry {
   alternative: number;
 }
 
+/**
+ * A page of the source that has a URL (one per culture), as its CMS holds it. The page list is written beside the
+ * inventory (inventory/pages.json): it is the site map a crawl would have had to discover.
+ */
+export interface SourcePage {
+  /** Stable within the source: `<node>:<culture>` for Kentico. */
+  id: string;
+  nodeId: number;
+  parentNodeId: number | null;
+  /** Where the page sits in the content tree (KX: NodeAliasPath). */
+  treePath: string;
+  level: number;
+  order: number | null;
+  contentType: string;
+  culture: string;
+  name: string;
+  /** The URL path the site serves it at, with a leading slash ('/' for home). */
+  urlPath: string;
+  inMenu: boolean;
+  published: boolean;
+  /** Only signed-in visitors may see it (KX: IsSecuredNode); not a design reference. */
+  secured: boolean;
+  template: string | null;
+  widgets: string[];
+  sections: string[];
+}
+
 export interface InventoryFinding {
   severity: 'info' | 'warning';
   message: string;
