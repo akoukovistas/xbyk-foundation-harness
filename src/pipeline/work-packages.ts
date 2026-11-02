@@ -89,7 +89,12 @@ export async function newContinuationPrompt(evidencePath: string, sessionKey: st
     ? 'Your previous session on this work package reached its time window and was stopped, not because anything was wrong. '
       + 'Everything you wrote is still in the workspace. Re-read its state (git status, your docs, the running site) and finish '
       + 'the remaining work of the brief below without redoing what is done. This is a fresh time window; verification is the finish line.'
-    : reason === 'interrupted'
+    : reason === 'idle-timeout'
+      ? 'Your previous session on this work package went silent and was stopped (the build machine may have slept or lost its '
+        + 'connection), not because anything was wrong. Everything you wrote is still in the workspace, and any content you created is '
+        + 'still in the database: check before creating anything again. Re-read its state (git status, your docs, the running site) and '
+        + 'finish the remaining work of the brief below without redoing what is done. Verification is the finish line.'
+      : reason === 'interrupted'
       ? 'Your previous session on this work package was cut off when the build machine stopped, not because anything was wrong. '
         + 'Everything you wrote is still in the workspace, and any content you created is still in the database: check before creating '
         + 'anything again. Re-read its state (git status, your docs, the running site) and finish the remaining work of the brief below '
@@ -111,8 +116,10 @@ export async function resolveLostResume(record: BuilderRecord): Promise<BuilderR
   return record;
 }
 
-// A timeout is resumable too: the session's work is in the workspace, and a fresh window finishes it.
-const RETRYABLE = ['rate-limit', 'api-error', 'timeout', 'resume-lost'];
+// A timeout is resumable too: the session's work is in the workspace, and a fresh window finishes it. So is a session
+// that went silent: under Windows Modern Standby the harness keeps polling (throttled, so no sleep gap shows) while the
+// session loses its network, and on wake the idle deadline has passed (Kentico/xbyk-foundation-poc#14, Countysite 02.2/02.3).
+const RETRYABLE = ['rate-limit', 'api-error', 'timeout', 'idle-timeout', 'resume-lost'];
 
 export interface GroupOptions {
   stage: PlannedStage;
@@ -182,7 +189,7 @@ export async function runWorkPackageGroup(ctx: PipelineContext, sessions: readon
     while (RETRYABLE.includes(record.terminalStateClass) && retries < ctx.rateLimitRetries) {
       retries++;
       const reason = record.terminalStateClass;
-      const backoffMinutes = reason === 'timeout' || reason === 'resume-lost' ? 0 : retryWaitMinutes(ctx, attempt, record.rateLimitResetsAtUnix);
+      const backoffMinutes = reason === 'timeout' || reason === 'idle-timeout' || reason === 'resume-lost' ? 0 : retryWaitMinutes(ctx, attempt, record.rateLimitResetsAtUnix);
       // A conversation the CLI cannot find is not worth asking for twice; the next attempt starts fresh.
       const sessionId = reason === 'resume-lost' ? '' : (record.sessionId ?? '');
       ctx.log.warn(`Work package ${entry.session.sessionKey} ended with ${reason}; waiting ${backoffMinutes} min, then retry ${retries} of ${ctx.rateLimitRetries}${sessionId ? ` (resuming session ${sessionId})` : ''}.`);
@@ -296,7 +303,7 @@ export async function planWorkPackages(
         plan.kept.push(keptRecord(key, lastEnd));
         continue;
       }
-      if (lastEnd && ['timeout', 'rate-limit', 'api-error', 'unknown', 'resume-lost'].includes(lastEnd.terminalStateClass)) {
+      if (lastEnd && ['timeout', 'idle-timeout', 'rate-limit', 'api-error', 'unknown', 'resume-lost'].includes(lastEnd.terminalStateClass)) {
         // A session the CLI could not find, or an end nobody classified, is not worth asking for again: start fresh.
         const continueSession = ['unknown', 'resume-lost'].includes(lastEnd.terminalStateClass) ? '' : lastEnd.sessionId;
         plan.resumeState.set(key, { sessionId: continueSession, attempt: lastEnd.attempt, reason: lastEnd.terminalStateClass });
