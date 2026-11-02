@@ -174,6 +174,7 @@ export async function runWorkPackageGroup(ctx: PipelineContext, sessions: readon
   for (const entry of started) {
     let attempt = entry.attempt;
     let retries = 0;
+    let earlierAttemptsCostUsd = 0;
     let record = await entry.run;
     ctx.spent.usd += record.totalCostUsd ?? 0;
     record = await resolveLostResume(record);
@@ -193,11 +194,13 @@ export async function runWorkPackageGroup(ctx: PipelineContext, sessions: readon
       await ctx.sleep(ctx.dryRun ? 1000 : backoffMinutes * 60_000);
       attempt++;
       const retryPrompt = await newContinuationPrompt(options.evidencePath, entry.session.sessionKey, attempt, reason);
+      earlierAttemptsCostUsd += record.totalCostUsd ?? 0;
       record = await build(entry.session, retryPrompt, attempt, sessionId);
       ctx.spent.usd += record.totalCostUsd ?? 0;
       record = await resolveLostResume(record);
     }
-    records.push(record);
+    // The stage's cost counts every attempt, not only the one that finished (Kentico/xbyk-foundation-poc#9 item 4).
+    records.push(earlierAttemptsCostUsd > 0 ? { ...record, earlierAttemptsCostUsd } : record);
   }
   return records;
 }

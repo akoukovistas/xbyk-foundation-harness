@@ -49,6 +49,8 @@ export interface BuilderRecord {
   permissionDenials?: string[];
   rateLimitEvents?: number;
   rateLimitResetsAtUnix?: number;
+  /** What the attempts before this one spent (retries of the same session key); only set when there were any. */
+  earlierAttemptsCostUsd?: number;
   /** Seconds the machine was asleep during the session; only present when it was. */
   suspendedSeconds?: number;
   resultText: string;

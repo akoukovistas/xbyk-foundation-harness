@@ -100,6 +100,17 @@ describe('runGate with a node gate (Invoke-StageGate.ps1)', () => {
     assert.match(result.findings[0].evidence, /^The gate script exited 2 without a usable result\. [\s\S]*about to fail/);
   });
 
+  it('does not judge a gate that exits 1 without a result on an earlier pass\'s file (POC #9 item 6, D-29)', async () => {
+    await writeFile(path.join(sandbox, 'gates', 'quitter.mjs'), 'process.exit(1);\n');
+    await mkdir(path.join(sandbox, 'out'), { recursive: true });
+    const stale = newGateResult({ gate: 'quitter', stageId: '02-brochure_site', startedAt: roundTripTimestamp(), command: 'earlier pass', logPath: 'earlier.log', findings: [] });
+    await writeFile(path.join(sandbox, 'out', 'gate-quitter-false.json'), JSON.stringify(stale));
+    const result = await nodeGate('quitter');
+    assert.equal(result.passed, false);
+    assert.equal(result.findings[0].requirement, 'gate quitter executable');
+    assert.match(result.findings[0].evidence, /^The gate script exited 1 without a usable result/);
+  });
+
   it('records a gate whose script does not exist as passed with a minor finding', async () => {
     const result = await nodeGate('unwritten', false, 'gates/unwritten.mjs');
     assert.equal(result.passed, true);

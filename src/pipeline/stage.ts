@@ -22,7 +22,7 @@ import type { GateResult } from './contracts.ts';
 import { copyGateLogToWorkspace, getBlockerFindings, getFixPrompt, getRevisionPrompt, hasStartedFix } from './fix.ts';
 import { gateBlockerCount, gateFindings, gatePassed } from './gate-result.ts';
 import { gateSkipped, runGateSet, splitGateOrder } from './gates.ts';
-import { mergeJudgeVerdicts, runJudge, toJudgeSummary, type JudgeRecord } from './judge.ts';
+import { getCriteriaHash, mergeJudgeVerdicts, runJudge, toJudgeSummary, type JudgeRecord } from './judge.ts';
 import { roundHalfEven } from './numbers.ts';
 import { getWorkPackageSessions, nextGroup, planWorkPackages, retryWaitMinutes, runWorkPackageGroup, type WorkPackageSession } from './work-packages.ts';
 
@@ -244,6 +244,12 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
   }
 
   // ----------------------------------------------------------- work packages ---
+  // The grading criteria as they are before any builder runs. build_resources is linked into the workspace, so a
+  // builder can reach them; every judge of this stage re-verifies them against this record (the POC never passed it,
+  // and each judge rewrote it: Kentico/xbyk-foundation-poc#9 item 3, D-29). Added files are allowed, changed or
+  // removed ones stop the run.
+  const criteriaHashPath = path.join(evidencePath, 'criteria-hash.json');
+  await writeJsonFile(criteriaHashPath, await getCriteriaHash(stageInputPath));
   const plan = await planWorkPackages(ctx, stage, stageId, sessions, isResumeEntry ? point : null);
   const workPackageRecords: BuilderRecord[] = [...plan.kept];
   const completed = new Set(plan.completedPackages);
@@ -311,7 +317,7 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
         judgeResults.push(await runJudge(ctx, {
           stageId, specPath, stageInputPath, evidencePath, kind,
           model: stage.judge.model, effort: stage.judge.effort, maxBudgetUsd: stage.judge.budgetUsd, timeoutMinutes: stage.judge.timeoutMinutes,
-          attempt: attemptNumber, previousTag: options.previousTag,
+          attempt: attemptNumber, previousTag: options.previousTag, criteriaHashPath,
         }));
       }
       for (const judge of judgeResults) ctx.spent.usd += Number(judge.costUsd ?? 0);
@@ -427,6 +433,8 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
   }
 
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  // Every attempt of a package, retries included (D-29).
+  const allAttemptsCost = (r: BuilderRecord) => Number(r.totalCostUsd ?? 0) + Number(r.earlierAttemptsCostUsd ?? 0);
   const stageRecord: StageRecord = {
     id: stageId,
     outcome: stageOutcome,
@@ -436,7 +444,7 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
       outcome: record(r, 'outcome'),
       terminalStateClass: record(r, 'terminalStateClass'),
       seconds: record(r, 'wallClockSeconds'),
-      costUsd: record(r, 'totalCostUsd'),
+      costUsd: r.earlierAttemptsCostUsd ? roundHalfEven(allAttemptsCost(r), 4) : record(r, 'totalCostUsd'),
       usage: record(r, 'usage'),
     })),
     gateResults: gateResults.filter(Boolean).map((g) => ({
@@ -453,7 +461,7 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
     fixAttempts,
     builderSeconds: roundHalfEven(sum(workPackageRecords.map((r) => Number(r.wallClockSeconds ?? 0))), 1),
     stageSeconds: roundHalfEven((performance.now() - started) / 1000, 1),
-    costUsd: roundHalfEven(sum(workPackageRecords.map((r) => Number(r.totalCostUsd ?? 0))), 4),
+    costUsd: roundHalfEven(sum(workPackageRecords.map(allAttemptsCost)), 4),
     commit,
     tag,
     evidencePath,
