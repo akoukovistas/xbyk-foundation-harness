@@ -13,6 +13,7 @@ appsettings.Production.json
 ## timing ledger, feedback log, scratch. Finished reports are mirrored into
 ## docs/ so the evidence is versioned without the secrets.
 claude-local-artifacts/
+.playwright-mcp/
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Xperience by Kentico

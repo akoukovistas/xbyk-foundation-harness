@@ -65,7 +65,7 @@ public static class SiteAccess
 
     private static bool IsAuthorized(HttpRequest request, byte[] expected)
     {
-        string header = request.Headers.Authorization;
+        string? header = request.Headers.Authorization;
         if (header is null || !header.StartsWith("Basic ", StringComparison.OrdinalIgnoreCase))
         {
             return false;

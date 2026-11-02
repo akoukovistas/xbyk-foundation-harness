@@ -2,7 +2,12 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <NoWarn>$(NoWarn);NU1507</NoWarn>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+  <ItemGroup Label="Security pins (transitive packages with an advisory on the version the platform resolves)">
+    <!-- Xperience 31.10 resolves 10.0.0: GHSA-846f-f764-76mx (high), GHSA-2fmv-rv2c-59x7 (moderate). -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+  </ItemGroup>
   <ItemGroup Label="Xperience by Kentico">
     <PackageVersion Include="kentico.xperience.admin" Version="{{XPERIENCE_VERSION}}" />
     <PackageVersion Include="kentico.xperience.azurestorage" Version="{{XPERIENCE_VERSION}}" />

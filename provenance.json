@@ -50,8 +50,11 @@
     "agent-resources/project/Directory.Packages.props.template": {
       "source": "poc",
       "from": "agent-resources/project/Directory.Packages.props.template",
-      "sha256": "8ca11a3b74ba154bd13a643ace1fe3ba1d5134595d51fa0a0c6ba47746e5b716",
-      "pinned": true
+      "sha256": "60fdcb18c0a7f0c2595a4779034029c735a40d68a4a9106e7147c1c013d6e6ae",
+      "pinned": true,
+      "edits": [
+        "Pin System.Security.Cryptography.Pkcs 10.0.14 transitively: Xperience 31.10 resolves 10.0.0 (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7)"
+      ]
     },
     "agent-resources/project/gitattributes.template": {
       "source": "poc",
@@ -62,8 +65,11 @@
     "agent-resources/project/gitignore.template": {
       "source": "poc",
       "from": "agent-resources/project/gitignore.template",
-      "sha256": "7294da55294823d965cd5666a7ac7c847bce00ebb89a91bb2e2fcad0e790f1e6",
-      "pinned": true
+      "sha256": "91d218c095ad886616d98eb3cf575a79c63bd6805d65007f2c234e06947becb0",
+      "pinned": true,
+      "edits": [
+        "POC b26c4a9/acc30b4: .playwright-mcp ignored; gates undo form submissions"
+      ]
     },
     "agent-resources/project/launchSettings.json.template": {
       "source": "poc",
@@ -113,8 +119,11 @@
     "agent-resources/project/SiteAccess.cs.template": {
       "source": "poc",
       "from": "agent-resources/project/SiteAccess.cs.template",
-      "sha256": "51aa32481ea10b86264ac2cbc08b62ee993035ab23310f76ae3698f92f3875e3",
-      "pinned": true
+      "sha256": "07bd9f92797541fc1524b97687d6988802c024e984964081fdf7d7accc4f7c2b",
+      "pinned": true,
+      "edits": [
+        "Authorization header is nullable (CS8600)"
+      ]
     },
     "agent-resources/project/solution.slnx.template": {
       "source": "poc",
@@ -2085,10 +2094,11 @@
     "packs/kentico.forms/reference/forms-pattern.md": {
       "source": "poc",
       "from": "stages/07-forms/reference/forms-pattern.md",
-      "sha256": "72e4e6a7a59d0ea481fb90628a1913870e119aa881929de7523d6498336d0b00",
+      "sha256": "fc63d9facf5ab17f92bc97d6ae4cd1c187f4f32ee10aea73d9358a5d99859c08",
       "pinned": true,
       "edits": [
-        "POC e30db6e, verbatim"
+        "POC e30db6e, verbatim",
+        "POC b26c4a9/acc30b4: .playwright-mcp ignored; gates undo form submissions"
       ]
     },
     "packs/kentico.forms/requirements.md.tmpl": {
