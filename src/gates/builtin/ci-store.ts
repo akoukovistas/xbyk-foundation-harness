@@ -50,8 +50,21 @@ export const run: RunBuiltinGate = async (context) => {
     logFile: `${logPath}.gitstatus.log`,
     timeoutMs: 5 * 60_000,
   });
-  if (status.stdout.trim()) {
-    const changed = status.stdout.split(/\r?\n/).filter((line) => line.trim()).slice(0, 20);
+  let lines = status.stdout.split(/\r?\n/).filter((line) => line.trim());
+  // A form's submission counter moves whenever a gate or judge submits it (kentico 07: seven forms, FormItems 0 -> 1,
+  // and both fixes spent on "clean form counters"). It is runtime data, so the committed value is kept.
+  const volatile: string[] = [];
+  for (const line of lines.filter((l) => l.startsWith(' M'))) {
+    const file = line.slice(3).trim();
+    const diff = await runNative('git', ['diff', '-U0', '--', file], { cwd: workspacePath, logFile: `${logPath}.gitdiff.log`, timeoutMs: 60_000 });
+    if (onlyVolatileChanges(diff.stdout)) volatile.push(file);
+  }
+  if (volatile.length > 0) {
+    await runNative('git', ['checkout', '--', ...volatile], { cwd: workspacePath, logFile: `${logPath}.gitdiff.log`, timeoutMs: 60_000 });
+    lines = lines.filter((line) => !volatile.includes(line.slice(3).trim()));
+  }
+  if (lines.length > 0) {
+    const changed = lines.slice(0, 20);
     findings.push(newGateFinding(
       requirement,
       'blocker',
@@ -61,3 +74,12 @@ export const run: RunBuiltinGate = async (context) => {
   }
   return finishGate(context, newGateResult({ gate: 'ci-store', stageId, startedAt, command: store.command, logPath, findings }));
 };
+
+// Serialized fields that count runtime activity rather than describe content.
+const VOLATILE_LINE = /^\s*<FormItems>\d+<\/FormItems>\s*$/;
+
+/** True when a `git diff -U0` changes only volatile counter lines, so the file still holds the committed content. */
+export function onlyVolatileChanges(diff: string): boolean {
+  const changes = diff.split(/\r?\n/).filter((line) => /^[+-]/.test(line) && !/^(\+\+\+|---) /.test(line));
+  return changes.length > 0 && changes.every((line) => VOLATILE_LINE.test(line.slice(1)));
+}

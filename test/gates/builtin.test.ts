@@ -13,7 +13,7 @@ import { newTcpPortReservation, clearTcpPortReservation } from '../../src/platfo
 import { run as a11y } from '../../src/gates/builtin/a11y.ts';
 import { bootGateTiming, run as boot } from '../../src/gates/builtin/boot.ts';
 import { run as build } from '../../src/gates/builtin/build.ts';
-import { run as ciStore } from '../../src/gates/builtin/ci-store.ts';
+import { onlyVolatileChanges, run as ciStore } from '../../src/gates/builtin/ci-store.ts';
 import { getTestFailureText } from '../../src/gates/builtin/common.ts';
 import { run as e2e } from '../../src/gates/builtin/e2e.ts';
 import { BUILTIN_GATES } from '../../src/gates/builtin/index.ts';
@@ -187,6 +187,31 @@ test('ci-store: a committed, unchanged repository passes', async () => {
   const result = await ciStore(ws.context('ci-store'));
   assert.equal(result.passed, true);
   assert.deepEqual(result.findings, []);
+});
+
+test('ci-store: a form whose submission counter moved keeps the committed file; a real change still blocks', async () => {
+  const ws = await newWorkspace();
+  const form = (items: number, name = 'Contact') => `<cms.form>\n  <FormDisplayName>${name}</FormDisplayName>\n  <FormItems>${items}</FormItems>\n</cms.form>\n`;
+  fake.set('dotnet', [{ match: '--kxp-ci-store', files: { 'App_Data/CIRepository/@global/cms.form/contact.xml': form(0) } }]);
+  await ciStore(ws.context('ci-store'));
+  spawnSync('git', ['add', '-A'], { cwd: ws.path });
+  spawnSync('git', ['commit', '-q', '-m', 'content'], { cwd: ws.path });
+
+  fake.set('dotnet', [{ match: '--kxp-ci-store', files: { 'App_Data/CIRepository/@global/cms.form/contact.xml': form(3) } }]);
+  const counted = await ciStore(ws.context('ci-store'));
+  assert.deepEqual(counted.findings, []);
+  assert.equal(readFileSync(path.join(ws.path, 'Demo.Web', 'App_Data', 'CIRepository', '@global', 'cms.form', 'contact.xml'), 'utf8').replace(/\r\n/g, '\n'), form(0));
+
+  fake.set('dotnet', [{ match: '--kxp-ci-store', files: { 'App_Data/CIRepository/@global/cms.form/contact.xml': form(3, 'Contact us') } }]);
+  const renamed = await ciStore(ws.context('ci-store'));
+  assert.match(renamed.findings[0].evidence, /cms\.form\/contact\.xml/);
+});
+
+test('onlyVolatileChanges accepts a counter-only diff and nothing else', () => {
+  const header = 'diff --git a/x.xml b/x.xml\nindex 1..2 100644\n--- a/x.xml\n+++ b/x.xml\n@@ -3 +3 @@\n';
+  assert.equal(onlyVolatileChanges(`${header}-  <FormItems>0</FormItems>\n+  <FormItems>1</FormItems>\n`), true);
+  assert.equal(onlyVolatileChanges(`${header}-  <FormDisplayName>A</FormDisplayName>\n+  <FormDisplayName>B</FormDisplayName>\n`), false);
+  assert.equal(onlyVolatileChanges(''), false);
 });
 
 test('ci-store: a failing store, a missing repository and a missing project path each block', async () => {
