@@ -19,7 +19,7 @@ import { prepareBrief } from '../../src/brief/prepare-poc-run.ts';
 import { makeDemoRun, quiet, readJsonFile, tempDir } from '../brief/helpers.ts';
 import { DEMO_SAMPLES, makeDemoBrief, POC_DEMO_GOLDEN } from './helpers.ts';
 
-const STAGES = ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization', '07-forms'];
+const STAGES = ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization', '07-forms', '08-migration'];
 
 async function stageSpec(brief: string, stageId: string): Promise<StageSpec> {
   return readJsonFile<StageSpec>(path.join(brief, 'compiled', 'stages', stageId, 'stage-spec.json'));
@@ -86,6 +86,8 @@ test('golden: a decomposed demo brief compiles in a dry run into stage folders t
   }
   assert.equal((await stageSpec(brief, '03-localization')).enabled, false);
   assert.equal((await stageSpec(brief, '04-multi_channel')).disabledReason, 'the owner decided there is no second channel');
+  // Not an ingest: nothing to migrate beyond the designed pages.
+  assert.equal((await stageSpec(brief, '08-migration')).disabledReason, 'The migration covers the designed pages only (no-ingest-source).');
   assert.deepEqual(record.stages.filter((s) => s.enabled).map((s) => s.stageId), ['02-brochure_site', '05-integrations', '06-admin_localization']);
 
   // The copy keeps its original file names; the supplied conventions travel to where step 01 copies them from.

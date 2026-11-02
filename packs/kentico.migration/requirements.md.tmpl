@@ -1,0 +1,28 @@
+# Stage {{STAGE_NUMBER}} acceptance — {{BRAND}} migration
+
+Every item below is graded exactly once, by whoever the tag in brackets names: a deterministic gate id,
+`judge` (a read-only file judge) or `runtime-judge` (a read-only browser judge). A `blocker` item that
+is unmet fails the stage; a `minor` item is recorded and does not.
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}
+
+## What the deterministic gates assert about this stage
+
+- The `migration` gate starts the site and runs `node tools/migrate/run.mjs --all` itself, with no other argument,
+  then reads `.harness/migration/ledger.json`. Every record in `build_resources/migration/MIGRATION.json` that is not
+  designed and not a redirect must be `migrated` there; a `failed` record is a blocker with its error. The last line
+  run.mjs prints is a JSON summary (`created`, `updated`, `unchanged`, `failed`).
+- It runs `run.mjs --all` a second time and requires `created` and `updated` to be 0: the migration is idempotent.
+- It requests each source redirect path and requires a redirect to the target the spec lists.
+- It fetches every route and reads every `href` and `src`: a link or image on a source host for a page or file this
+  build serves is a blocker, and so is a link to a path of this site that answers 404.
+- It reads the page tree from the database and requires each migrated page under its spec parent.
+- `ci-store` serializes the database with the site stopped and requires a clean CI repository afterwards.
+- `smoke` requests every route, designed and migrated: 200, the route's own title (two routes may share a title only
+  when the spec gives both that title, as the source did), the language and a canonical link, no placeholder text,
+  and a sitemap with exactly the routes marked `inSitemap`.
+- `e2e`, `a11y`, `design` and `chrome` run as in earlier stages; the designed pages must not regress.

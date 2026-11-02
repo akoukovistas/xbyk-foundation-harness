@@ -11,6 +11,10 @@ import path from 'node:path';
 
 import { captureSite } from '../../ingest/capture.ts';
 import type { SourceInventory, SourcePage } from '../../ingest/inventory.ts';
+import { readKenticoPageData } from '../../ingest/platforms/kentico/records.ts';
+import { writeMigrationRecords } from '../../ingest/records.ts';
+import type { Slice } from '../../ingest/slice.ts';
+import { resolveSqlTarget } from '../../platform/sql/index.ts';
 import { runSource, runtimeFile, stopSource, type RuntimeRecord } from '../../ingest/runtime/run.ts';
 import { scanSource, type ScanResult } from '../../ingest/scan.ts';
 
@@ -20,6 +24,7 @@ export const INGEST_USAGE = `Usage:
                     [--work-dir <dir>] [--port <n>] [--repair-attempts <n>] [--repair-budget-usd <n>] [--skip-frontend]
                     [--dry-run] [--json]
   kfb ingest capture --out <ingestDir> [--max-pages <n>] [--json]
+  kfb ingest records --out <ingestDir> [--json]
   kfb ingest stop   --out <ingestDir> [--json]
 
 scan  Reads an existing project - its code and its database (restored on a SQL Server you can reach) - into a source
@@ -35,6 +40,10 @@ run   Runs the source site locally so its pages can be captured: a working copy 
 capture  Renders the slice of the running site (\`run\`) the build covers page by page: the fewest live pages that show
       every page template, widget, section and page type, plus the pages the home page's navigation links to and their
       ancestors (inventory/slice.json). Writes <out>/capture/ in the crawl format kfb prepare --source ingest:<out> reads.
+records  Writes what the migration stage brings over for every live page, not only the slice: <out>/migration/
+      MIGRATION.json, one record per page (tree, URL, page type, rendered title, the page type's own fields, the Page
+      Builder content and template) and the source code of the components the pages use. Needs the running site
+      (\`run\`) and the database it reads.
 stop  Stops the site \`run\` started and puts back the database settings it changed.
 
   --source   The project's root folder (a solution, a WordPress install, ...)
@@ -56,8 +65,9 @@ Exit codes: 0 ok (scan: the gates passed; run: the site answers), 1 not, 2 usage
 
 interface IngestOutput {
   schemaVersion: 1;
-  kind: 'kfb-ingest' | 'kfb-ingest-run' | 'kfb-ingest-capture' | 'kfb-ingest-stop';
+  kind: 'kfb-ingest' | 'kfb-ingest-run' | 'kfb-ingest-capture' | 'kfb-ingest-records' | 'kfb-ingest-stop';
   capture?: { dir: string; pages: number; captured: number; assets: number; failures: number };
+  records?: { dir: string; live: number; designed: number; toMigrate: number; notRendered: number };
   exitCode: 0 | 1 | 2;
   error: string | null;
   out?: string;
@@ -69,13 +79,13 @@ interface IngestOutput {
   runtime?: RuntimeRecord;
 }
 
-const SUBCOMMANDS = ['scan', 'run', 'capture', 'stop'] as const;
+const SUBCOMMANDS = ['scan', 'run', 'capture', 'records', 'stop'] as const;
 type Subcommand = (typeof SUBCOMMANDS)[number];
 
 export async function ingestCommand(argv: string[]): Promise<number> {
   const sub: Subcommand = (SUBCOMMANDS as readonly string[]).includes(argv[0]) ? (argv[0] as Subcommand) : 'scan';
   const args = sub === 'scan' && argv[0] !== 'scan' ? argv : argv.slice(1);
-  const kind = sub === 'scan' ? 'kfb-ingest' : sub === 'run' ? 'kfb-ingest-run' : sub === 'capture' ? 'kfb-ingest-capture' : 'kfb-ingest-stop';
+  const kind = sub === 'scan' ? 'kfb-ingest' : sub === 'run' ? 'kfb-ingest-run' : sub === 'capture' ? 'kfb-ingest-capture' : sub === 'records' ? 'kfb-ingest-records' : 'kfb-ingest-stop';
   let json = args.includes('--json');
   const emit = (output: IngestOutput): number => {
     if (json) console.log(JSON.stringify(output, null, 2));
@@ -122,6 +132,29 @@ export async function ingestCommand(argv: string[]): Promise<number> {
       return emit({
         schemaVersion: 1, kind, exitCode: result.failures.length === 0 ? 0 : 1, error: result.failures.length ? `${result.failures.length} page(s) failed to render` : null,
         capture: { dir: result.dir, pages: result.slice.pages.length, captured: result.captured, assets: result.assets, failures: result.failures.length },
+      });
+    }
+    if (sub === 'records') {
+      const runtime = existsSync(runtimeFile(values.out)) ? (JSON.parse(await readFile(runtimeFile(values.out), 'utf8')) as RuntimeRecord) : null;
+      if (!runtime || runtime.state !== 'running' || !runtime.url || !runtime.database) return fail(1, 'no running site with its database: start it with kfb ingest run first');
+      const pagesFile = path.join(values.out, 'inventory', 'pages.json');
+      if (!existsSync(pagesFile)) return fail(1, 'no page list: scan the source with its database first (kfb ingest scan --sql-server --database)');
+      const pages = (JSON.parse(await readFile(pagesFile, 'utf8')) as { pages: SourcePage[] }).pages;
+      const inventory = JSON.parse(await readFile(path.join(values.out, 'inventory', 'source-inventory.json'), 'utf8')) as SourceInventory;
+      if (inventory.source.platform !== 'kx13') return fail(1, `records: no adapter for ${inventory.source.platform} yet (Kentico Xperience 13 so far)`);
+      const culture = inventory.sites[0]?.defaultCulture ?? pages[0]?.culture ?? 'en-US';
+      const sliceFile = path.join(values.out, 'inventory', 'slice.json');
+      const slice = existsSync(sliceFile) ? (JSON.parse(await readFile(sliceFile, 'utf8')) as Slice) : null;
+      const live = pages.filter((page) => page.published && !page.secured && page.culture === culture);
+      log(`Reading ${live.length} live page(s) from ${runtime.database.name}`);
+      const data = await readKenticoPageData(resolveSqlTarget(runtime.database.server), runtime.database.name, live);
+      const index = await writeMigrationRecords({ out: values.out, inventory, pages, culture, slice, data, url: runtime.url, log });
+      const notRendered = index.records.filter((record) => record.sourceStatus !== 200).length;
+      const dir = path.join(values.out, 'migration');
+      if (!json) log(`Wrote ${index.records.length} record(s) into ${dir}: ${index.counts.toMigrate} to migrate, ${index.counts.designed} already designed; ${notRendered} did not answer 200 on the source`);
+      return emit({
+        schemaVersion: 1, kind, exitCode: 0, error: null,
+        records: { dir, live: index.counts.live, designed: index.counts.designed, toMigrate: index.counts.toMigrate, notRendered },
       });
     }
     if (!values.source) return fail(2, 'usage: --source is required');

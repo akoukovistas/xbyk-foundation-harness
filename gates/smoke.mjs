@@ -53,13 +53,14 @@ export function placeholderTokens(html, knownCopy = '') {
 }
 
 /**
- * Every text file under build_resources/content_source and html_design, lower-cased, so the customer's own dotted
- * names pass: copy an ingested site carries ("Lucene.NET") is in the design pages, not always in content_source.
+ * Every text file under build_resources/content_source, html_design and migration (the records of the pages stage 08
+ * brings over), lower-cased, so the customer's own dotted names pass: copy an ingested site carries ("Lucene.NET") is
+ * in the design pages, not always in content_source.
  * Only a design page's visible text counts, so a token in its scripts or attributes cannot excuse a placeholder.
  */
 export async function knownCopyOf(workspace) {
   const texts = [];
-  for (const folder of ['content_source', 'html_design']) {
+  for (const folder of ['content_source', 'html_design', 'migration']) {
     const root = path.join(workspace, 'build_resources', folder);
     if (!(await exists(root))) continue;
     for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
@@ -153,7 +154,7 @@ const checks = [
         const responses = await getAll(rows.map((row) => row.url));
         const titlesByLanguage = new Map();
         for (let i = 0; i < rows.length; i += 1) {
-          const { route, culture, url } = rows[i];
+          const { route, culture, url, variant } = rows[i];
           const response = responses[i];
           const where = `${channel.codeName} ${culture} ${route.routeKey} (${url})`;
           if (response.status !== 200) {
@@ -176,10 +177,13 @@ const checks = [
           const key = `${channel.codeName}|${culture}`;
           const seen = titlesByLanguage.get(key) ?? new Map();
           if (pageTitle) {
-            if (seen.has(pageTitle)) {
-              problems.push(`${where}: <title> "${pageTitle}" is also used by ${seen.get(pageTitle)}`);
-            } else {
-              seen.set(pageTitle, route.routeKey);
+            // Two routes may share a title only when the spec gives both that title: the source site did (a migrated
+            // site's thank-you pages), so the build reproduces it rather than inventing a difference.
+            const other = seen.get(pageTitle);
+            if (other && other.specTitle !== variant.title) {
+              problems.push(`${where}: <title> "${pageTitle}" is also used by ${other.routeKey}`);
+            } else if (!other) {
+              seen.set(pageTitle, { routeKey: route.routeKey, specTitle: variant.title });
             }
           }
           titlesByLanguage.set(key, seen);

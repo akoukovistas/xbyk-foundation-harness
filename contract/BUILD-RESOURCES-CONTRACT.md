@@ -32,6 +32,10 @@ runs/<runId>/                          runId = <utc yyyyMMdd-HHmmss>-<slug>
                                        (capture-chrome.mjs); card images in html_design/assets/menu/; the chrome gate
                                        reads it (second channel: html_design/second-channel/CHROME-REFERENCE.json)
       locations.json                   same objects as stage-spec.locations (stage 05 input)
+      migration/                       stage 08 only (an ingested site): MIGRATION.json (index of every live source
+                                       page), records/<node>-<culture>.json (tree, URL, source type, own fields, Page
+                                       Builder content, template), source-code/ (the components the pages use); written
+                                       by `kfb ingest records`, read by tools/migrate in the workspace
   ingest/                              working dirs: discovery/, design/, content-model/, spec/, journal.jsonl
   evidence/<stageId>/                  harness output: rendered prompt-<wp>.md + requirements.md, stage-spec.resolved.json,
                                        criteria-hash.json, builder-<wp>-<n>.{out.jsonl,err.log,debug.log,result.json},

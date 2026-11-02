@@ -1,0 +1,98 @@
+# {{BRAND}} — stage {{STAGE_NUMBER}}, work package {{WP_ID}} {{WP_NAME}}
+
+Project prefix `{{PREFIX}}`. Channel `{{CHANNEL_CODE}}` on {{CHANNEL_ORIGIN}}; the instance serves {{LANGUAGES}}.
+Stages 02-07 are green and committed: the content model, the widgets and templates, the designed pages, search, the
+admin localization and the forms exist. The source site has **{{spec:migration.pages}} more live pages** than the
+ones designed. This stage brings every one of them over, and you build the tool that does it.
+
+Read `CLAUDE.md` and **`build_resources/content_model/migration.md`** first. Then read the content model documents,
+`docs/page-composition.md` and `docs/content-inventory.md`: they say what the designed pages became.
+
+## Inputs (mounted read-only — never write into them)
+
+- `build_resources/migration/MIGRATION.json` — the index: every live source page with its id, path, source type,
+  title, parent and whether it was designed.
+- `build_resources/migration/records/<node>-<culture>.json` — one source page each: tree, URL, source page type, the
+  type's own fields, the Page Builder content (sections, zones, widgets, their properties) and the template.
+- `build_resources/migration/source-code/` — the source site's component code and views: how each property rendered.
+- `build_resources/content_model` — authoritative for **structure**:
+{{CONTENT_MODEL_DOCS}}
+- `build_resources/html_design` and `build_resources/content_source` — the designed pages, as before.
+
+The migration, as the gates will check it:
+
+```json
+{{spec:migration}}
+```
+
+## The worked examples
+
+The {{spec:migration.designed}} designed pages have a record too (`"designed": true`). For each source page type and
+each source widget, read a designed page's record beside what was built for it (Management API: the page, its
+detail item, its Page Builder content). That pair is the mapping: which widget a source widget became, which item a
+property went into, how a link and an image were carried. Where no designed page used a source widget, read its
+source code and map it onto the content model's closest widget by what it shows.
+
+## What this work package owns
+
+1. **`tools/migrate/`** — a Node 22 ESM tool (`.mjs`, no dependencies beyond what the workspace already has) with
+   `run.mjs` as its entry point:
+   - `node tools/migrate/run.mjs --all` migrates every record that is not designed and not a redirect;
+     `--only <id>[,<id>...]`, `--type <source type>` and `--limit <n>` narrow it, `--probe` runs two records of each
+     source type and the first record using each source widget.
+   - It talks to the site only through the Management API (the endpoint and the bearer token as
+     `tools/Invoke-ManagementApi.ps1` reads them from `.harness/secrets.json`; never print the token).
+   - **Idempotent**: `.harness/migration/ledger.json` maps every source identity (record id, the source item a field
+     points to, each image or file) to what it created, with a status per record (`migrated`, `failed` with the
+     error). A second `--all` creates and changes nothing.
+   - **Two passes**: every page first, parents before children, at its source path under its spec parent and in the
+     source order; then content and Page Builder composition, so a link to any migrated page resolves to a selector.
+   - Assets: every image and file a record uses becomes an asset content item once, downloaded from where the source
+     served it, and is reused by every page that uses it. Upload through the upload directory as the content
+     package did (`docs/content-inventory.md`).
+   - Links: a URL on a source host ({{spec:migration.sourceHosts}}) or a site path becomes a selector to the migrated or
+     designed page; an off-site URL stays a URL.
+   - Redirects: each entry in `migration.redirects` becomes a redirect the site serves (the content model's redirect
+     mechanism, or a code change you make in this package).
+   - One record failing never stops the run: record the error in the ledger and go on. The last line it prints is
+     a JSON summary `{"created":n,"updated":n,"unchanged":n,"failed":n}`.
+2. **Prove it** with `--probe`, then by source type, then `--all`. Open migrated pages beside their source record and
+   fix the mapping, not the page: a page you correct by hand is overwritten by the next run.
+3. **Code changes** a mapping needs (a widget variant, a template option, a redirect handler): only where the model
+   has no place for something every page of a type shows. Build through `pwsh -File tools/Restart-Site.ps1`. The
+   designed pages must render exactly as before.
+4. **The site chrome**: menus and footer links to pages of the source site point at the pages this build now serves,
+   not at a source host.
+5. **`docs/MIGRATION-REPORT.md`**: pages per source type, widgets mapped per source widget, redirects, the pages that
+   did not render on the source, and every value left behind with the reason.
+6. **Tests**: xunit tests for any code you add; the migrator's pure mapping functions tested with `node --test`
+   under `tools/migrate/test/`.
+
+## Rules
+
+1. **Nothing invented, nothing paraphrased.** Copy comes from the record verbatim. A value with no place in the model
+   is listed in the report, not squeezed into a field it does not belong to.
+2. **The content model holds** (`content-model.md` rules): business objects are reusable items, long copy is a
+   Passage, links are selectors, images are assets.
+3. **Never serialize** (`--kxp-ci-store`): the harness does it with the site stopped.
+4. **The rest of the site does not regress.** The invariants below are re-checked.
+
+## Sanctioned commands
+
+{{WORKSPACE_TOOLS}}
+
+- This is a Windows machine and this session has **both** a Bash tool and a PowerShell tool. Run every
+  workspace script through the **Bash** tool as `pwsh -File <script> [-Args]` and the migrator as
+  `node tools/migrate/run.mjs ...`. Use the PowerShell tool only for read-only cmdlets. Never mix the two shells'
+  syntax in one command. Do not prefix a command with `cd`: the working directory is already the workspace root.
+- A full `--all` run takes a while: run it in the foreground with a long timeout, never in the background with a
+  loop waiting on its output.
+- Subagents inherit neither MCP servers nor plugin skills; hand them content, not pointers.
+
+## Acceptance for the whole stage
+
+{{REQUIREMENTS}}
+
+## Invariants carried from earlier stages
+
+{{CARRIED_INVARIANTS}}

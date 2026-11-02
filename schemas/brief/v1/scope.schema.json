@@ -149,6 +149,25 @@
         }
       }
     },
+    "migration": {
+      "type": "object",
+      "required": [
+        "decision"
+      ],
+      "description": "Stage 08: all-live brings over every live page of an ingested site (the default when the sitemap is the ingest's own); designed-only keeps to the pages the brief designs (an owner sitemap, or the owner's choice).",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "all-live",
+            "designed-only"
+          ]
+        },
+        "decidedBy": {
+          "type": "string"
+        }
+      }
+    },
     "confirmations": {
       "type": "array",
       "items": {

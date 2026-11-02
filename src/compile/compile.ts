@@ -30,6 +30,7 @@ import { STAGE_SPEC_SCHEMAS, validateStageSpec, type StageSpec } from '../spec/v
 import { BRIEF_PATHS, briefPath, hashFile, isDirectory, isFile, listFilesRecursive, readJson, writeJson, type LoadedBrief } from '../brief/load.ts';
 import { generatedArchetypes, injectDesignAcceptance, type DesignSeverityChange } from './acceptance.ts';
 import { renderFragments } from './fragments.ts';
+import { MIGRATION_STAGE_ID, migrationScope, writeMigrationStage } from './migration.ts';
 import { MAX_DOC_LINES, POC_SAMPLES, POC_STAGE_IDS, runPocScript, sortKeys } from './poc.ts';
 import { invokeIngestSession, SESSION_DEFAULTS, type AnswerKind, type IngestSessionOptions, type SessionRecord, type SessionSettings } from './session.ts';
 import { writeShim, type ShimResult } from './shim.ts';
@@ -390,6 +391,25 @@ export async function fitFormsDocuments(stageDir: string, keep: readonly string[
   return dropped;
 }
 
+/**
+ * Stage 08 (migration): every live page of an ingested site outside the slice, from the ingest's records
+ * (src/compile/migration.ts). Written from stage 07, after it; no model is asked which pages exist.
+ */
+async function migrationPhase(ctx: Context): Promise<void> {
+  const scope = migrationScope(ctx.brief);
+  ctx.log(`  assemble-08  (migration: ${scope.decision}, ${scope.decidedBy})`);
+  const stagesDir = path.join(ctx.shim.runDir, 'stages');
+  const result = await writeMigrationStage({
+    previousStageDir: path.join(stagesDir, POC_STAGE_IDS['07']), stageDir: path.join(stagesDir, MIGRATION_STAGE_ID), scope, log: ctx.log,
+  });
+  if (!result.enabled) {
+    ctx.log(`    stage 08 disabled: ${result.reason}`);
+    return;
+  }
+  const dropped = await fitFormsDocuments(path.join(stagesDir, MIGRATION_STAGE_ID), ['migration.md']);
+  if (dropped.length > 0) ctx.log(`    stage 08 documents over the ${MAX_DOC_LINES}-line cap; no longer named: ${dropped.join(', ')}`);
+}
+
 async function designGateStages(): Promise<Set<string>> {
   const packs = await loadPackSet();
   return new Set(packs.stages.filter((s) => (s.gates?.order ?? []).includes('design')).map((s) => s.stageId));
@@ -479,12 +499,13 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
       previous = stage;
     }
     await formsPhase(ctx, previous);
+    await migrationPhase(ctx);
 
     log('  design severities');
     const designStages = await designGateStages();
     const generated = generatedArchetypes(brief.archetypes);
     const designSeverities: DesignSeverityChange[] = [];
-    for (const stageId of Object.values(POC_STAGE_IDS)) {
+    for (const stageId of [...Object.values(POC_STAGE_IDS), MIGRATION_STAGE_ID]) {
       const file = path.join(runDir, 'stages', stageId, 'stage-spec.json');
       if (!isFile(file)) continue;
       const spec = await readJson<StageSpec>(file);
@@ -504,7 +525,7 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
     log('  check');
     const failures: string[] = [];
     const stages: CompiledStage[] = [];
-    for (const stageId of Object.values(POC_STAGE_IDS)) {
+    for (const stageId of [...Object.values(POC_STAGE_IDS), MIGRATION_STAGE_ID]) {
       if (!isFile(path.join(runDir, 'stages', stageId, 'stage-spec.json'))) continue;
       const stage = await checkStage(ctx, stageId, failures);
       stages.push(stage);

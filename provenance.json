@@ -1250,11 +1250,12 @@
     "gates/smoke.mjs": {
       "source": "poc",
       "from": "verify/gates/smoke.mjs",
-      "sha256": "0978535e44e7a922c64abc5fe85c257f7657d843e8860b3b3d17a26598296694",
+      "sha256": "fef8a59d872db433fab80c0ce8750fd14f0f3b9d5682cd3d2790abc21802af02",
       "pinned": true,
       "edits": [
         "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
-        "Known copy includes the design pages' visible text, so an ingested site's own dotted names (Lucene.NET) are not reported as placeholders"
+        "Known copy includes the design pages' visible text, so an ingested site's own dotted names (Lucene.NET) are not reported as placeholders",
+        "Stage 08: two routes may share a <title> when the spec gives both that title (a migrated source did); migration records count as known copy"
       ]
     },
     "gates/static.mjs": {
@@ -1944,10 +1945,11 @@
     "gates/test/smoke.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/smoke.test.mjs",
-      "sha256": "165624f94c642019f2fa1b6bd0ee7ffebe4ef6947e4c50e78bb2b4c04c09dbd1",
+      "sha256": "342f5b3a2e679f1cb596cae35bd0c75fa9d729e1bab811725be8bae3e93170d1",
       "pinned": true,
       "edits": [
-        "Covers the design pages as known copy"
+        "Covers the design pages as known copy",
+        "Test for spec-shared titles (D-28)"
       ]
     },
     "gates/test/spec-fixture.test.mjs": {
