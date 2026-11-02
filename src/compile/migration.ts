@@ -203,6 +203,7 @@ export async function writeMigrationStage(options: { previousStageDir: string; s
     decision: options.scope.decision,
     decidedBy: options.scope.decidedBy,
     sourceHosts: index.sourceHosts,
+    sourceSite: index.sourceSite ?? null,
     pages: added,
     designed: keyOf.size - added,
     containers: containers.map((route) => Object.values(route.variants)[0].path),
