@@ -52,14 +52,21 @@ export function placeholderTokens(html, knownCopy = '') {
   return [...hits].slice(0, 12);
 }
 
-/** Every text file under build_resources/content_source, lower-cased, so the customer's own dotted names pass. */
-async function knownCopyOf(workspace) {
-  const root = path.join(workspace, 'build_resources', 'content_source');
-  if (!(await exists(root))) return '';
+/**
+ * Every text file under build_resources/content_source and html_design, lower-cased, so the customer's own dotted
+ * names pass: copy an ingested site carries ("Lucene.NET") is in the design pages, not always in content_source.
+ * Only a design page's visible text counts, so a token in its scripts or attributes cannot excuse a placeholder.
+ */
+export async function knownCopyOf(workspace) {
   const texts = [];
-  for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !/\.(md|html|txt|json)$/i.test(entry.name)) continue;
-    texts.push(await readFile(path.join(entry.parentPath ?? entry.path, entry.name), 'utf8'));
+  for (const folder of ['content_source', 'html_design']) {
+    const root = path.join(workspace, 'build_resources', folder);
+    if (!(await exists(root))) continue;
+    for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !/\.(md|html|txt|json)$/i.test(entry.name)) continue;
+      const text = await readFile(path.join(entry.parentPath ?? entry.path, entry.name), 'utf8');
+      texts.push(folder === 'html_design' && /\.html$/i.test(entry.name) ? visibleText(text) : text);
+    }
   }
   return texts.join('\n').toLowerCase();
 }
