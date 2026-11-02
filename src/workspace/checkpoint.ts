@@ -5,9 +5,10 @@
 // (content that is not serialized does not exist for the next stage), the working tree has nothing left over, and no
 // generated secret reached the commit. The database backup is what makes a poisoned later stage recoverable.
 //
-// The POC threw on a failed checkpoint; this returns outcome 'failed' with the POC's message as failureReason. As in
-// the POC, workspace-info.json (not gitignored) is updated after the commit, so the stage's own record lands in the next
-// stage's commit and the tree reads ` M workspace-info.json` between stages.
+// The POC threw on a failed checkpoint; this returns outcome 'failed' with the POC's message as failureReason. The POC
+// updated workspace-info.json (not gitignored) after the commit, so the stage's own record landed in the next stage's
+// commit and the tree read ` M workspace-info.json` between stages (Kentico/xbyk-foundation-poc#10 item 3). Here the
+// record is written before `git add`, so the green commit holds it, and put back when the checkpoint fails.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -50,7 +51,14 @@ export async function saveStageCheckpointWith(options: CheckpointOptions, hooks:
   const licenseFile = options.licenseFile ?? (psString(info.licenseFile) || undefined);
   const journal = options.journal !== false && Boolean(options.runDir);
   const harnessLog = (name: string) => path.join(workspacePath, '.harness', name);
-  const failed = (failureReason: string): CheckpointResult => ({ outcome: 'failed', commit: null, tag: null, backupPath: null, failureReason, journaled: false });
+  const originalInfo = structuredClone(info);
+  // Set while the stage's record is written but not committed: a failure then puts the previous record back. Once
+  // committed it stays (git tags, not this record, say which stages are green: greenStageNumbers in src/pipeline/run.ts).
+  let uncommittedInfo = false;
+  const failed = async (failureReason: string): Promise<CheckpointResult> => {
+    if (uncommittedInfo) await saveWorkspaceInfo(workspacePath, originalInfo);
+    return { outcome: 'failed', commit: null, tag: null, backupPath: null, failureReason, journaled: false };
+  };
   const git = (args: string[], log: string) => runNative('git', args, { cwd: workspacePath, logFile: harnessLog(log), timeoutMs: 10 * 60_000 });
 
   // 1. The app must not be running while content is serialized.
@@ -64,11 +72,19 @@ export async function saveStageCheckpointWith(options: CheckpointOptions, hooks:
     timeoutMs: 30 * 60_000,
   });
   if (store.exitCode !== 0) {
-    return failed(`--kxp-ci-store failed (exit ${store.exitCode}). See ${store.logPath}. The stage cannot be checkpointed: the next stage would start from stale content.`);
+    return await failed(`--kxp-ci-store failed (exit ${store.exitCode}). See ${store.logPath}. The stage cannot be checkpointed: the next stage would start from stale content.`);
   }
 
+  // The stage's record goes into its own commit.
+  info.stage = stageId;
+  const tags = psArray(info.gitTags).map((value) => psString(value));
+  if (!tags.includes(tag)) tags.push(tag);
+  info.gitTags = tags;
+  await saveWorkspaceInfo(workspacePath, info);
+  uncommittedInfo = true;
+
   const add = await git(['add', '-A'], 'checkpoint-git.log');
-  if (add.exitCode !== 0) return failed(`Command failed with exit code ${add.exitCode}: git add -A in ${workspacePath}`);
+  if (add.exitCode !== 0) return await failed(`Command failed with exit code ${add.exitCode}: git add -A in ${workspacePath}`);
 
   // 3. Nothing generated may carry a secret into history.
   const leaks = await scanStagedDiff(workspacePath, {
@@ -77,23 +93,24 @@ export async function saveStageCheckpointWith(options: CheckpointOptions, hooks:
     managementApiSecret: psString(secret.ManagementApiSecret),
   }, licenseFile);
   if (leaks.length > 0) {
-    return failed(`Refusing to checkpoint ${stageId}: the staged diff carries generated secrets (${leaks.length} occurrence(s): ${leaks.join('; ')}). Remove them and re-run.`);
+    return await failed(`Refusing to checkpoint ${stageId}: the staged diff carries generated secrets (${leaks.length} occurrence(s): ${leaks.join('; ')}). Remove them and re-run.`);
   }
 
   const staged = (await git(['diff', '--cached', '--name-only'], 'checkpoint-git.log')).stdout.trim();
   if (staged) {
     const commit = await git(['commit', '-q', '-m', message], 'checkpoint-git-commit.log');
-    if (commit.exitCode !== 0) return failed(`Command failed with exit code ${commit.exitCode}: git commit in ${workspacePath}`);
+    if (commit.exitCode !== 0) return await failed(`Command failed with exit code ${commit.exitCode}: git commit in ${workspacePath}`);
   } else {
     warn(`Nothing to commit for ${stageId}; tagging the current HEAD.`);
   }
+  uncommittedInfo = false;
 
   // 4. A clean tree is the proof that everything the stage produced is committed.
   const status = (await git(['status', '--porcelain'], 'checkpoint-git.log')).stdout.trim();
-  if (status) return failed(`The working tree is not clean after committing ${stageId}:\n${status}`);
+  if (status) return await failed(`The working tree is not clean after committing ${stageId}:\n${status}`);
 
   const tagged = await git(['tag', '-f', tag], 'checkpoint-git.log');
-  if (tagged.exitCode !== 0) return failed(`Command failed with exit code ${tagged.exitCode}: git tag ${tag} in ${workspacePath}`);
+  if (tagged.exitCode !== 0) return await failed(`Command failed with exit code ${tagged.exitCode}: git tag ${tag} in ${workspacePath}`);
   const commit = (await git(['rev-parse', 'HEAD'], 'checkpoint-git.log')).stdout.trim();
 
   // 5. A database backup is what makes a poisoned later stage recoverable.
@@ -110,12 +127,6 @@ export async function saveStageCheckpointWith(options: CheckpointOptions, hooks:
       backupPath = null;
     }
   }
-
-  info.stage = stageId;
-  const tags = psArray(info.gitTags).map((value) => psString(value));
-  if (!tags.includes(tag)) tags.push(tag);
-  info.gitTags = tags;
-  await saveWorkspaceInfo(workspacePath, info);
 
   const record: CheckpointRecord = { stageId, stageNumber, commit, tag, backupPath, checkpointAt: roundTripTimestamp() };
   if (journal) writeJournalEvent(options.runDir, 'checkpoint', { stageId, data: { ...record } });

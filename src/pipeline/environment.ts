@@ -18,6 +18,7 @@ import { roundTripTimestamp } from '../core/journal.ts';
 import { writeJsonFile } from '../core/json.ts';
 import { runNative } from '../core/proc.ts';
 import { REPO_ROOT } from '../packs/loader.ts';
+import { installedTemplateVersion } from '../platform/dotnet-templates.ts';
 import { findExecutable } from '../platform/exe.ts';
 import type { Logger } from './context.ts';
 import { roundHalfEven } from './numbers.ts';
@@ -166,9 +167,9 @@ export async function testEnvironment(options: PreflightOptions): Promise<Enviro
     }
     const installed = await capture('dotnet', ['new', 'uninstall']);
     const text = `${installed?.stdout ?? ''}\n${installed?.stderr ?? ''}`;
-    const match = /^\s*Kentico\.Xperience\.Templates\s*\r?\n\s*Version:\s*(\S+)/im.exec(text) ?? /Kentico\.Xperience\.Templates::([\w.-]+)/i.exec(text);
-    if (match) {
-      templateVersion = match[1];
+    const listed = installedTemplateVersion(text);
+    if (listed) {
+      templateVersion = listed;
       add('Kentico.Xperience.Templates', templateVersion === options.xperienceVersion ? 'ok' : 'warning', templateVersion,
         `Provisioning installs ${options.xperienceVersion} when it differs.`);
     } else {
