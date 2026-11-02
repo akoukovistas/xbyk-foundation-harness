@@ -51,6 +51,8 @@ export interface MigrationIndex {
   culture: string;
   /** Hosts the source site answered on; a link to one of them is a link into the site, wherever it points. */
   sourceHosts: string[];
+  /** The running source site the records were read from: files it serves itself (KX: ~/getmedia/...) download from it. */
+  sourceSite: string;
   counts: { pages: number; live: number; designed: number; toMigrate: number; unpublished: number; secured: number };
   records: { id: string; file: string; urlPath: string; contentType: string; title: string; parentId: string | null; designed: boolean; sourceStatus: number; inSitemap: boolean | null; redirectTo?: string }[];
   /** Component source files copied for the migration's mapper, relative to source-code/. */
@@ -274,6 +276,7 @@ export async function writeMigrationRecords(options: WriteRecordsOptions): Promi
   const result: MigrationIndex = {
     schemaVersion: 1, kind: 'migration-index', platform: options.inventory.source.platform, culture: options.culture,
     sourceHosts: sourceHostsOf(options.inventory.sites.flatMap((site) => site.domains), options.url),
+    sourceSite: base,
     counts: {
       pages: options.pages.length, live: live.length, designed: index.filter((r) => r.designed).length, toMigrate: index.filter((r) => !r.designed).length,
       unpublished: options.pages.filter((p) => !p.published && p.culture === options.culture).length,

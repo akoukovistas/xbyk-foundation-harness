@@ -48,7 +48,8 @@ source code and map it onto the content model's closest widget by what it shows.
    - **Two passes**: every page first, parents before children, at its source path under its spec parent and in the
      source order; then content and Page Builder composition, so a link to any migrated page resolves to a selector.
    - Assets: every image and file a record uses becomes an asset content item once, downloaded from where the source
-     served it, and is reused by every page that uses it. Upload through the upload directory as the content
+     served it (a file the source serves itself, such as `~/getmedia/...`, from `migration.sourceSite`, the source
+     site running beside this build), and is reused by every page that uses it. Upload through the upload directory as the content
      package did (`docs/content-inventory.md`).
    - Links: a URL on a source host ({{spec:migration.sourceHosts}}) or a site path becomes a selector to the migrated or
      designed page; an off-site URL stays a URL.
