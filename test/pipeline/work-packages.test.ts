@@ -170,3 +170,26 @@ describe('retryWaitMinutes', () => {
     assert.equal(retryWaitMinutes(ctx, 3, Math.floor(Date.now() / 1000) - 60), 30);
   });
 });
+
+describe('a session that went silent (POC #14: Modern Standby)', () => {
+  it('is continued in its own session with a prompt that says it went silent, in the run and on a resume', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'kfb-idle-'));
+    try {
+      await writeFile(path.join(dir, 'prompt-02.2.md'), '# Brief\n', 'utf8');
+      const prompt = await readFile(await newContinuationPrompt(dir, '02.2', 2, 'idle-timeout'), 'utf8');
+      assert.match(prompt, /^Your previous session on this work package went silent and was stopped \(the build machine may have slept/);
+      assert.match(prompt, /\nThe original brief follows\.\n\n# Brief\n/);
+
+      const ctx = { log: silentLogger } as PipelineContext;
+      const packages = [wp('02.2')];
+      const s = stage(packages);
+      const point = computeResumePoint([{
+        at: '', event: 'wp-end', stageId: '02-brochure_site', workPackageId: '02.2', processId: 1, outcome: 'idle-timeout', terminalStateClass: 'idle-timeout', sessionId: 's2', attempt: 1, costUsd: 0, seconds: 2400,
+      }]);
+      const plan = await planWorkPackages(ctx, s, '02-brochure_site', packages.flatMap((p) => getWorkPackageSessions(p, s, spec)), point);
+      assert.deepEqual(Object.fromEntries(plan.resumeState), { '02.2': { sessionId: 's2', attempt: 1, reason: 'idle-timeout' } });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
