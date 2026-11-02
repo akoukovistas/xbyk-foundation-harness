@@ -127,3 +127,7 @@ source used one and where the keys go.
   a clearly fake address (`e2e-<timestamp>@example.com`). Read the forms from `tests/e2e/forms.json`
   if you generate one from the spec, never from a second hand-typed list.
 - The forms gate does the same submission itself and counts the stored record in SQL, then deletes it.
+- The `e2e` and `forms` gates undo their own submissions: the records and the form's submission counter, which
+  `cms.form` serializes. A submission you make by hand (Playwright MCP, curl) is not undone: its record stays in the
+  database the owner receives. Check forms through the e2e suite or the forms gate instead, or delete the record in
+  the Forms application afterwards.
