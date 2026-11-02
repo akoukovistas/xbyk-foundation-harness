@@ -30,7 +30,9 @@ export interface WorkPackageSession {
 
 /**
  * Get-WorkPackageSession: one session, one per non-primary language (perLanguage; the variants are disjoint rows),
- * or one per page shard (pageShards).
+ * or one per page shard (pageShards). A perLanguage package on a spec with no language beyond the primary has no
+ * session at all: the POC ran it once with the primary language as its target (internal POC issue #23, Betasite
+ * 06.2a-c: three "translate to en-US" sessions that could only copy Xperience's own English, D-28).
  */
 export function getWorkPackageSessions(wp: WorkPackage, stage: PlannedStage, spec: unknown, warn: (message: string) => void = () => {}): WorkPackageSession[] {
   const base = { package: wp, language: null, languageDisplay: null, budgetUsd: wp.budgetUsd };
@@ -43,8 +45,8 @@ export function getWorkPackageSessions(wp: WorkPackage, stage: PlannedStage, spe
   const primary = psString(getPropertyValue(spec, 'primaryLanguage'));
   const languages = psArray(getPropertyValue(spec, 'languages', [])).filter((l) => psString(getPropertyValue(l, 'culture')) !== primary);
   if (languages.length === 0) {
-    warn(`Work package ${wp.id} is PerLanguage but the spec declares no language beyond ${primary}; running it once.`);
-    return [{ ...base, sessionKey: wp.id, language: primary, languageDisplay: primary }];
+    warn(`Work package ${wp.id} is PerLanguage but the spec declares no language beyond ${primary}; skipped.`);
+    return [];
   }
   const budgetUsd = stage.budget.perLanguageUsd ?? wp.budgetUsd;
   return languages.map((language) => {
@@ -222,6 +224,8 @@ export interface ResumePlan {
   keptSessionKeys: Set<string>;
   /** Packages every session of which was kept. */
   completedPackages: Set<string>;
+  /** Packages with no session to run (also in completedPackages, so their dependents proceed). */
+  skippedPackages: string[];
   /** Packages still to run, in stage order. */
   remaining: WorkPackage[];
   resumeState: Map<string, ResumeState>;
@@ -239,10 +243,18 @@ export async function planWorkPackages(
   sessions: readonly WorkPackageSession[],
   resumePoint: ResumePoint | null,
 ): Promise<ResumePlan> {
-  const plan: ResumePlan = { kept: [], keptSessionKeys: new Set(), completedPackages: new Set(), remaining: [], resumeState: new Map() };
+  const plan: ResumePlan = { kept: [], keptSessionKeys: new Set(), completedPackages: new Set(), skippedPackages: [], remaining: [], resumeState: new Map() };
   for (const wp of stage.workPackages) {
     // A package is one session, or one per language (etasite: 03.2 journals as 03.2-en-US).
     const packageSessions = sessions.filter((s) => s.package.id === wp.id);
+    if (packageSessions.length === 0) {
+      // Nothing to run (a perLanguage package on a single-language spec); its dependents treat it as done.
+      ctx.log.info(`Work package ${wp.id} has no session to run (no language beyond the primary); skipped.`);
+      writeJournalEvent(ctx.runDir, 'wp-skip', { stageId, workPackageId: wp.id, data: { workPackageId: wp.id, reason: 'no language beyond the primary' } });
+      plan.skippedPackages.push(wp.id);
+      plan.completedPackages.add(wp.id);
+      continue;
+    }
     let keptHere = 0;
     for (const session of packageSessions) {
       const key = session.sessionKey;

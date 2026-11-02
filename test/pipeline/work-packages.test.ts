@@ -39,11 +39,11 @@ describe('getWorkPackageSessions (Get-WorkPackageSession)', () => {
     assert.deepEqual(sessions.map((s) => [s.sessionKey, s.language, s.languageDisplay, s.budgetUsd]), [['03.2-de-DE', 'de-DE', 'German', 25], ['03.2-cs-CZ', 'cs-CZ', 'cs-CZ', 25]]);
   });
 
-  it('runs a per-language package once when the spec has no extra language', () => {
+  it('has no session for a per-language package when the spec has no extra language (POC #23, D-28)', () => {
     const warnings: string[] = [];
-    const sessions = getWorkPackageSessions(wp('03.2', { fanOut: { kind: 'perLanguage' } }), stage([]), { primaryLanguage: 'en-US', languages: [{ culture: 'en-US' }] }, (m) => warnings.push(m));
-    assert.deepEqual(sessions.map((s) => [s.sessionKey, s.language]), [['03.2', 'en-US']]);
-    assert.equal(warnings.length, 1);
+    const sessions = getWorkPackageSessions(wp('06.2a', { fanOut: { kind: 'perLanguage' } }), stage([]), { primaryLanguage: 'en-US', languages: [{ culture: 'en-US' }] }, (m) => warnings.push(m));
+    assert.deepEqual(sessions, []);
+    assert.match(warnings[0], /06\.2a .*skipped/);
   });
 
   it('is one session per page shard, sections kept together', () => {
@@ -134,6 +134,26 @@ describe('planWorkPackages (resume)', () => {
     // 02.4-n fall back to the package's own id; 02.5 replaced the old single compose session, 02.4.
     assert.deepEqual(result.kept.map((r) => [r.workPackageId, r.sessionId]), [['02.4-1', 'old-compose'], ['02.4-2', 'old-compose'], ['02.4-3', 'old-compose'], ['02.5', 'old-compose']]);
     assert.deepEqual([...result.completedPackages], ['02.4', '02.5']);
+  });
+});
+
+describe('planWorkPackages (a package with no session)', () => {
+  it('journals it as skipped and counts it as done, so the package that depends on it still runs', async () => {
+    const runDir = await mkdtemp(path.join(tmpdir(), 'kfb-skip-'));
+    try {
+      const ctx = { log: silentLogger, runDir } as PipelineContext;
+      const single = { primaryLanguage: 'en-US', languages: [{ culture: 'en-US' }] };
+      const packages = [wp('06.1'), wp('06.2a', { group: 'B', dependsOn: ['06.1'], fanOut: { kind: 'perLanguage' } }), wp('06.3', { group: 'C', dependsOn: ['06.1', '06.2a'] })];
+      const s = stage(packages);
+      const result = await planWorkPackages(ctx, s, '06-admin_localization', packages.flatMap((p) => getWorkPackageSessions(p, s, single)), null);
+      assert.deepEqual(result.skippedPackages, ['06.2a']);
+      assert.deepEqual(result.remaining.map((p) => p.id), ['06.1', '06.3']);
+      assert.deepEqual(nextGroup(result.remaining.slice(1), new Set([...result.completedPackages, '06.1']))?.batch.map((p) => p.id), ['06.3']);
+      const journal = (await readFile(path.join(runDir, 'run-journal.jsonl'), 'utf8')).trim().split('\n').map((l) => JSON.parse(l));
+      assert.deepEqual(journal.map((e) => [e.event, e.workPackageId]), [['wp-skip', '06.2a']]);
+    } finally {
+      await rm(runDir, { recursive: true, force: true });
+    }
   });
 });
 
