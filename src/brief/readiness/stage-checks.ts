@@ -133,7 +133,41 @@ export function checkRouteSemantics(spec: StageSpec): PocCheck {
       seenPaths.set(key, route.routeKey);
     }
   }
-  const primaries = (spec.languages ?? []).filter((language) => language.isPrimary === true);
+  // The smoke gate requires every page of a channel and language to have its own <title>; a spec that gives two
+  // routes one title cannot pass it (Kentico/xbyk-foundation-poc#17: "Countysite | Search" and two more cut to "Countysite").
+  const seenTitles = new Map<string, string>();
+  for (const route of routes) {
+    if (route.container === true) continue;
+    for (const [culture, variant] of Object.entries(route.variants ?? {})) {
+      const title = typeof variant.title === 'string' ? variant.title.trim() : '';
+      if (!title) continue;
+      const key = `${route.channel}\u0000${culture}\u0000${title}`;
+      if (seenTitles.has(key)) {
+        fail(check, 'one title per page in a channel and language', `"${seenTitles.get(key)}" and "${route.routeKey}" on ${route.channel}/${culture} are both titled "${title}"; the smoke gate rejects a shared <title>. Use the design's full page title.`);
+      } else {
+        seenTitles.set(key, route.routeKey);
+      }
+    }
+  }
+  // Xperience builds a page's URL from its parent's, so a child path that does not continue its parent's cannot be
+  // produced (Kentico/xbyk-foundation-poc#16: a nav href's casing, /Visit-Countysite/..., under /visit-countysite).
+  for (const route of routes) {
+    if (route.parentRouteKey === null || route.parentRouteKey === undefined) continue;
+    const parent = routes.find((candidate) => candidate.channel === route.channel && candidate.routeKey === route.parentRouteKey);
+    if (!parent) continue;
+    for (const [culture, variant] of Object.entries(route.variants ?? {})) {
+      const parentPath = parent.variants?.[culture]?.path;
+      if (typeof parentPath !== 'string' || typeof variant.path !== 'string' || parentPath === '/') continue;
+      const prefix = `${parentPath.replace(/\/+$/, '')}/`;
+      if (variant.path.startsWith(prefix)) continue;
+      if (variant.path.toLowerCase().startsWith(prefix.toLowerCase())) {
+        fail(check, 'a child path continues its parent\'s path', `route "${route.routeKey}" on ${route.channel}/${culture} is "${variant.path}" but its parent "${parent.routeKey}" is "${parentPath}": they differ only in case, and Xperience derives the child's URL from the parent's. Use the parent's casing (the canonical URL's).`);
+      } else {
+        warn(check, 'a child path continues its parent\'s path', `route "${route.routeKey}" on ${route.channel}/${culture} is "${variant.path}", which does not start with its parent "${parent.routeKey}" path "${parentPath}"; Xperience derives a child's URL from its parent's.`);
+      }
+    }
+  }
+  const primaries =(spec.languages ?? []).filter((language) => language.isPrimary === true);
   if (primaries.length !== 1) fail(check, 'exactly one language is primary', `languages[] marks ${primaries.length} as primary`);
   else if (primaries[0].culture !== spec.primaryLanguage) fail(check, 'primaryLanguage matches the language marked primary', `primaryLanguage is "${spec.primaryLanguage}" but languages[] marks "${primaries[0].culture}"`);
   return check;
