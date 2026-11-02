@@ -1187,10 +1187,11 @@
     "gates/lib/fs.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/fs.mjs",
-      "sha256": "0f4a2a33ebfb2faea2f32218819ba4b11e34dfce8cfb0acfb5ac7f57a6237fc1",
+      "sha256": "593ce43291923b6106a494b44ff7377a5def33d163e7c178eb8f2526b7d9bb16",
       "pinned": true,
       "edits": [
-        "DEFAULT_SKIP also skips claude-local-artifacts/ (a session's scratch notes, scripts and verify logs are not workspace source; POC #11). Port follow-up after M5 parity."
+        "DEFAULT_SKIP also skips claude-local-artifacts/ (a session's scratch notes, scripts and verify logs are not workspace source; POC #11). Port follow-up after M5 parity.",
+        "walkFiles leaves out gitignored files (git check-ignore; tracked files and non-repositories unaffected), POC #11, D-31"
       ]
     },
     "gates/lib/gate.mjs": {

@@ -1,6 +1,7 @@
 // Filesystem helpers shared by the gates. Everything is async and nothing throws on a missing path:
 // a gate reports what it found, and "the folder is not there" is a finding, not a crash.
 
+import { spawnSync } from 'node:child_process';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -25,8 +26,28 @@ export async function isDirectory(target) {
   }
 }
 
-/** Every file under `root`, as absolute paths. Missing root yields nothing. */
-export async function walkFiles(root, { skip = DEFAULT_SKIP, filter = null, maxDepth = 32 } = {}) {
+/**
+ * The files among `files` (absolute, under `root`) that git ignores. A tracked file is never ignored, and a root
+ * outside a git repository (a hand-made fixture) or a missing git ignores nothing.
+ */
+export function gitIgnoredFiles(root, files) {
+  if (files.length === 0) return new Set();
+  const relativePaths = files.map((file) => path.relative(root, file).split(path.sep).join('/'));
+  const run = spawnSync('git', ['-c', 'core.quotePath=false', 'check-ignore', '--stdin', '-z'], {
+    cwd: root, input: `${relativePaths.join('\0')}\0`, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024,
+  });
+  // 0: some ignored, 1: none ignored, anything else: not a repository or no git.
+  if (run.status !== 0) return new Set();
+  const ignored = new Set(run.stdout.split('\0').filter(Boolean));
+  return new Set(files.filter((_, index) => ignored.has(relativePaths[index])));
+}
+
+/**
+ * Every file under `root`, as absolute paths. Missing root yields nothing. Gitignored files are left out: a gate
+ * judges what the stage commits, not a builder's scratch or build output (Kentico/xbyk-foundation-poc#11 - a
+ * throwaway .csproj under a gitignored folder failed the static gate as a blocker).
+ */
+export async function walkFiles(root, { skip = DEFAULT_SKIP, filter = null, maxDepth = 32, includeIgnored = false } = {}) {
   const found = [];
   async function descend(dir, depth) {
     if (depth > maxDepth) return;
@@ -47,6 +68,10 @@ export async function walkFiles(root, { skip = DEFAULT_SKIP, filter = null, maxD
     }
   }
   await descend(root, 0);
+  if (!includeIgnored) {
+    const ignored = gitIgnoredFiles(root, found);
+    if (ignored.size > 0) return found.filter((file) => !ignored.has(file)).sort();
+  }
   return found.sort();
 }
 

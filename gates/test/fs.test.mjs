@@ -35,3 +35,24 @@ test("the static gate does not read a session's claude-local-artifacts (POC #11)
   assert.match(control.result.findings[0].evidence, /scratch/);
   assert.doesNotMatch(control.result.findings[0].evidence, /claude-local-artifacts/);
 });
+
+test('the file walk leaves out gitignored files but keeps tracked ones, and ignores nothing outside a repository (POC #11)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const dir = await workspace();
+  await writeText(path.join(dir, 'scratch', 'ApiDump.csproj'), '<Project />\n');
+  await writeText(path.join(dir, 'Acme.Web', 'Acme.Web.csproj'), '<Project />\n');
+  await writeText(path.join(dir, 'Acme.Web', 'forced.log'), 'tracked although ignored\n');
+  const listed = async () => (await walkFiles(dir)).map((file) => path.relative(dir, file).split(path.sep).join('/')).filter((rel) => !rel.startsWith('stage-spec'));
+  const outside = await listed();
+  assert.ok(outside.includes('scratch/ApiDump.csproj'), 'no repository: nothing is ignored');
+
+  await writeText(path.join(dir, '.gitignore'), 'scratch/\n*.log\n');
+  const git = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+  git('init', '-q');
+  git('add', '-f', 'Acme.Web/forced.log');
+  const inside = await listed();
+  assert.ok(!inside.includes('scratch/ApiDump.csproj'));
+  assert.ok(inside.includes('Acme.Web/Acme.Web.csproj'));
+  assert.ok(inside.includes('Acme.Web/forced.log'), 'a tracked file is never ignored');
+  assert.ok((await walkFiles(dir, { includeIgnored: true })).some((file) => file.endsWith('ApiDump.csproj')));
+});
