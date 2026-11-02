@@ -29,6 +29,7 @@ import { loadPackSet } from '../packs/loader.ts';
 import { STAGE_SPEC_SCHEMAS, validateStageSpec, type StageSpec } from '../spec/validate.ts';
 import { BRIEF_PATHS, briefPath, hashFile, isDirectory, isFile, listFilesRecursive, readJson, writeJson, type LoadedBrief } from '../brief/load.ts';
 import { generatedArchetypes, injectDesignAcceptance, type DesignSeverityChange } from './acceptance.ts';
+import { carryRouteNaming, type RouteProposal } from './carry-routes.ts';
 import { renderFragments } from './fragments.ts';
 import { MIGRATION_STAGE_ID, migrationScope, writeMigrationStage } from './migration.ts';
 import { MAX_DOC_LINES, POC_SAMPLES, POC_STAGE_IDS, runPocScript, sortKeys } from './poc.ts';
@@ -310,6 +311,21 @@ async function assemble(ctx: Context, stage: string, response: string | undefine
   if (stage === '02') args.push('--write-profile', '--skill', path.join(runDir, 'out', 'agent-resources', 'design-conventions', 'SKILL.md'));
   const result = await runPocScript('assemble-stage.mjs', args, { logDir: path.join(runDir, 'logs'), logName: `assemble-${stage}` });
   for (const warning of (result.summary?.warnings as string[] | undefined) ?? []) ctx.warnings.push(`assemble ${stage}: ${warning}`);
+  if (previous) await carryPreviousRouteNaming(ctx, stage, previous, response);
+}
+
+/** carry-routes.ts: the assembled stage keeps the previous stage's page types, templates and titles (POC #15). */
+async function carryPreviousRouteNaming(ctx: Context, stage: string, previous: string, response: string | undefined): Promise<void> {
+  const stagesDir = path.join(ctx.shim.runDir, 'stages');
+  const specPath = path.join(stagesDir, POC_STAGE_IDS[stage], 'stage-spec.json');
+  const previousPath = path.join(stagesDir, POC_STAGE_IDS[previous], 'stage-spec.json');
+  if (!isFile(specPath) || !isFile(previousPath)) return;
+  const answer = response && isFile(response) ? await readJson<{ stageSpec?: { routes?: RouteProposal[] } }>(response).catch(() => null) : null;
+  const proposals = answer?.stageSpec?.routes ?? [];
+  const { spec, changed } = carryRouteNaming(await readJson<StageSpec>(specPath), await readJson<StageSpec>(previousPath), proposals);
+  if (changed.length === 0) return;
+  await writeJson(specPath, sortKeys(spec));
+  ctx.log(`    stage ${stage}: ${changed.length} route name(s) carried from stage ${previous}`);
 }
 
 async function deltaPhase(ctx: Context, stage: string, previous: string): Promise<void> {
