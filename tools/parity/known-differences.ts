@@ -12,6 +12,8 @@
 // - D-24: POC fixes carried over after the baseline (af8653b, c7ae6ad). The golden is moved forward to what the POC
 //   records since: the 02.5 compose prompt's bounded design pass, the demo-3page fixture's `Channel:culture` route
 //   count key, and stage 02's ceiling of $700 ($4 dry run) instead of $650 ($2) in each fix pass's budget.
+// - D-27: a judge stopped by a usage limit resumes its own session, so its verdict comes from
+//   judge-<kind>-<n>-limit<k>.out.jsonl. The Node record's judge stdoutFile is mapped back to the first run's.
 import type { ParityRecord } from './normalise.ts';
 
 type Json = Record<string, unknown>;
@@ -213,7 +215,18 @@ export async function parallelGateIds(): Promise<Set<string>> {
   return new Set(Object.entries(set.gates).filter(([, gate]) => gate.parallel).map(([id]) => id));
 }
 
-/** Both records with every deliberate difference applied: D-02 on both sides, D-14 on the Node record, D-24 on the golden. */
+const LIMIT_RETRY_OUTPUT = /-limit\d+(\.out\.jsonl)$/;
+
+/** D-27: a judge's stdoutFile names the first run, as the POC's did. Apply to the Node record. */
+export function withFirstJudgeOutput(record: ParityRecord): ParityRecord {
+  const judges = Object.fromEntries(Object.entries(record.judges).map(([name, judge]) => {
+    const stdoutFile = (judge as Json | null)?.stdoutFile;
+    return [name, typeof stdoutFile === 'string' ? { ...(judge as Json), stdoutFile: stdoutFile.replace(LIMIT_RETRY_OUTPUT, '$1') } : judge];
+  }));
+  return { ...record, judges };
+}
+
+/** Both records with every deliberate difference applied: D-02 on both sides, D-14 and D-27 on the Node record, D-24 on the golden. */
 export function applyKnownDifferences(golden: ParityRecord, node: ParityRecord, parallelGates: ReadonlySet<string>): { golden: ParityRecord; node: ParityRecord } {
-  return { golden: withoutPageLists(withCarriedPocChanges(golden)), node: withoutPageLists(pocGatePassView(node, parallelGates)) };
+  return { golden: withoutPageLists(withCarriedPocChanges(golden)), node: withoutPageLists(withFirstJudgeOutput(pocGatePassView(node, parallelGates))) };
 }

@@ -26,6 +26,7 @@ import { newLikenessAcceptance } from '../spec/likeness.ts';
 import { expandPromptTemplateFile } from '../template/expand.ts';
 import { newPromptValueMap, newRequirementBullet } from '../template/values.ts';
 import type { PipelineContext } from './context.ts';
+import { retryWaitMinutes } from './work-packages.ts';
 
 export type JudgeKind = 'static' | 'runtime';
 
@@ -353,21 +354,40 @@ export async function runJudge(ctx: PipelineContext, options: JudgeOptions): Pro
   writeJournalEvent(ctx.runDir, 'judge', { stageId: options.stageId, data: { kind, attempt, phase: 'start', sessionId, gradedIds: requiredIds } });
   ctx.log.info(`Judge (${kind}) ${options.stageId} attempt ${attempt} (${model}/${effort}), grading ${requiredIds.length} acceptance item(s)`);
   const claude = { dryRun: ctx.dryRun, command: ctx.claudeCommand, warn: ctx.log.warn };
-  const run = await invokeClaudeHeadless({
-    ...claude,
-    workspacePath,
-    promptFile: promptPath,
-    argumentList,
-    timeoutMinutes,
-    outputBaseName,
-    evidencePath,
-    sessionId,
-    outputFormat: 'stream-json',
-    env,
-    debugFile: path.join(evidencePath, `${outputBaseName}.debug.log`),
-  });
-  const result = (await getClaudeRunOutcome(run, { warn: ctx.log.warn })).claudeResult;
-  let totalCostUsd = psDouble(getClaudeProperty(result, 'total_cost_usd', 0));
+  const invoke = (retry: number) => {
+    const baseName = retry === 0 ? outputBaseName : `${outputBaseName}-limit${retry}`;
+    return invokeClaudeHeadless({
+      ...claude,
+      workspacePath,
+      promptFile: retry === 0 ? promptPath : limitPromptPath,
+      // A retry continues the conversation the limit cut off, with the judge's own tools.
+      argumentList: retry === 0 ? argumentList : [...argumentList, '--resume', sessionId],
+      timeoutMinutes,
+      outputBaseName: baseName,
+      evidencePath,
+      sessionId: retry === 0 ? sessionId : null,
+      outputFormat: 'stream-json',
+      env,
+      debugFile: path.join(evidencePath, `${baseName}.debug.log`),
+    });
+  };
+  const limitPromptPath = path.join(evidencePath, `${outputBaseName}.limit-prompt.md`);
+  let run = await invoke(0);
+  let outcome = await getClaudeRunOutcome(run, { warn: ctx.log.warn });
+  let totalCostUsd = psDouble(getClaudeProperty(outcome.claudeResult, 'total_cost_usd', 0));
+  // A usage limit is not a verdict: wait for it to reset and let the judge finish (kentico 02 failed both judges on
+  // "You've hit your limit" and spent its last fix attempt on that).
+  for (let retry = 1; outcome.terminalStateClass === 'rate-limit' && retry <= ctx.rateLimitRetries; retry++) {
+    const waitMinutes = retryWaitMinutes(ctx, retry, run.rateLimitResetsAtUnix);
+    ctx.log.warn(`The ${kind} judge of ${options.stageId} hit a rate limit; waiting ${waitMinutes} min, then retry ${retry} of ${ctx.rateLimitRetries}.`);
+    await ctx.sleep(ctx.dryRun ? 1000 : waitMinutes * 60_000);
+    await writeFile(limitPromptPath, `Your session was stopped by a usage limit, not because anything was wrong. Finish the grading the first message asked for and reply with the JSON object it requires.
+`, 'utf8');
+    run = await invoke(retry);
+    outcome = await getClaudeRunOutcome(run, { warn: ctx.log.warn });
+    totalCostUsd += psDouble(getClaudeProperty(outcome.claudeResult, 'total_cost_usd', 0));
+  }
+  const result = outcome.claudeResult;
   let verdict = parseVerdictText(getClaudeResultText(result), ctx.log.warn);
   let coverageProblems = verdict ? testVerdictCoverage(requiredIds, verdict) : [];
 

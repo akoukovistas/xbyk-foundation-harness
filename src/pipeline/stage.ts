@@ -24,7 +24,7 @@ import { gateBlockerCount, gateFindings, gatePassed } from './gate-result.ts';
 import { gateSkipped, runGateSet, splitGateOrder } from './gates.ts';
 import { mergeJudgeVerdicts, runJudge, toJudgeSummary, type JudgeRecord } from './judge.ts';
 import { roundHalfEven } from './numbers.ts';
-import { getWorkPackageSessions, nextGroup, planWorkPackages, runWorkPackageGroup, type WorkPackageSession } from './work-packages.ts';
+import { getWorkPackageSessions, nextGroup, planWorkPackages, retryWaitMinutes, runWorkPackageGroup, type WorkPackageSession } from './work-packages.ts';
 
 /** The table of workspace commands every builder prompt carries (POC Invoke-StagePipeline.ps1). */
 export const WORKSPACE_TOOLS = [
@@ -363,7 +363,7 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
     // starts fresh: that conversation still holds the interrupted brief (deltasite 04 finished it instead).
     const earlierFix = hasStartedFix(ctx.runDir, stageId);
     const resumeSessionId = fixAttempts === 1 && !earlierFix && codeRecord?.sessionId ? codeRecord.sessionId : null;
-    const fixRecord = await runBuilder(ctx, {
+    const runFix = (attempt: number, sessionId: string | null) => runBuilder(ctx, {
       stageId,
       workPackageId: `fix${fixAttempts}`,
       promptFile: fixBriefPath,
@@ -374,12 +374,24 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
       maxBudgetUsd: fixBudget,
       timeoutMinutes: fixTimeout,
       idleTimeoutMinutes: ctx.idleTimeoutMinutes,
-      attempt: fixAttempts,
-      resumeSessionId,
+      attempt,
+      resumeSessionId: sessionId,
     }).catch((error: unknown) => {
       ctx.log.warn(`Fix ${fixAttempts} of ${stageId} failed in the harness: ${(error as Error).message}`);
       return null;
     });
+    let fixRecord = await runFix(fixAttempts, resumeSessionId);
+    // A usage limit does not spend a fix attempt: wait for the reset and continue the same session (kentico 02 lost
+    // its second fix to "You've hit your limit" five seconds in).
+    for (let retry = 1; fixRecord?.terminalStateClass === 'rate-limit' && retry <= ctx.rateLimitRetries; retry++) {
+      ctx.spent.usd += fixRecord.totalCostUsd ?? 0;
+      workPackageRecords.push(fixRecord);
+      const waitMinutes = retryWaitMinutes(ctx, retry, fixRecord.rateLimitResetsAtUnix);
+      ctx.log.warn(`Fix ${fixAttempts} of ${stageId} hit a rate limit; waiting ${waitMinutes} min, then retry ${retry} of ${ctx.rateLimitRetries}.`);
+      writeJournalEvent(ctx.runDir, 'wp-retry', { stageId, workPackageId: `fix${fixAttempts}`, data: { workPackageId: `fix${fixAttempts}`, reason: 'rate-limit', waitMinutes } });
+      await ctx.sleep(ctx.dryRun ? 1000 : waitMinutes * 60_000);
+      fixRecord = await runFix(fixAttempts + retry, fixRecord.sessionId || resumeSessionId);
+    }
     if (fixRecord) {
       ctx.spent.usd += fixRecord.totalCostUsd ?? 0;
       workPackageRecords.push(fixRecord);
