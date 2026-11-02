@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import { runGate } from '../lib/gate.mjs';
-import { checks, GATE, resultCount, placeholderTokens, sourceLinkProblems } from '../smoke.mjs';
+import { checks, GATE, resultCount, placeholderTokens, knownCopyOf, sourceLinkProblems } from '../smoke.mjs';
 import { workspace, spec, writeSpec, argv, evidenceOf } from './helpers/fixture.mjs';
 import { serveAll } from './helpers/fake-site.mjs';
 
@@ -217,6 +219,15 @@ test('placeholderTokens skips code blocks, known product names and the source si
   assert.deepEqual(placeholderTokens(html), ['{$ Footer.Label $}', '[object Object]', 'Site.Name', 'Kentico.Xperience.Admin']);
   assert.deepEqual(placeholderTokens(html, 'run kentico.xperience.admin from the cli'), ['{$ Footer.Label $}', '[object Object]', 'Site.Name']);
   assert.deepEqual(placeholderTokens('<p>Nothing to see.</p>'), []);
+});
+
+test('knownCopyOf counts the design pages, so a dotted name the source site uses passes', async () => {
+  const dir = await workspace();
+  const design = path.join(dir, 'build_resources', 'html_design', 'design');
+  await mkdir(design, { recursive: true });
+  await writeFile(path.join(design, 'platform.html'), '<script>Site.Name</script><p>Search runs on Lucene.NET.</p>');
+  const known = await knownCopyOf(dir);
+  assert.deepEqual(placeholderTokens('<p>Search runs on Lucene.NET and Site.Name here.</p>', known), ['Site.Name']);
 });
 
 test('resultCount reads the container marker, then falls back to counting results', () => {
