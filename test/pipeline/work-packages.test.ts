@@ -10,7 +10,7 @@ import { computeResumePoint, type ResumePoint } from '../../src/core/resume.ts';
 import type { JournalRecord } from '../../src/core/journal.ts';
 import type { PlannedStage, WorkPackage } from '../../src/packs/types.ts';
 import { silentLogger, type PipelineContext } from '../../src/pipeline/context.ts';
-import { getWorkPackageSessions, newContinuationPrompt, nextGroup, planWorkPackages, resolveLostResume } from '../../src/pipeline/work-packages.ts';
+import { getWorkPackageSessions, newContinuationPrompt, nextGroup, planWorkPackages, resolveLostResume, retryWaitMinutes } from '../../src/pipeline/work-packages.ts';
 
 const wp = (id: string, extra: Partial<WorkPackage> = {}): WorkPackage => ({
   id, name: id, template: 't.md.tmpl', dependsOn: [], group: 'A', owns: 'content', builds: false, budgetUsd: 10, timeoutMinutes: 30, ...extra,
@@ -134,5 +134,19 @@ describe('planWorkPackages (resume)', () => {
     // 02.4-n fall back to the package's own id; 02.5 replaced the old single compose session, 02.4.
     assert.deepEqual(result.kept.map((r) => [r.workPackageId, r.sessionId]), [['02.4-1', 'old-compose'], ['02.4-2', 'old-compose'], ['02.4-3', 'old-compose'], ['02.5', 'old-compose']]);
     assert.deepEqual([...result.completedPackages], ['02.4', '02.5']);
+  });
+});
+
+describe('retryWaitMinutes', () => {
+  const ctx = { rateLimitBackoffMinutes: [5, 15, 30] };
+
+  it('steps through the backoffs and stays on the last one', () => {
+    assert.deepEqual([1, 2, 3, 4].map((attempt) => retryWaitMinutes(ctx, attempt)), [5, 15, 30, 30]);
+  });
+
+  it('waits until a named usage-limit reset, plus two minutes, when that is later than the backoff', () => {
+    const inAnHour = Math.floor(Date.now() / 1000) + 3600;
+    assert.equal(retryWaitMinutes(ctx, 1, inAnHour), 62);
+    assert.equal(retryWaitMinutes(ctx, 3, Math.floor(Date.now() / 1000) - 60), 30);
   });
 });
