@@ -7,8 +7,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  getContentModelBody, getCriteriaHash, getGateResultBody, mergeJudgeVerdicts, parseVerdictText, testVerdictCoverage, VERDICT_SCHEMA,
+  getContentModelBody, getCriteriaHash, getGateResultBody, mergeJudgeVerdicts, parseVerdictText, runJudge, testVerdictCoverage, VERDICT_SCHEMA,
 } from '../../src/pipeline/judge.ts';
+import { silentLogger, type PipelineContext } from '../../src/pipeline/context.ts';
 
 async function withTemp<T>(action: (dir: string) => Promise<T>): Promise<T> {
   const dir = await mkdtemp(path.join(tmpdir(), 'kfb-judge-'));
@@ -94,6 +95,26 @@ describe('the judge prompt inputs', () => {
         'build_resources/a.md': 'BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD',
         'stage-spec.json': '44136FA355B3678A1146AD16F7E8649E94FB4FC21FE77E8310C060F61CAAFF8A',
       });
+    });
+  });
+
+  it('refuses to judge criteria changed or removed since the stage recorded them; an added file is fine (POC #9 item 3)', async () => {
+    await withTemp(async (dir) => {
+      const stageInput = path.join(dir, 'stage');
+      const evidence = path.join(dir, 'evidence');
+      await mkdir(path.join(stageInput, 'build_resources'), { recursive: true });
+      await mkdir(evidence);
+      await writeFile(path.join(stageInput, 'stage-spec.json'), '{}');
+      await writeFile(path.join(stageInput, 'build_resources', 'a.md'), 'abc');
+      const criteriaHashPath = path.join(evidence, 'criteria-hash.json');
+      await writeFile(criteriaHashPath, JSON.stringify(await getCriteriaHash(stageInput)));
+      const ctx = { workspacePath: dir, log: silentLogger } as PipelineContext;
+      const judge = () => runJudge(ctx, { stageId: '02-brochure_site', specPath: path.join(stageInput, 'stage-spec.json'), stageInputPath: stageInput, evidencePath: evidence, kind: 'static', criteriaHashPath });
+
+      await writeFile(path.join(stageInput, 'build_resources', 'new.md'), 'added by a builder');
+      assert.equal((await judge()).skipped, true);
+      await writeFile(path.join(stageInput, 'build_resources', 'a.md'), 'abd');
+      await assert.rejects(judge(), /changed since the run started \(changed: build_resources\/a\.md; removed: \)\. Refusing to judge\./);
     });
   });
 

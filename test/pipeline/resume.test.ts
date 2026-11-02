@@ -61,7 +61,9 @@ runs.push(greenRun);
 const greenResumed = await greenRun.resume();
 const greenEvents = lastRunEvents(greenResumed.runDir);
 const brief = path.join(path.dirname(greenRun.runDir), 'brief.md');
-await writeFile(brief, 'Make the home hero heading say "Ride further".\n', 'utf8');
+// A revise-routes block on a resume without --inputs (POC #9 item 7: the POC read it only when inputs came along).
+const reviseRoutes = [{ channel: 'NorthwindWeb', routeKey: 'offers', path: '/offers', title: 'Offers', archetype: 'landing', pageType: 'Demo.LandingPage', template: 'Demo.Landing' }];
+await writeFile(brief, `Make the home hero heading say "Ride further".\n\n\`\`\`json revise-routes\n${JSON.stringify(reviseRoutes)}\n\`\`\`\n`, 'utf8');
 const revised = await greenRun.resume({ stages: ['02'], reviseBriefPath: brief });
 
 describe('resume after every session ended in an API error', () => {
@@ -151,8 +153,13 @@ describe('resume of a green run', () => {
     assert.deepEqual(names.slice(-3), ['checkpoint', 'stage-end', 'run-end']);
     const written = await readFile(path.join(revised.runDir, 'evidence', STAGE, 'REVISION-BRIEF.md'), 'utf8');
     assert.match(written, /^Revision of stage 02-brochure_site\./);
-    assert.match(written, /## The owner's brief\n\nMake the home hero heading say "Ride further"\.\r?\n$/);
+    assert.match(written, /## The owner's brief\n\nMake the home hero heading say "Ride further"\.\r?\n/);
     assert.equal(revised.exitCode, 0);
+  });
+
+  it('adds the brief\'s revise-routes to the revised stage\'s spec on a resume without inputs', async () => {
+    const spec = await readJsonFile(path.join(revised.runDir, 'stages', STAGE, 'stage-spec.json')) as { routes: { routeKey: string }[] };
+    assert.equal(spec.routes.filter((r) => r.routeKey === 'offers').length, 1);
   });
 });
 

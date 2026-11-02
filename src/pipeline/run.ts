@@ -417,14 +417,16 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
       }
       const stageIds = await copyStageInput(options.buildResourcesPath, stagesRoot, greenStageIds, log);
       log.info(`  stages: ${stageIds.join(', ')}`);
-      if (options.reviseBriefPath) {
-        // Pages the brief adds join the revised stage's route table and expected counts before any gate runs.
-        const revised = options.stages ?? [];
-        const folder = (await readdir(stagesRoot, { withFileTypes: true })).find((e) => e.isDirectory() && (revised.includes(stageNumberOf(e.name)) || revised.includes(e.name)));
-        if (folder) {
-          const added = await addRevisionRoute(path.join(stagesRoot, folder.name, 'stage-spec.json'), await readFile(options.reviseBriefPath, 'utf8'));
-          if (added.length > 0) log.info(`  revision adds route(s): ${added.join(', ')}`);
-        }
+    }
+    if (options.reviseBriefPath) {
+      // Pages the brief adds join the revised stage's route table and expected counts before any gate runs, whether
+      // or not this resume brought new inputs (the POC skipped it without them: internal POC issue #9 item 7).
+      // A route already in the spec is not added twice.
+      const revised = options.stages ?? [];
+      const folder = (await readdir(stagesRoot, { withFileTypes: true })).find((e) => e.isDirectory() && (revised.includes(stageNumberOf(e.name)) || revised.includes(e.name)));
+      if (folder) {
+        const added = await addRevisionRoute(path.join(stagesRoot, folder.name, 'stage-spec.json'), await readFile(options.reviseBriefPath, 'utf8'));
+        if (added.length > 0) log.info(`  revision adds route(s): ${added.join(', ')}`);
       }
     }
 

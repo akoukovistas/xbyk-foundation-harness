@@ -12,7 +12,7 @@
 // checker must never crash a run, and must never silently look like a pass. A minor gate (the stage lists it in its
 // minor gates) has every finding downgraded, whatever the gate itself did with --minor.
 import { existsSync, statSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 import { roundTripTimestamp, writeJournalEvent } from '../core/journal.ts';
@@ -110,6 +110,9 @@ export async function runGate(options: RunGateOptions): Promise<GateResult> {
 
   const args = [scriptPath, '--spec', options.specPath, '--workspace', options.workspacePath, '--out', options.outPath, '--log', logPath];
   if (options.minor) args.push('--minor');
+  // An earlier pass's verdict must not stand in for this one: a script that dies before writing its result would
+  // otherwise be judged on the old file (internal POC issue #9 item 6, D-29).
+  await rm(options.outPath, { force: true });
   const run = await runNative(process.execPath, args, { cwd: options.scriptRoot, logFile: logPath, env: options.env, timeoutMs: 30 * 60_000 });
 
   let result = (await readJsonFile(options.outPath)) as GateResult | null;

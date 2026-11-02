@@ -14,6 +14,9 @@
 //   count key, and stage 02's ceiling of $700 ($4 dry run) instead of $650 ($2) in each fix pass's budget.
 // - D-27: a judge stopped by a usage limit resumes its own session, so its verdict comes from
 //   judge-<kind>-<n>-limit<k>.out.jsonl. The Node record's judge stdoutFile is mapped back to the first run's.
+// - D-29: a stage's cost counts every attempt of a work package; the POC counted only the last. The Node record's
+//   stage-end costUsd drops the attempts a later attempt of the same package superseded. Fix passes are left alone:
+//   both harnesses count each of their sessions.
 import type { ParityRecord } from './normalise.ts';
 
 type Json = Record<string, unknown>;
@@ -226,7 +229,48 @@ export function withFirstJudgeOutput(record: ParityRecord): ParityRecord {
   return { ...record, judges };
 }
 
-/** Both records with every deliberate difference applied: D-02 on both sides, D-14 and D-27 on the Node record, D-24 on the golden. */
+const FIX_SESSION = /^fix\d+$/;
+
+/**
+ * D-29: each stage's cost, and each work package's in build-result.json, as the POC summed them: from the last attempt
+ * of each work package. Apply to the Node record.
+ */
+export function withLastAttemptStageCost(record: ParityRecord): ParityRecord {
+  const superseded = new Map<string, number>();
+  const lastCost = new Map<string, number>();
+  const stageCost = new Map<string, number>();
+  const journal = record.journal.map((entry) => {
+    const event = entry as Json;
+    const stageId = String(event.stageId ?? '');
+    if (event.event === 'stage-start') {
+      superseded.set(stageId, 0);
+    } else if (event.event === 'wp-end' && !FIX_SESSION.test(String(event.workPackageId ?? ''))) {
+      const key = `${stageId}/${String(event.workPackageId)}`;
+      if (lastCost.has(key)) superseded.set(stageId, (superseded.get(stageId) ?? 0) + lastCost.get(key)!);
+      lastCost.set(key, Number(event.costUsd ?? 0));
+    } else if (event.event === 'stage-end' && typeof event.costUsd === 'number' && superseded.get(stageId)) {
+      const costUsd = Number((event.costUsd - superseded.get(stageId)!).toFixed(4));
+      stageCost.set(stageId, costUsd);
+      return { ...event, costUsd };
+    }
+    return entry;
+  });
+  const result = record.result as Json | null;
+  const stages = Array.isArray(result?.stages) ? (result.stages as Json[]) : null;
+  if (!result || !stages) return { ...record, journal };
+  const projected = stages.map((stage) => {
+    const stageId = String(stage.id ?? '');
+    if (!stageCost.has(stageId)) return stage;
+    const workPackages = Array.isArray(stage.workPackages) ? (stage.workPackages as Json[]).map((wp) => {
+      const key = `${stageId}/${String(wp.id)}`;
+      return lastCost.has(key) && !FIX_SESSION.test(String(wp.id)) ? { ...wp, costUsd: lastCost.get(key) } : wp;
+    }) : stage.workPackages;
+    return { ...stage, costUsd: stageCost.get(stageId), workPackages };
+  });
+  return { ...record, journal, result: { ...result, stages: projected } };
+}
+
+/** Both records with every deliberate difference applied: D-02 on both sides, D-14, D-27 and D-29 on the Node record, D-24 on the golden. */
 export function applyKnownDifferences(golden: ParityRecord, node: ParityRecord, parallelGates: ReadonlySet<string>): { golden: ParityRecord; node: ParityRecord } {
-  return { golden: withoutPageLists(withCarriedPocChanges(golden)), node: withoutPageLists(withFirstJudgeOutput(pocGatePassView(node, parallelGates))) };
+  return { golden: withoutPageLists(withCarriedPocChanges(golden)), node: withoutPageLists(withLastAttemptStageCost(withFirstJudgeOutput(pocGatePassView(node, parallelGates)))) };
 }
