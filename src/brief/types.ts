@@ -85,6 +85,11 @@ export interface Scope {
   placeholderPolicy: 'block' | 'accept';
   channels?: { codeName: string; displayName?: string; portRole?: string; primaryLanguage?: string; languages?: string[] }[];
   stages?: { stageId: string; enabled: boolean; disabledReason?: string }[];
+  /**
+   * What stage 08 brings over from an ingested site: every live page (all-live, the default for an ingest whose sitemap
+   * is its own) or only the pages the brief designs (designed-only: the owner gave a sitemap, or said so).
+   */
+  migration?: { decision: 'all-live' | 'designed-only'; decidedBy?: string };
   confirmations: Confirmation[];
 }
 

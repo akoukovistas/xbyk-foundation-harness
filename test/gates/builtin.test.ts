@@ -102,7 +102,7 @@ async function newWorkspace(options: { info?: Record<string, unknown>; spec?: Re
 const readGate = (context: GateContext) => JSON.parse(readFileSync(context.outPath, 'utf8'));
 
 test('every builtin gate id the packs name has an implementation', () => {
-  assert.deepEqual(Object.keys(BUILTIN_GATES), ['mcp', 'build', 'unit', 'boot', 'ci-store', 'forms', 'e2e', 'a11y']);
+  assert.deepEqual(Object.keys(BUILTIN_GATES), ['mcp', 'build', 'unit', 'boot', 'ci-store', 'forms', 'e2e', 'a11y', 'migration']);
 });
 
 test('build: a clean build passes and writes the POC shape', async () => {

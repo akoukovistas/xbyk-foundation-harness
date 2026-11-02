@@ -8,26 +8,29 @@ import { loadPackSet, PACKS_DIR, PackError, REPO_ROOT } from '../../src/packs/lo
 import { toPocManifest } from '../../src/packs/poc-manifest.ts';
 import type { Pack } from '../../src/packs/types.ts';
 
+// The packs the POC's stage manifest describes; kentico.migration (stage 08) has no POC counterpart (D-28).
+const POC_PACKS = ['kentico.core', 'kentico.brochure-site', 'kentico.localization', 'kentico.multi-channel', 'kentico.search-maps', 'kentico.admin-localization', 'kentico.forms'];
+
 const baseline = async (name: string) =>
   JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'baseline', name), 'utf8'));
 
 test('the core packs say exactly what the POC stage manifest said', async () => {
-  assert.deepEqual(toPocManifest(await loadPackSet()), await baseline('stages.psd1.json'));
+  assert.deepEqual(toPocManifest(await loadPackSet({ include: POC_PACKS })), await baseline('stages.psd1.json'));
 });
 
 test('the dryrun profile reproduces the POC dry-run manifest', async () => {
-  assert.deepEqual(toPocManifest(await loadPackSet({ profile: 'dryrun' })), await baseline('stages.dryrun.psd1.json'));
+  assert.deepEqual(toPocManifest(await loadPackSet({ profile: 'dryrun', include: POC_PACKS })), await baseline('stages.dryrun.psd1.json'));
 });
 
 test('budget sums above the run cap are warnings, worded like the POC lint (stage 02 fits its ceiling since af8653b)', async () => {
   assert.deepEqual((await loadPackSet()).warnings, [
-    'the stage ceilings total $2450, above the run cap of $1200',
+    'the stage ceilings total $3050, above the run cap of $1200',
   ]);
 });
 
 test('stages run in order and carry their pack folder and stageId', async () => {
   const set = await loadPackSet();
-  assert.deepEqual(set.stages.map((s) => s.stageId), ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization', '07-forms']);
+  assert.deepEqual(set.stages.map((s) => s.stageId), ['02-brochure_site', '03-localization', '04-multi_channel', '05-integrations', '06-admin_localization', '07-forms', '08-migration']);
   assert.equal(set.stages[0].packDir, path.join(PACKS_DIR, 'kentico.brochure-site'));
   assert.equal(set.gates.search.packId, 'kentico.search-maps');
 });

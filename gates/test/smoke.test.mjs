@@ -68,6 +68,25 @@ test('two routes sharing a title is a blocker', async () => {
   }
 });
 
+test('two routes may share a title when the spec gives both that title, as a migrated source did', async () => {
+  const specValue = await spec();
+  for (const route of specValue.routes) {
+    for (const variant of Object.values(route.variants)) if (variant.path === '/contact' || variant.path === '/about') variant.title = 'Thank you';
+  }
+  const site = await serveAll(specValue, (state) => {
+    for (const key of ['/contact', '/about']) {
+      const page = state.pages.get(key);
+      if (page) state.pages.set(key, { ...page, body: page.body.replace(/<title>[^<]*<\/title>/, '<title>Thank you | Acme</title>') });
+    }
+  });
+  try {
+    const { result } = await run(specValue, ['--only', 'routes']);
+    assert.doesNotMatch(evidenceOf(result), /is also used by/);
+  } finally {
+    await site.close();
+  }
+});
+
 test('a missing canonical link is a blocker', async () => {
   const specValue = await spec();
   const site = await serveAll(specValue, (state) => {

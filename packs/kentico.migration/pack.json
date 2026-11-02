@@ -1,0 +1,96 @@
+{
+  "$schema": "../../schemas/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "kentico.migration",
+  "version": "1.0.0",
+  "title": "Migration",
+  "description": "Stage 08: every live page of an ingested site outside the slice, brought over from its record (kfb ingest records) by a migrator the builder writes once and the migration gate runs for every page. The spec disables it when the brief is not an ingest, the owner gave a sitemap, or there are no records.",
+  "requires": [
+    "kentico.core",
+    "kentico.brochure-site",
+    "kentico.forms"
+  ],
+  "modes": [
+    "new-project"
+  ],
+  "gates": {
+    "migration": {
+      "runner": "builtin",
+      "builtin": "migration",
+      "needs": [
+        "build"
+      ]
+    }
+  },
+  "stages": [
+    {
+      "id": "08",
+      "slug": "migration",
+      "order": 80,
+      "when": {
+        "always": true
+      },
+      "budget": {
+        "maxUsd": 600,
+        "fixFractions": [
+          0.4,
+          0.3
+        ]
+      },
+      "timeouts": {
+        "builderMinutes": 240,
+        "fixMinutes": [
+          120,
+          90
+        ]
+      },
+      "maxFixAttempts": 2,
+      "minXperienceVersion": "31.10.1",
+      "inputsOptional": true,
+      "builder": {
+        "model": "opus",
+        "effort": "high"
+      },
+      "workPackages": [
+        {
+          "id": "08.1",
+          "name": "migrator",
+          "template": "package-migrator.md.tmpl",
+          "dependsOn": [],
+          "group": "A",
+          "owns": "code",
+          "builds": true,
+          "budgetUsd": 350,
+          "timeoutMinutes": 240
+        }
+      ],
+      "gates": {
+        "order": [
+          "static",
+          "build",
+          "codegen",
+          "unit",
+          "e2e-lint",
+          "migration",
+          "ci-store",
+          "ci-xml",
+          "boot",
+          "smoke",
+          "e2e",
+          "a11y",
+          "design",
+          "chrome"
+        ],
+        "minor": []
+      },
+      "judge": {
+        "static": true,
+        "runtime": true,
+        "model": "opus",
+        "effort": "medium",
+        "budgetUsd": 100,
+        "timeoutMinutes": 40
+      }
+    }
+  ]
+}
