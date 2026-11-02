@@ -23,6 +23,7 @@ export const JOURNAL_EVENTS = [
   'downgrade',
   'interrupted',
   'wp-retry',
+  'wp-skip',
   'xperience-update',
 ] as const;
 
