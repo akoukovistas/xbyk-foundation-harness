@@ -111,10 +111,12 @@ test('POC comparison: the same brief through the POC ingest at 2e335ae differs o
   // `-Phase assemble` (README.md beside them). Every difference below is deliberate:
   //   1. a design/token-bar acceptance item, blocker (owner decision 2026-10-20; the POC's gate fell back to minor);
   //   2. the brief's parentRouteKey and slug are the tree (the POC re-derived them from URL paths: null and none);
-  //   3. stages 03-06 keep stage 02's page types and names (the POC re-read its pre-P4 route skeleton there, so its
-  //      later stages named page types stage 02 never created).
+  //   3. stages 03-06 keep stage 02's page types and titles (the POC re-read its pre-P4 route skeleton there, so its
+  //      later stages named page types stage 02 never created and went back to titles stage 02 had replaced:
+  //      internal POC issue #15, src/compile/carry-routes.ts).
   const brief = await makeDemoBrief(t);
   await compileBrief(brief, { dryRun: true, responsesDir: DEMO_SAMPLES });
+  const stage02 = await readJsonFile<StageSpec>(path.join(POC_DEMO_GOLDEN, '02-brochure_site.stage-spec.json'));
   for (const stageId of ['02-brochure_site', '03-localization', '05-integrations', '06-admin_localization']) {
     const node = await stageSpec(brief, stageId);
     const poc = await readJsonFile<StageSpec>(path.join(POC_DEMO_GOLDEN, `${stageId}.stage-spec.json`));
@@ -127,7 +129,7 @@ test('POC comparison: the same brief through the POC ingest at 2e335ae differs o
     poc.routes[2].parentRouteKey = 'home';
     if (stageId !== '02-brochure_site') {
       for (const route of poc.routes) route.pageType = 'Northwind.Page';
-      poc.routes[0].variants['en-US'].title = 'Northwind Bikes - bicycles built for the long way round';
+      poc.routes.forEach((route, index) => { route.variants['en-US'].title = stage02.routes[index].variants['en-US'].title; });
     }
     assert.deepEqual(node, poc, stageId);
   }
