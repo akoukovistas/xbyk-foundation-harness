@@ -30,6 +30,7 @@ import { roundTripTimestamp, writeJournalEvent } from '../core/journal.ts';
 import { assertExitCode, runNative, type RunNativeResult } from '../core/proc.ts';
 import { compareText, convertToSlug, dotnetTrim } from '../core/text.ts';
 import { parseMcpListOutput, McpServerStates } from '../claude/mcp-list.ts';
+import { installedTemplateVersion } from '../platform/dotnet-templates.ts';
 import { findExecutable } from '../platform/exe.ts';
 import { clearTcpPortReservation, newTcpPortReservation } from '../platform/ports.ts';
 import { appConnectionString, dbManagerServerArguments, prepareSqlTarget, redactedSqlServer, resolveSqlTarget, sqlDataSource, sqlSecrets } from '../platform/sql/index.ts';
@@ -198,8 +199,7 @@ export async function provisionWorkspace(options: ProvisionOptions): Promise<Pro
     // ---------------------------------------------------------------- 1. templates ---
     step(`Ensuring Kentico.Xperience.Templates ${templateVersion}`);
     const listed = await native('dotnet', ['new', 'uninstall'], workspacePath, 'templates.log');
-    const installed = `${listed.stdout}\n${listed.stderr}`;
-    if (!installed.includes(templateVersion) || !/Kentico\.Xperience\.Templates/i.test(installed)) {
+    if (installedTemplateVersion(`${listed.stdout}\n${listed.stderr}`) !== templateVersion) {
       // The '<package>::<version>' form is deprecated; '@' is the current syntax.
       const install = await native('dotnet', ['new', 'install', `Kentico.Xperience.Templates@${templateVersion}`], workspacePath, 'templates-install.log');
       assertExitCode(install, `dotnet new install Kentico.Xperience.Templates@${templateVersion}`);
@@ -627,6 +627,10 @@ async function setUpWebsiteChannel(context: StepContext, options: ChannelOptions
       addDowngrade(context, 'website channel creation in step 01', `POST /v1/channels failed: ${restErrorText(error)}`,
         'Stage 02 must create the website channel and widen its root scope itself (F-12).');
     }
+  } else if (capability.openApiReachable && !capability.secretAccepted) {
+    // The POC reported a rejected secret as a missing operation (internal POC issue #10 item 6).
+    addDowngrade(context, 'website channel creation in step 01', 'the Management API rejected the workspace secret, so no channel could be created',
+      'Stage 02 must create the website channel and widen its root scope itself (F-12).');
   } else if (capability.openApiReachable) {
     addDowngrade(context, 'website channel creation in step 01', 'the Management API exposes no channel create operation',
       'Stage 02 must create the website channel and widen its root scope itself (F-12).');

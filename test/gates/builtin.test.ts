@@ -175,7 +175,7 @@ test('ci-store: a CI repository the commit does not hold is a blocker naming the
   assert.equal(result.findings[0].reproduce, 'dotnet run --no-build --no-launch-profile --kxp-ci-store; git status --porcelain -- Demo.Web/App_Data/CIRepository');
   const call = fake.calls('dotnet').at(-1)!;
   assert.equal(path.resolve(call.cwd), path.join(ws.path, 'Demo.Web'));
-  assert.equal(call.env.ASPNETCORE_ENVIRONMENT, undefined, 'the gate runs the store as the POC did, without an environment');
+  assert.equal(call.env.ASPNETCORE_ENVIRONMENT, 'Development', 'the gate serializes like the checkpoint, with the Development hash salt (POC #10 item 4)');
 });
 
 test('ci-store: a committed, unchanged repository passes', async () => {

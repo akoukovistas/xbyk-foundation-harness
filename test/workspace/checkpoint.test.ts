@@ -31,15 +31,15 @@ after(async () => {
 
 const git = (cwd: string, ...args: string[]) => spawnSync('git', args, { cwd, encoding: 'utf8' }).stdout.trim();
 
-async function newWorkspace(sqlServer = 'container'): Promise<{ path: string; runDir: string }> {
+async function newWorkspace(sqlServer = 'container', recorded = { stage: '01-foundation', gitTags: ['stage-01-green'] }): Promise<{ path: string; runDir: string }> {
   const workspace = path.join(root, `ws${++counter}`);
   mkdirSync(path.join(workspace, 'Demo.Web'), { recursive: true });
   await writeJsonFile(path.join(workspace, 'workspace-info.json'), {
-    stage: '01-foundation',
+    stage: recorded.stage,
     projectPath: 'Demo.Web',
     sqlServer,
     databaseName: 'Xbyk.Demo.20261020-120000',
-    gitTags: ['stage-01-green'],
+    gitTags: recorded.gitTags,
   });
   await writeJsonFile(path.join(workspace, '.harness', 'secrets.json'), {
     AdminUserName: 'administrator',
@@ -85,8 +85,9 @@ test('serializes, commits, tags, records and journals a green stage', async () =
   const info = (await readJsonFile(path.join(ws.path, 'workspace-info.json'))) as Record<string, unknown>;
   assert.equal(info.stage, '02-brochure_site');
   assert.deepEqual(info.gitTags, ['stage-01-green', 'stage-02-green']);
-  // As in the POC, the record is written after the commit and so lands in the next stage's commit.
-  assert.equal(git(ws.path, 'status', '--porcelain'), 'M workspace-info.json');
+  // The record is part of the stage's own commit, so the tree is clean between stages (POC #10 item 3).
+  assert.equal(git(ws.path, 'status', '--porcelain'), '');
+  assert.deepEqual(JSON.parse(git(ws.path, 'show', 'stage-02-green:workspace-info.json')).gitTags, ['stage-01-green', 'stage-02-green']);
 
   const [event] = getJournalEvents(ws.runDir, { event: 'checkpoint' });
   assert.deepEqual(Object.keys(event).slice(5), ['stageNumber', 'commit', 'tag', 'backupPath', 'checkpointAt']);
@@ -103,6 +104,10 @@ test('refuses a staged diff that carries a generated secret, naming the line and
   assert.ok(!result.failureReason!.includes(PASSWORD));
   assert.deepEqual(git(ws.path, 'tag', '--list').split('\n'), ['stage-01-green']);
   assert.deepEqual(getJournalEvents(ws.runDir), []);
+  // The stage is not green, so its record is put back.
+  const info = (await readJsonFile(path.join(ws.path, 'workspace-info.json'))) as Record<string, unknown>;
+  assert.equal(info.stage, '01-foundation');
+  assert.deepEqual(info.gitTags, ['stage-01-green']);
 });
 
 test('a failing CI store fails the checkpoint before anything is committed', async () => {
@@ -114,7 +119,8 @@ test('a failing CI store fails the checkpoint before anything is committed', asy
 });
 
 test('nothing to commit tags the current HEAD with a warning; a failed backup is a warning, not a failure', async () => {
-  const ws = await newWorkspace('container');
+  // A stage checkpointed again: its record already says so.
+  const ws = await newWorkspace('container', { stage: '02-brochure_site', gitTags: ['stage-01-green', 'stage-02-green'] });
   fake.set('dotnet', [{ match: '--kxp-ci-store' }]);
   const warnings: string[] = [];
   const result = await saveStageCheckpointWith({ ...options(ws), skipDatabaseBackup: false, journal: false }, { onWarning: (message) => warnings.push(message) });

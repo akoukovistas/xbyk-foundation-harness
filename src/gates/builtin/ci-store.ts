@@ -1,7 +1,8 @@
 // The ci-store gate (POC Invoke-CiStoreGate): round-trips the content - serialize with the app stopped, then require
 // a clean CI repository. A dirty one means the next stage starts from content the commit does not hold.
 //
-// Like the POC it runs --kxp-ci-store without ASPNETCORE_ENVIRONMENT, unlike the checkpoint, which sets Development.
+// It serializes in the Development environment, as the checkpoint does: step 01 keeps CMSHashStringSalt in
+// appsettings.Development.json, and the POC's gate ran without it (internal POC issue #10 item 4).
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 
@@ -31,6 +32,7 @@ export const run: RunBuiltinGate = async (context) => {
   const store = await runNative('dotnet', ['run', '--no-build', '--no-launch-profile', '--kxp-ci-store'], {
     cwd: projectFullPath,
     logFile: logPath,
+    env: { ASPNETCORE_ENVIRONMENT: 'Development' },
     timeoutMs: 30 * 60_000,
   });
   if (store.exitCode !== 0) {
