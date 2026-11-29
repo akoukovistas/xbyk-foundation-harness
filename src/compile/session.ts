@@ -161,6 +161,8 @@ export interface SessionRecord {
   continueStdoutFile?: string;
   retryTerminalStateClass?: TerminalStateClass;
   retryStdoutFile?: string;
+  /** Check findings the final answer still has after the corrective resumes; empty when it passes. Never cached. */
+  checkProblems?: string[];
 }
 
 export interface IngestSessionOptions {
@@ -175,7 +177,7 @@ export interface IngestSessionOptions {
   settings?: SessionSettings;
   /** Continue an earlier session instead of starting a new one; the prompt becomes its next message. */
   resumeSessionId?: string;
-  /** Checks a well-formed answer; returns the problems to correct (none when it passes). One corrective resume. */
+  /** Checks a well-formed answer; returns the problems to correct (none when it passes). Up to two corrective resumes. */
   validate?: (body: string) => Promise<string[]>;
   /** Which claude: the stub in a dry run, KFB_CLAUDE_COMMAND, or the CLI. */
   claude?: ClaudeCommandOptions;
@@ -188,6 +190,9 @@ export interface IngestSessionOptions {
   /** Variables for the child only (e.g. CLAUDE_STUB_MODE in tests). */
   env?: Record<string, string>;
 }
+
+/** Corrective resumes a session gets when its answer is out of shape or fails its checks. */
+const MAX_CORRECTIONS = 2;
 
 interface Attempt {
   terminalStateClass: TerminalStateClass;
@@ -305,18 +310,21 @@ export async function invokeIngestSession(options: IngestSessionOptions): Promis
   } catch (error) {
     shapeProblem = (error as Error).message;
   }
-  if (shapeProblem || checkProblems.length > 0) {
+  // Up to two corrective resumes. Each answer is checked again: a retry that still fails its checks is not passed on
+  // as if it were good (a cached failing answer used to fail every later compile the same way).
+  for (let round = 1; (shapeProblem || checkProblems.length > 0) && round <= MAX_CORRECTIONS; round++) {
     const expected = options.kind === 'json' ? 'one complete JSON object' : 'the complete markdown file';
     const opening = shapeProblem
       ? `Your previous reply was not the required output (${shapeProblem}).`
       : `Your previous reply fails these checks, which the run cannot continue past: ${checkProblems.join('; ')}. Correct them and keep everything else.`;
-    const retryPrompt = path.join(evidencePath, `${options.label}-retry.prompt.md`);
+    const suffix = round === 1 ? 'retry' : `retry${round}`;
+    const retryPrompt = path.join(evidencePath, `${options.label}-${suffix}.prompt.md`);
     await writeFile(retryPrompt, [
       opening,
       'You have no tools: nothing can be opened or looked up, and everything needed is in the earlier message.',
       `Reply now with ${expected} and nothing else - no preamble, no commentary, no tool calls.`,
     ].join('\n') + '\n', 'utf8');
-    const retry = await attempt(retryPrompt, [...baseArguments, '--resume', sessionId], `${options.label}-retry`, null);
+    const retry = await attempt(retryPrompt, [...baseArguments, '--resume', sessionId], `${options.label}-${suffix}`, null);
     record.retried = true;
     record.retryTerminalStateClass = retry.terminalStateClass;
     record.retryStdoutFile = retry.stdoutFile;
@@ -326,12 +334,19 @@ export async function invokeIngestSession(options: IngestSessionOptions): Promis
     if (retry.terminalStateClass !== 'completed') {
       throw new SessionFailed(`Compile session ${options.label} was resumed for its answer shape and ended as ${retry.terminalStateClass}. Evidence: ${retry.stdoutFile}`);
     }
+    shapeProblem = null;
+    checkProblems = [];
     try {
       body = convertFromSessionAnswer(retry.text, options.kind);
+      if (options.validate) checkProblems = (await options.validate(body)).filter(Boolean);
     } catch (error) {
-      throw new SessionFailed(`Compile session ${options.label} answered out of shape twice (${(error as Error).message}). Evidence: ${current.stdoutFile} and ${retry.stdoutFile}`);
+      shapeProblem = (error as Error).message;
     }
   }
+  if (shapeProblem) {
+    throw new SessionFailed(`Compile session ${options.label} answered out of shape after ${MAX_CORRECTIONS} corrections (${shapeProblem}). Evidence: ${evidencePath}`);
+  }
+  record.checkProblems = checkProblems;
   await mkdir(path.dirname(options.destination), { recursive: true });
   await writeFile(options.destination, body!, 'utf8');
   return record;

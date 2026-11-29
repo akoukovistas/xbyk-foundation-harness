@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { existsSync as isFile } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 
@@ -63,15 +64,28 @@ test('a markdown phase on the stub: the answer and the record land where the POC
   assert.equal(await readFile(path.join(work, 'mcp-none.json'), 'utf8'), '{ "mcpServers": {} }\n');
 });
 
-test('an answer out of shape is resumed once with the problem stated, then fails', async (t) => {
+test('an answer out of shape is resumed twice with the problem stated, then fails', async (t) => {
   const { run, work, prompt } = await scratch(t);
   await assert.rejects(invokeIngestSession({
     runDir: run, promptFile: prompt, destination: path.join(run, 'out.json'), kind: 'json', label: 'P4', claude: { dryRun: true }, workingDirectory: work,
-  }), (error) => error instanceof SessionFailed && /answered out of shape twice \(The answer contains no JSON object\.\)/.test(error.message));
+  }), (error) => error instanceof SessionFailed && /answered out of shape after 2 corrections \(The answer contains no JSON object\.\)/.test(error.message));
   const saved = JSON.parse(await readFile(path.join(run, 'sessions', 'P4.result.json'), 'utf8'));
   assert.equal(saved.retried, true);
   assert.equal(saved.retryTerminalStateClass, 'completed');
   assert.match(await readFile(path.join(run, 'sessions', 'P4-retry.prompt.md'), 'utf8'), /^Your previous reply was not the required output \(The answer contains no JSON object\.\)\./);
+  assert.ok(isFile(path.join(run, 'sessions', 'P4-retry2.prompt.md')), 'a second correction was asked for');
+});
+
+test('a retried answer that still fails its checks is corrected again, and reported if it never passes', async (t) => {
+  const { run, work, prompt } = await scratch(t);
+  let calls = 0;
+  const record = await invokeIngestSession({
+    runDir: run, promptFile: prompt, destination: path.join(run, 'skill.md'), kind: 'markdown', label: 'P3', claude: { dryRun: true }, workingDirectory: work,
+    validate: async () => { calls++; return ['the skill is at most 80 lines (87 lines)']; },
+  });
+  assert.equal(calls, 3, 'the first answer and both corrections are checked');
+  assert.deepEqual(record.checkProblems, ['the skill is at most 80 lines (87 lines)']);
+  assert.ok(isFile(path.join(run, 'sessions', 'P3-retry2.prompt.md')));
 });
 
 test('a validator finding is sent back once; a service error is resumed once and then fails', async (t) => {

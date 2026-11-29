@@ -28,6 +28,7 @@ import type { ClaudeCommandOptions } from '../claude/runner.ts';
 import { loadPackSet } from '../packs/loader.ts';
 import { STAGE_SPEC_SCHEMAS, validateStageSpec, type StageSpec } from '../spec/validate.ts';
 import { BRIEF_PATHS, briefPath, hashFile, isDirectory, isFile, listFilesRecursive, readJson, writeJson, type LoadedBrief } from '../brief/load.ts';
+import { CORE_ARCHETYPES } from '../brief/types.ts';
 import { generatedArchetypes, injectDesignAcceptance, type DesignSeverityChange } from './acceptance.ts';
 import { carryRouteNaming, type RouteProposal } from './carry-routes.ts';
 import { renderFragments } from './fragments.ts';
@@ -43,6 +44,8 @@ export type ResponseMode = 'session' | 'samples';
 export interface DecomposedCompileOptions {
   /** Plan only: no session, nothing written to the brief. */
   preview?: boolean;
+  /** Ignore answers cached in compiled/cache: every phase runs a session again. */
+  fresh?: boolean;
   /** Reasoning phases read sample responses; the session plumbing runs on the stub. */
   dryRun?: boolean;
   /** Recorded or sample responses to read first (implies a dry run); the POC's samples fill any gap. */
@@ -227,9 +230,14 @@ async function respond(ctx: Context, input: {
   }
 
   const cacheFile = path.join(ctx.cacheDir, `${input.label}.json`);
-  const cached = isFile(cacheFile) ? await readJson<CacheEntry>(cacheFile).catch(() => undefined) : undefined;
+  const cached = !ctx.options.fresh && isFile(cacheFile) ? await readJson<CacheEntry>(cacheFile).catch(() => undefined) : undefined;
   const cachedResponse = cached ? path.join(ctx.cacheDir, cached.response) : undefined;
-  if (cached && cachedResponse && cached.promptSha256 === promptSha256 && cached.model === ctx.settings.model && cached.effort === ctx.settings.effort && isFile(cachedResponse)) {
+  // A cached answer is reused only while it still passes the phase's checks (an answer cached before checks were
+  // re-run on retries, or under older checks, would otherwise fail every compile the same way).
+  const cachedStillPasses = async () => !input.validate || !cachedResponse
+    || (await input.validate(await readFile(cachedResponse, 'utf8'))).filter(Boolean).length === 0;
+  if (cached && cachedResponse && cached.promptSha256 === promptSha256 && cached.model === ctx.settings.model && cached.effort === ctx.settings.effort && isFile(cachedResponse)
+    && await cachedStillPasses()) {
     await mkdir(path.dirname(input.destination), { recursive: true });
     await cp(cachedResponse, input.destination);
     ctx.log(`    ${input.label}: unchanged input, answer reused from ${path.relative(ctx.compiledDir, cachedResponse)}`);
@@ -242,7 +250,8 @@ async function respond(ctx: Context, input: {
     runDir: ctx.shim.runDir, promptFile: input.prompt.file, destination: input.destination, kind: input.kind, label: input.label,
     settings: ctx.settings, claude: ctx.options.claude, validate: input.validate, workingDirectory: ctx.sessionDir,
   });
-  await cacheAnswer(ctx, input.label, promptSha256, input.destination, session);
+  if ((session.checkProblems ?? []).length === 0) await cacheAnswer(ctx, input.label, promptSha256, input.destination, session);
+  else ctx.log(`    ${input.label}: the answer still fails its checks after ${session.retried ? 'its corrections' : 'one attempt'}; not cached, the next compile asks again`);
   return {
     response: input.destination,
     session,
@@ -526,8 +535,10 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
       if (!isFile(file)) continue;
       const spec = await readJson<StageSpec>(file);
       let changed = false;
-      // A brief with no source URL (Figma, a codebase) compiles to stage-spec v2, where sourceUrl is optional.
-      if (!shim.hasSourceUrl && spec.schemaVersion === 1) {
+      // A brief with no source URL (Figma, a codebase) compiles to stage-spec v2, where sourceUrl is optional; so does
+      // one whose routes use an archetype outside v1's enum (an ingested site's template names, an agent's own ids).
+      const ownArchetypes = (spec.routes ?? []).some((r: { archetype?: string }) => typeof r.archetype === 'string' && !(CORE_ARCHETYPES as readonly string[]).includes(r.archetype));
+      if ((!shim.hasSourceUrl || ownArchetypes) && spec.schemaVersion === 1) {
         spec.schemaVersion = 2;
         changed = true;
       }
