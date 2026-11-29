@@ -8,7 +8,7 @@ import { loadPackSet, PACKS_DIR, PackError, REPO_ROOT } from '../../src/packs/lo
 import { toPocManifest } from '../../src/packs/poc-manifest.ts';
 import type { Pack } from '../../src/packs/types.ts';
 
-// The packs the POC's stage manifest describes; kentico.migration (stage 08) has no POC counterpart (D-28).
+// The packs the POC's stage manifest describes; kentico.migration (stage 08) has no POC counterpart (D-35).
 const POC_PACKS = ['kentico.core', 'kentico.brochure-site', 'kentico.localization', 'kentico.multi-channel', 'kentico.search-maps', 'kentico.admin-localization', 'kentico.forms'];
 
 const baseline = async (name: string) =>
