@@ -159,7 +159,7 @@ export async function writeShim(brief: LoadedBrief, runDir: string): Promise<Shi
   else warnings.push('the brief has no design/ASSET-MANIFEST.json: the asset table fragment is empty and dropped assets cannot be detected');
   if (isFile(briefPath(brief.dir, BRIEF_PATHS.chrome))) await cp(briefPath(brief.dir, BRIEF_PATHS.chrome), path.join(html, 'CHROME-REFERENCE.json'));
   const hasTokens = brief.tokens !== undefined;
-  // write-site-profile.mjs (POC, pinned) reads tokens.roles unguarded; CSS-derived tokens (sales-cli) have none.
+  // write-site-profile.mjs (POC, pinned) reads tokens.roles unguarded; CSS-derived tokens (a crawl's) have none.
   if (brief.tokens) await writeJson(path.join(runDir, 'design', 'DESIGN-TOKENS.json'), { roles: {}, ...(withoutProv(brief.tokens) as object) });
 
   // ---- copy ---------------------------------------------------------------------------------------------------

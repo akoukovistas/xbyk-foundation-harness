@@ -1,6 +1,6 @@
-// The sales CLI's content model is a Markdown document (assets/skills/content-modeling/SKILL.md template: Languages,
+// A content model written as a Markdown document (the content-modeling template: Languages,
 // Reusable field schemas, Reusable content types, Page types, Page templates, Taxonomies, Content folders,
-// Sections, Widgets, Diagram, Assumptions). This parses it into the POC / sales content-model JSON
+// Sections, Widgets, Diagram, Assumptions). This parses it into the content-model JSON
 // (schemas/content-model.v1.schema.json, the P2 output shape) - but only claims success when the mapping is
 // faithful: every table has the template's columns, every data type maps to an Xperience data type, every field can
 // be typed, and the result passes the schema and the ported validator rules. Anything less is reported as problems
@@ -497,18 +497,18 @@ export function parseContentModelMarkdown(text: string, sourceRef: string): Pars
   const model: Record<string, unknown> = {
     schemaVersion: 1,
     kind: 'proposed-content-model',
-    knowledge: { skill: 'content-modeling (sales agent CLI)', version: 'markdown template', officialSources: [] },
+    knowledge: { skill: 'content-modeling (Markdown model)', version: 'markdown template', officialSources: [] },
     requirements: {
       businessGoals: summary ? [summary] : [],
       audiences: [],
       journeys: [],
-      approach: 'Reconstruction from a crawl by the sales agent CLI content-modeling skill; parsed from its Markdown by kfb prepare.',
+      approach: 'A content model written in Markdown; parsed by kfb prepare.',
       channels: site ? [{ name: site, type: 'Website' }] : [],
       languages: {
         primary: primary?.culture || undefined,
         inScope: primary?.culture ? [primary.culture] : [],
         proposedBySource: languages,
-        note: 'The sales demo always proposes a second language; which languages are built is the owner\'s decision (scope/scope.json, kfb confirm).',
+        note: 'A model may propose more languages than the owner builds; which languages are built is the owner\'s decision (scope/scope.json, kfb confirm).',
       },
       assumptions,
       exclusions: [],
@@ -520,7 +520,7 @@ export function parseContentModelMarkdown(text: string, sourceRef: string): Pars
     relationships,
     pageBuilder: { templates, sections: pbSections, widgets },
     rationale: [],
-    evidence: [`sales agent CLI content model ${sourceRef}`],
+    evidence: [`Markdown content model ${sourceRef}`],
     ...(namespace ? { namespace } : {}),
   };
   return { model, problems, inferred, namespace, site, languages };

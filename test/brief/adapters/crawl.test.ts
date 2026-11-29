@@ -4,31 +4,31 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { prepareBrief } from '../../../src/brief/adapters/index.ts';
-import { locateSalesCli } from '../../../src/brief/adapters/sales-cli.ts';
+import { locateCrawl } from '../../../src/brief/adapters/crawl.ts';
 import { confirmScope } from '../../../src/brief/confirm.ts';
 import { initBrief } from '../../../src/brief/init.ts';
 import { BriefError, isFile, listFilesRecursive, loadBrief } from '../../../src/brief/load.ts';
 import { runReadiness } from '../../../src/brief/readiness/ready.ts';
 import { readJsonFile, tempDir } from '../helpers.ts';
-import { SALES_FIXTURE, SECRET_MARKER, salesProject } from './helpers.ts';
+import { CRAWL_FIXTURE, SECRET_MARKER, crawlProject, prepareCrawl } from './helpers.ts';
 
-test('a sales project folder, its crawl folder, or neither', async (t) => {
-  const located = await locateSalesCli(SALES_FIXTURE);
-  assert.equal(located.crawlDir, path.join(SALES_FIXTURE, '.scratch', 'crawl'));
-  assert.equal(located.modelFile, path.join(SALES_FIXTURE, '.scratch', 'content-model.md'));
-  const direct = await locateSalesCli(path.join(SALES_FIXTURE, '.scratch', 'crawl'));
+test('a folder holding crawl/, the crawl folder itself, or neither', async (t) => {
+  const located = await locateCrawl(CRAWL_FIXTURE);
+  assert.equal(located.crawlDir, path.join(CRAWL_FIXTURE, 'crawl'));
+  assert.equal(located.modelFile, path.join(CRAWL_FIXTURE, 'content-model.md'));
+  const direct = await locateCrawl(path.join(CRAWL_FIXTURE, 'crawl'));
   assert.equal(direct.projectDir, undefined);
-  assert.equal(direct.modelFile, path.join(SALES_FIXTURE, '.scratch', 'content-model.md'));
+  assert.equal(direct.modelFile, path.join(CRAWL_FIXTURE, 'content-model.md'));
   const root = await tempDir(t);
-  await assert.rejects(locateSalesCli(root), /holds no sales CLI crawl/);
-  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `sales-cli:${path.join(root, 'nope')}` }), BriefError);
+  await assert.rejects(locateCrawl(root), /holds no crawl/);
+  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `crawl:${path.join(root, 'nope')}` }), /unknown source kind 'crawl'/);
 });
 
-test('sales-cli maps the crawl and the Markdown model into a schema-valid brief and never copies a secret', async (t) => {
-  const { root, project } = await salesProject(t);
+test('a crawl and its Markdown model map into a schema-valid brief and never copies a secret', async (t) => {
+  const { root, project } = await crawlProject(t);
   const brief = path.join(root, 'brief');
-  const result = await prepareBrief(brief, { source: `sales-cli:${project}` });
-  assert.equal(result.sourceId, 'sales-cli');
+  const result = await prepareCrawl(brief, project);
+  assert.equal(result.sourceId, 'crawl');
   assert.equal(result.created, true);
   assert.deepEqual(result.followUps, []);
   assert.equal(result.counts.skipped, 1); // the planted crawl/assets/license.txt; the project-root secrets are never even listed
@@ -36,16 +36,16 @@ test('sales-cli maps the crawl and the Markdown model into a schema-valid brief 
   const loaded = await loadBrief(brief);
   assert.deepEqual(loaded.problems, []);
   assert.deepEqual(loaded.manifest.project, { brand: 'Northwind Studio', prefix: 'Northwind', slug: 'northwind-studio', sourceUrl: 'https://www.northwind-studio.example/', primaryLanguage: 'en-US' });
-  assert.deepEqual(loaded.manifest.sources, [{ id: 'sales-cli', kind: 'sales-cli' }]);
+  assert.deepEqual(loaded.manifest.sources, [{ id: 'crawl', kind: 'crawl' }]);
   for (const section of ['sitemap', 'design', 'content', 'contentModel']) assert.equal(loaded.manifest.sections[section].status, 'present', section);
 
   // sitemap: captured pages in URL order, the uncaptured /journal/ as a container
   const routes = loaded.routes!.routes;
   assert.deepEqual(routes.map((r) => [r.routeKey, r.archetype, r.parentRouteKey, r.navOrder, r.container]), [
     ['home', 'home', null, null, false],
-    ['about', 'content', null, 1, false],
-    ['contact', 'content', null, 4, false],
-    ['journal/opening-the-studio', 'content', 'journal', null, false],
+    ['about', 'inner', null, 1, false],
+    ['contact', 'inner', null, 4, false],
+    ['journal/opening-the-studio', 'inner', 'journal', null, false],
     ['services', 'listing', null, 2, false],
     ['services/consulting', 'detail', 'services', 1, false],
     ['services/training', 'detail', 'services', 2, false],
@@ -95,7 +95,7 @@ test('sales-cli maps the crawl and the Markdown model into a schema-valid brief 
   assert.ok(isFile(path.join(brief, 'design', 'reference', 'captures', 'home.png')));
   assert.ok(isFile(path.join(brief, 'design', 'reference', 'captures', 'home.interactions.json')));
   assert.deepEqual(loaded.archetypes!.archetypes.map((a) => [a.id, a.status, a.reference]), [
-    ['home', 'captured-unverified', 'home.html'], ['content', 'captured-unverified', 'about.html'], ['listing', 'captured-unverified', 'services.html'], ['detail', 'captured-unverified', 'services--consulting.html'],
+    ['home', 'captured-unverified', 'home.html'], ['inner', 'captured-unverified', 'about.html'], ['listing', 'captured-unverified', 'services.html'], ['detail', 'captured-unverified', 'services--consulting.html'],
   ]);
   assert.equal(loaded.tokens!.layout!.container!.px, 1200);
   assert.equal(loaded.tokens!._prov.confidence, 'medium');
@@ -118,10 +118,10 @@ test('sales-cli maps the crawl and the Markdown model into a schema-valid brief 
   assert.ok(Object.keys(sources.sources[0].files).every((f: string) => !/appsettings|\.xbyk/.test(f)));
 });
 
-test('kfb ready on a sales-cli brief: only the detected language is left to decide, then it is ready', async (t) => {
-  const { root, project } = await salesProject(t);
+test('kfb ready on a crawled brief: only the detected language is left to decide, then it is ready', async (t) => {
+  const { root, project } = await crawlProject(t);
   const brief = path.join(root, 'brief');
-  await prepareBrief(brief, { source: `sales-cli:${project}` });
+  await prepareCrawl(brief, project);
   const first = (await runReadiness(brief)).report;
   assert.equal(first.verdict, 'not-ready');
   assert.deepEqual(first.findings.filter((f) => f.severity !== 'info').map((f) => [f.check, f.group]), [['R-08', 'decide']]);
@@ -135,17 +135,17 @@ test('kfb ready on a sales-cli brief: only the detected language is left to deci
 });
 
 test('an unfaithful Markdown model is kept as evidence and readiness asks for the model step', async (t) => {
-  const { root, project } = await salesProject(t);
-  const modelFile = path.join(project, '.scratch', 'content-model.md');
+  const { root, project } = await crawlProject(t);
+  const modelFile = path.join(project, 'content-model.md');
   await writeFile(modelFile, (await readFile(modelFile, 'utf8')).replace('(`Northwind.Image`, max 1) | no | Landscape', '(`Northwind.Image`) | no | Landscape'), 'utf8');
   const brief = path.join(root, 'brief');
-  const result = await prepareBrief(brief, { source: `sales-cli:${project}` });
+  const result = await prepareCrawl(brief, project);
   assert.equal(result.followUps.length, 1);
   assert.equal(result.followUps[0].step, 'model');
   assert.match(result.followUps[0].reason, /ServiceImage: the selector states no maximum/);
   assert.ok(!isFile(path.join(brief, 'content-model', 'model.json')));
   assert.ok(isFile(path.join(brief, 'content-model', 'docs', 'content-model.md')));
-  const draft = await readJsonFile(path.join(brief, 'sources', 'sales-cli', 'content-model.draft.json'));
+  const draft = await readJsonFile(path.join(brief, 'sources', 'crawl', 'content-model.draft.json'));
   // The parser's own finding, and the ported validator's rule for the same field.
   assert.equal(draft.problems.length, 2);
   assert.match(draft.problems[1], /^validator: selector-limits at contentTypes\[1\]\.fields\[2\]/);
@@ -158,26 +158,26 @@ test('an unfaithful Markdown model is kept as evidence and readiness asks for th
   const r04 = report.findings.filter((f) => f.check === 'R-04');
   assert.equal(r04.length, 1, 'one blocker, not the generic "no model" as well');
   assert.equal(r04[0].severity, 'blocker');
-  assert.match(r04[0].message, /source sales-cli: the Markdown content model could not be mapped faithfully/);
+  assert.match(r04[0].message, /source crawl: the Markdown content model could not be mapped faithfully/);
   assert.match(r04[0].answer!, /kfb model/);
 });
 
 test('a project without content-model.md: the crawl still maps, readiness asks for the model step', async (t) => {
-  const { root, project } = await salesProject(t);
-  await rm(path.join(project, '.scratch', 'content-model.md'));
+  const { root, project } = await crawlProject(t);
+  await rm(path.join(project, 'content-model.md'));
   const brief = path.join(root, 'brief');
-  const result = await prepareBrief(brief, { source: `sales-cli:${project}` });
+  const result = await prepareCrawl(brief, project);
   assert.match(result.warnings.join('\n'), /no content-model\.md found/);
   const { report } = await runReadiness(brief);
-  assert.ok(report.findings.some((f) => f.check === 'R-04' && /holds no content-model\.md/.test(f.message)));
+  assert.ok(report.findings.some((f) => f.check === 'R-04' && /has no content-model\.md beside it/.test(f.message)));
   assert.ok(report.findings.some((f) => f.check === 'R-04' && /no content-model documents/.test(f.message) && f.severity === 'warning'));
 });
 
-test('sales-cli fills a brief kfb init made: the brief\'s identity wins, a disagreement is a conflict', async (t) => {
-  const { root, project } = await salesProject(t);
+test('a crawl fills a brief kfb init made: the brief\'s identity wins, a disagreement is a conflict', async (t) => {
+  const { root, project } = await crawlProject(t);
   const brief = path.join(root, 'brief');
   await initBrief(brief, { brand: 'Northwind Design', prefix: 'Northwind', primaryLanguage: 'en-GB' });
-  const result = await prepareBrief(brief, { source: `sales-cli:${project}` });
+  const result = await prepareCrawl(brief, project);
   assert.equal(result.created, false);
   assert.match(result.warnings.join('\n'), /the brief's primary language is en-GB|1 unresolved conflict/);
   const { manifest, routes, pages } = await loadBrief(brief);
@@ -187,9 +187,9 @@ test('sales-cli fills a brief kfb init made: the brief\'s identity wins, a disag
   assert.ok(routes!.routes.every((r) => Object.keys(r.variants).join() === 'en-GB'));
   assert.ok(pages.every((p) => p.culture === 'en-GB'));
   const conflicts = await readJsonFile(path.join(brief, 'readiness', 'CONFLICTS.json'));
-  assert.deepEqual(conflicts.conflicts.map((c: { topic: string; resolved: boolean }) => [c.topic, c.resolved]), [["project brand: the brief says 'Northwind Design', the sales-cli source says 'Northwind Studio'", false]]);
+  assert.deepEqual(conflicts.conflicts.map((c: { topic: string; resolved: boolean }) => [c.topic, c.resolved]), [["project brand: the brief says 'Northwind Design', the crawl source says 'Northwind Studio'", false]]);
   // --brand / --prefix override what the source suggests when the brief is created by prepare
   const other = path.join(root, 'other');
-  await prepareBrief(other, { source: `sales-cli:${project}`, brand: 'NW', prefix: 'Nw' });
+  await prepareCrawl(other, project, { brand: 'NW', prefix: 'Nw' });
   assert.deepEqual((await loadBrief(other)).manifest.project.prefix, 'Nw');
 });

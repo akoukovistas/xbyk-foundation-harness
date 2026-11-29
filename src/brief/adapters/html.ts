@@ -1,5 +1,5 @@
 // A small HTML reader for the deterministic adapters, with no dependency (the harness has no HTML parser and adds
-// none). It is built for one kind of input: markup a browser serialised from its DOM (the sales CLI's rendered.html
+// none). It is built for one kind of input: markup a browser serialised from its DOM (a crawl's rendered.html
 // is `document.documentElement.outerHTML`, re-serialised by cheerio). Such markup is well formed - every non-void
 // element is closed, attributes are quoted, scripts are gone - so a tokenizer plus an open-element stack reads it
 // exactly. Hand-written HTML with omitted end tags is handled for the common cases (p, li, dt/dd, tr/td/th, option)

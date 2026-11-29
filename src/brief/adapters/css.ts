@@ -1,4 +1,4 @@
-// Design tokens derived from stylesheets alone (the sales CLI captures no computed styles). Deterministic, no
+// Design tokens derived from stylesheets alone (a crawl captures no computed styles). Deterministic, no
 // dependency: a small CSS reader walks rules (through @media / @supports / @layer), then the tokens are what the
 // stylesheets declare most often - font stacks by role, @font-face families, colours by frequency (custom
 // properties resolved), the container max-width, breakpoints and the heading/body type scale.
@@ -397,7 +397,7 @@ export function deriveTokens(sources: CssSource[], prov: (ref: string, confidenc
   const tokens: Record<string, unknown> = {
     schemaVersion: 1,
     kind: 'design-tokens',
-    note: 'Derived by kfb prepare (sales-cli) from the captured stylesheets and inline <style> blocks only: frequency of declarations, not computed styles.',
+    note: 'Derived by kfb prepare from the captured stylesheets and inline <style> blocks only: frequency of declarations, not computed styles.',
     evidence: { pages, stylesheets: sources.map((s) => ({ label: s.label, bytes: Buffer.byteLength(s.text) })), elementsScanned: 0 },
     palette,
     fontFamilies,

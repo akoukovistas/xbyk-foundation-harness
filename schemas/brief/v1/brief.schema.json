@@ -27,7 +27,7 @@
         "required": ["id", "kind"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-          "kind": { "type": "string", "description": "Adapter kind: poc-run, sales-cli, content-model, markdown, figma, codebase, notes, ..." },
+          "kind": { "type": "string", "description": "Adapter kind: poc-run, content-model, markdown, ingest, staged, ..." },
           "mode": { "type": "string" }
         }
       }

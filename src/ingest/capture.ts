@@ -2,9 +2,9 @@
 // crawl: the database already says which pages exist and what each is made of (inventory/pages.json); this renders
 // the slice (slice.ts) in a browser so the builder gets the site's real markup, styles, images and fonts to match.
 //
-// Output: <ingest>/capture/, in the sales CLI crawl format (crawl.json, archive/<path>/{metadata.json, rendered.html,
-// render.png}, assets/ + assets-map.json), so the existing reader turns it into the brief's design mirror, tokens,
-// navigation and copy (src/brief/adapters/sales-cli.ts, through ingest.ts). Scripts are stripped: a reference is the
+// Output: <ingest>/capture/, in the crawl format (crawl.json, archive/<path>/{metadata.json, rendered.html,
+// render.png}, assets/ + assets-map.json), which the crawl reader turns into the brief's design mirror, tokens,
+// navigation and copy (src/brief/adapters/crawl.ts, through ingest.ts). Scripts are stripped: a reference is the
 // rendered DOM, and it must not call the source's APIs when opened later.
 import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';

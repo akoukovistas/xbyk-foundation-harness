@@ -9,7 +9,7 @@ Sources, cited by their own identifiers:
 
 - **F-xx / FN-xx** — the DevEx experiment's friction log (`docs/experiment/FEEDBACK-LOG.md` in that repository)
   (F-01 to F-30, two sessions, 30 findings, 25 submitted to Kentico).
-- **G-x** — the sales POC CLI's demo-build guardrails, `ingest/references/guardrails.md`.
+- **G-x** — the demo-build guardrails of an internal Kentico tool, carried over as `ingest/references/guardrails.md`.
 - **B-x** — defects in the DevEx benchmark project itself (`feature/Manual_benchmark_run`), found while
   reading it as source material.
 
@@ -83,7 +83,7 @@ the workspace at `.harness/reference/`).
 | F-19 | A required checkbox in a Form Builder form is not enforced server-side | A consent record that does not reflect an actual agreement | Out of scope for stages 02-06; recorded for the forms stage |
 | B-4 | The benchmark's stage-02 prompt told the builder to "note axe in CLAUDE.md" — and that stage's CLAUDE.md mentions neither axe nor Tailwind nor Playwright, and the project has no `package.json` | An instruction that cannot be followed | Step 01 installs the front-end toolchain and writes the CLAUDE.md that names it; `Expand-PromptTemplate` throws on an unreplaced placeholder |
 
-## 6. Content quality — the sales guardrails
+## 6. Content quality — the demo-build guardrails
 
 | # | Guardrail | Symptom of breaking it | Enforced by |
 |---|---|---|---|
@@ -110,7 +110,7 @@ the workspace at `.harness/reference/`).
 
 | # | Pitfall | Symptom | Enforced by |
 |---|---|---|---|
-| B-7 | The benchmark commits `CMSHashStringSalt` in `appsettings.json` and an admin password in its scripts; the sales CLI commits a Management API secret in `appsettings.Development.json` and its `.mcp.json` | Secrets in a repository that gets handed to a partner | Step 01 keeps generated secrets in gitignored files only, sets them on the child process environment, and scans the staged diff before every commit; gate `static` check `appsettings-secrets` |
+| B-7 | The benchmark commits `CMSHashStringSalt` in `appsettings.json` and an admin password in its scripts; an internal demo tool commits a Management API secret in `appsettings.Development.json` and its `.mcp.json` | Secrets in a repository that gets handed to a partner | Step 01 keeps generated secrets in gitignored files only, sets them on the child process environment, and scans the staged diff before every commit; gate `static` check `appsettings-secrets` |
 | — | The builder edits the rubric it is graded against | A stage that passes because the requirements changed | `build_resources` lives outside the workspace, is mounted read-only via `--add-dir`, is denied writes in `.claude/settings.json`, and is SHA-256 verified before judging |
 | — | A half-failed stage poisons every later stage | Stage N+1 builds on content that was never correct | Commit and tag `stage-NN-green` per stage, with a database backup; stage N+1 refuses to start unless N is green |
 

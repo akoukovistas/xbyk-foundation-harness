@@ -51,7 +51,7 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 - [ ] Sample projects: a KX13 site (via the kentico-kx13-migration auditor), a WordPress or Umbraco export, a static
       site repo, a loose folder of markdown/docs.
 - [ ] `foundation-codebase-input` skill: content types -> content model, templates -> archetypes, content -> pages;
-      if the site runs locally, recommend a sales CLI crawl of localhost instead.
+      if the site runs locally, capture its rendered pages as references (done in the skill, 2026-11-29).
 - [ ] `foundation-notes-input`: free-form notes -> `scope/instructions.md` and model hints.
 
 ### Shared by M7a-c: reference generator (`kfb generate-references`)

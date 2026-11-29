@@ -5,7 +5,7 @@
 //   shim         the brief as the POC run folder its scripts read (src/compile/shim.ts, as kfb compile writes it), in
 //                compiled/model-run/, plus what P2 reads that compile does not: one discovery/pages/<id>/content.md
 //                per page (PAGE_EXEMPLARS) and ingest/SOURCE-MODEL.json (SOURCE_MODEL: the model drafts and documents
-//                the sources brought, e.g. the sales CLI's content-model.draft.json and content-model/docs/*.md)
+//                the sources brought, e.g. a Markdown model's content-model.draft.json and content-model/docs/*.md)
 //   loop         per pass: P2-modeler (render-prompt.mjs, a tool-less session), then P2-verifier; it stops when the
 //                verifier asks for no revision, or at --max-verifier-pass (default 2), as the POC did
 //   repair       a model that fails the validator on selector limits alone gets one more turn in the last modeler
@@ -213,7 +213,7 @@ async function writePageEvidence(ctx: Context): Promise<number> {
 
 /**
  * ingest/SOURCE-MODEL.json (SOURCE_MODEL, "adapter evidence, authoritative when present"): the model drafts the
- * sources left for this step (followUps refs ending .json, e.g. sources/sales-cli/content-model.draft.json) and the
+ * sources left for this step (followUps refs ending .json, e.g. sources/ingest/content-model.draft.json) and the
  * model documents (content-model/docs/*.md and .md refs). Not written when the brief carries none.
  */
 async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
@@ -458,7 +458,7 @@ export async function runModel(dir: string, options: ModelOptions = {}): Promise
   try {
     log('  shim');
     // P2 reads no design token. write-site-profile.mjs reads tokens.roles unguarded, and tokens derived from CSS (the
-    // sales-cli adapter) have none, so such tokens stay out of this shim rather than stop the model step.
+    // crawl reader) have none, so such tokens stay out of this shim rather than stop the model step.
     const tokensUsable = brief.tokens === undefined || (typeof brief.tokens.roles === 'object' && brief.tokens.roles !== null);
     const shim = await writeShim(tokensUsable ? brief : { ...brief, tokens: undefined }, runDir);
     if (!tokensUsable) shim.warnings.push(`${BRIEF_PATHS.tokens} has no roles, which the POC's write-site-profile.mjs needs: left out of the model shim (P2 does not read tokens; kfb compile reads them)`);

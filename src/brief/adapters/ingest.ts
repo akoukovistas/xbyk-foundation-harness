@@ -1,8 +1,8 @@
 // kfb prepare --source ingest:<ingestDir>: an existing project, ingested (kfb ingest scan / run / capture), into a
 // brief. Two halves:
 //
-//   capture/        the slice rendered from the running source site, in the crawl format: the sales CLI reader turns
-//                   it into the design mirror, tokens, navigation and the copy (sales-cli.ts, reused unchanged)
+//   capture/        the slice rendered from the running source site, in the crawl format: the crawl reader turns it
+//                   into the design mirror, tokens, navigation and the copy (crawl.ts)
 //   inventory/      what only the source knows replaces what a crawl has to guess: each route's archetype comes from
 //                   its page template or page type, not the URL tree; the source's content types with their fields and
 //                   usage become the evidence the content-model step (kfb model) remodels for Xperience by Kentico
@@ -18,7 +18,7 @@ import type { SourceInventory, SourcePage } from '../../ingest/inventory.ts';
 import { BRIEF_PATHS, BriefError, hashFile, isDirectory, isFile, readJson } from '../load.ts';
 import type { Archetype, BriefRoute, NavigationItem } from '../types.ts';
 import { makeProv, type Contribution } from './common.ts';
-import { salesCliContribution } from './sales-cli.ts';
+import { crawlContribution } from './crawl.ts';
 
 export const SOURCE_MODEL_DOC = `${BRIEF_PATHS.modelDocs}/source-content-model.md`;
 
@@ -138,7 +138,7 @@ export async function ingestContribution(location: string, sourceId: string, bri
   const pages = (await readJson<{ pages: SourcePage[] }>(pagesFile)).pages;
 
   // ---- the rendered slice: design, tokens, navigation, copy
-  const c = await salesCliContribution(captureDir, sourceId, briefDir);
+  const c = await crawlContribution(captureDir, sourceId, briefDir);
   c.kind = 'ingest';
   c.ref = dir;
   c.sourceFiles['inventory/source-inventory.json'] = await hashFile(inventoryFile);
@@ -185,7 +185,7 @@ export async function ingestContribution(location: string, sourceId: string, bri
   const captureOrigin = new URL((await readJson<{ url: string }>(path.join(captureDir, 'crawl.json'))).url).origin;
   for (const page of c.pages) {
     page.body = page.body.split(SOURCE_ORIGIN).join('').split(captureOrigin).join('')
-      .replace('from the sales CLI crawl (rendered.html)', 'from the source site as it rendered (kfb ingest capture)');
+      .replace('from the crawl (rendered.html)', 'from the source site as it rendered (kfb ingest capture)');
     delete page.frontMatter.sourceUrl;
   }
   for (const asset of c.assets?.entries ?? []) {

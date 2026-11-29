@@ -7,7 +7,7 @@ import { checkModel } from '../../../src/brief/adapters/content-model.ts';
 import { coloursIn, deriveTokens } from '../../../src/brief/adapters/css.ts';
 import { parseContentModelMarkdown } from '../../../src/brief/adapters/model-markdown.ts';
 import type { Prov } from '../../../src/brief/types.ts';
-import { SALES_FIXTURE } from './helpers.ts';
+import { CRAWL_FIXTURE } from './helpers.ts';
 
 const prov = (ref: string, confidence: Prov['confidence'], note?: string): Prov => ({ source: 's', ref, method: 'deterministic', confidence, ...(note ? { note } : {}) });
 
@@ -17,7 +17,7 @@ test('colour literals: hex, rgb(a), hsl and white/black become #rrggbb; transluc
 });
 
 test('tokens from the fixture stylesheet: fonts by role, @font-face, palette by frequency, container, breakpoints', async () => {
-  const css = await readFile(path.join(SALES_FIXTURE, '.scratch', 'crawl', 'assets', 'site--a1b2c3d4e5f6.css'), 'utf8');
+  const css = await readFile(path.join(CRAWL_FIXTURE, 'crawl', 'assets', 'site--a1b2c3d4e5f6.css'), 'utf8');
   const { tokens, confidence, warnings } = deriveTokens([{ label: 'site.css', text: css }, { label: 'inline', text: '.hero { background-color: #0a2540; }' }], prov, 7);
   const t = tokens as Record<string, any>;
   assert.equal(t.kind, 'design-tokens');
@@ -51,7 +51,7 @@ test('no stylesheet worth the name: low confidence and warnings, never invented 
 });
 
 test('the fixture Markdown model maps faithfully onto the content-model schema and the validator rules', async () => {
-  const text = await readFile(path.join(SALES_FIXTURE, '.scratch', 'content-model.md'), 'utf8');
+  const text = await readFile(path.join(CRAWL_FIXTURE, 'content-model.md'), 'utf8');
   const parsed = parseContentModelMarkdown(text, 'content-model.md');
   assert.deepEqual(parsed.problems, []);
   assert.deepEqual(checkModel(parsed.model), { schema: [], rules: [] });
@@ -84,7 +84,7 @@ test('the fixture Markdown model maps faithfully onto the content-model schema a
 });
 
 test('what the Markdown does not say is a problem, not a guess', async () => {
-  const text = await readFile(path.join(SALES_FIXTURE, '.scratch', 'content-model.md'), 'utf8');
+  const text = await readFile(path.join(CRAWL_FIXTURE, 'content-model.md'), 'utf8');
   const broken = text
     .replace('Combined content selector (`Northwind.Image`, max 1) | no | Landscape', 'Combined content selector (`Northwind.Image`) | no | Landscape')
     .replace('| `ImageShortDescription` | Text |', '| `ImageShortDescription` | Geo point |')

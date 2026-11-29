@@ -1,6 +1,6 @@
 // Text normalisation and similarity, for the near-duplicate scan that catches faked reuse.
 //
-// The rule the check enforces (sales guardrail 1, and the stage-04 reuse plan): reuse means referencing
+// The rule the check enforces (demo-build guardrail G-1, and the stage-04 reuse plan): reuse means referencing
 // the same content item. Two items of the same type whose normalised text is nearly the same, under two
 // different code names, is a copy — and a copy is what the reuse ratio was supposed to prevent.
 

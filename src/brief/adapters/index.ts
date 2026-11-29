@@ -12,14 +12,12 @@ import { ingestContribution } from './ingest.ts';
 import { markdownContribution } from './markdown.ts';
 import { applyContribution } from './merge.ts';
 import { prepareFromPocRun, type PrepareMode } from './poc-run.ts';
-import { salesCliContribution } from './sales-cli.ts';
 import { stagedContribution } from './staged.ts';
 
 export type { PrepareMode } from './poc-run.ts';
 
 export const SOURCE_KINDS = {
   'poc-run': 'a POC ingest run folder (runs/<id>/); --mode passthrough (default) or decompose',
-  'sales-cli': 'a sales agent CLI project folder (with .scratch/crawl) or its crawl folder',
   'content-model': 'a content model JSON file (schemas/content-model.v1.schema.json)',
   markdown: 'a folder of Markdown pages with front matter (pageKey/routeKey/path, culture, archetype, parent, navOrder, title)',
   ingest: 'an existing project ingested by kfb ingest (scan with its database, run, capture): its rendered slice and source model',
@@ -76,13 +74,24 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
     const result = await prepareFromPocRun(root, location, options.mode);
     return { kind, ...result, conflicts: { added: 0, unresolved: 0 }, followUps: [], created: !existed };
   }
+  return importContribution(root, kind, options, (sourceId) => {
+    if (kind === 'content-model') return contentModelContribution(location, sourceId);
+    if (kind === 'ingest') return ingestContribution(location, sourceId, root);
+    if (kind === 'staged') return stagedContribution(location, sourceId);
+    return markdownContribution(location, sourceId, root);
+  });
+}
+
+/**
+ * The common tail of every adapter but poc-run: a free source id for `kind`, the adapter's contribution, merged into
+ * the brief. Exported for readers that are not source kinds of their own (the tests import a crawl through it).
+ */
+export async function importContribution(
+  dir: string, kind: string, options: Pick<PrepareOptions, 'brand' | 'prefix'>, read: (sourceId: string) => Promise<Contribution>,
+): Promise<PrepareResult> {
+  const root = path.resolve(dir);
   const sourceId = allocateSourceId(kind, await takenSourceIds(root));
-  let contribution: Contribution;
-  if (kind === 'sales-cli') contribution = await salesCliContribution(location, sourceId, root);
-  else if (kind === 'content-model') contribution = await contentModelContribution(location, sourceId);
-  else if (kind === 'ingest') contribution = await ingestContribution(location, sourceId, root);
-  else if (kind === 'staged') contribution = await stagedContribution(location, sourceId);
-  else contribution = await markdownContribution(location, sourceId, root);
+  const contribution = await read(sourceId);
   const merged = await applyContribution(root, sourceId, contribution, { brand: options.brand, prefix: options.prefix });
   return {
     kind,
