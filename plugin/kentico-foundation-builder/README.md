@@ -29,6 +29,7 @@ keep extending it. The skills drive the foundation harness (`kfb`) in this repos
 | `foundation-status` | Check the progress of a running build |
 | `foundation-results` | Read the build report and evidence, open the site, plan follow-ups |
 | `foundation-handover` | Preview: check a finished project is ready to hand over |
+| `foundation-report-issue` | Report a defect in the harness or this plugin as a GitHub issue, stripped of anything private |
 
 Use them in roughly that order. You rarely name a skill: describe what you want, and the agent picks it.
 

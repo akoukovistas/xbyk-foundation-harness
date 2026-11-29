@@ -137,6 +137,13 @@ Notes:
 | [docs/ROADMAP.md](./docs/ROADMAP.md), [docs/TODO.md](./docs/TODO.md) | What's done and what's next |
 | [AGENTS.md](./AGENTS.md) | Layout and conventions for working on the harness itself |
 
+## Issues
+
+Found a problem with the harness or the plugin? Open an issue at
+https://github.com/akoukovistas/xbyk-foundation-harness/issues. Agents using the plugin do this through the
+`foundation-report-issue` skill, which strips private details first. Xperience by Kentico product issues go to
+Kentico, not here.
+
 ## Contributing
 
 Read [AGENTS.md](./AGENTS.md). Run `npm test` and `npm run typecheck` before opening a pull request.
