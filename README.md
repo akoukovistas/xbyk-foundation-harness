@@ -1,58 +1,144 @@
-# Xperience by Kentico: KentiCopilot foundation tool
+# Xperience by Kentico foundation harness
 
-[![Kentico support](https://img.shields.io/badge/Kentico-Supported-0078D4)](#support)
-
-## What is the foundation tool?
-
-The foundation tool builds a first, working Xperience by Kentico project that matches an existing website or design
-as closely as possible, so a partner team can keep extending it. You give it three inputs:
-
-- **Design**: static HTML pages, a Figma file, or a design captured from a live site
-- **Content model**: a content-model JSON file, or evidence it can derive one from
-- **Custom instructions**: scope, languages, channels and anything else the build must respect
-
-It checks the inputs are complete before any build starts, then runs autonomously: it provisions the project and
-database, runs Claude Code builders stage by stage, verifies each stage with deterministic gates and independent
-judges, fixes what fails, and commits and tags every green stage.
+Build a first, working Xperience by Kentico project from what you already have: a Figma design, an existing site's
+codebase, a crawl, or notes. The result is an ordinary Xperience project and git repository that a team keeps
+extending.
 
 > [!NOTE]
-> Status: early development. The build pipeline is being ported from the internal proof of concept
-> (the internal POC) to Node so it runs on Windows and macOS. See [the roadmap](./docs/ROADMAP.md) for
-> what works today.
+> Community project, not supported by Kentico. It runs on Windows today; macOS support is in progress. Builds call
+> Claude Code and spend real money: a brochure site stage is around 100 USD at list prices.
+
+## How it works
+
+You give it three inputs:
+- **Design**: a Figma file, captured pages of a running site, or static HTML.
+- **Content model**: a model JSON file, or the evidence to propose one.
+- **Custom instructions**: scope, languages, anything the build must respect.
+
+They go into a **foundation brief**, a folder that records where every item came from. `kfb ready` checks the brief is
+complete, and the build refuses a brief that isn't ready.
+
+Then `kfb build` runs on its own for hours:
+1. It provisions the project and database.
+2. It runs headless Claude Code builders stage by stage.
+3. It verifies each stage with deterministic gates and independent judges.
+4. It runs up to two fix passes.
+5. It commits and tags every green stage (`stage-NN-green`).
+
+Inputs come in two ways:
+
+| Input | How it gets into the brief |
+|---|---|
+| Figma, any codebase (WordPress, Umbraco, Jekyll, Next.js, HTML), notes | An agent discovers it (source, design, content model), writes a staging folder in the brief's layout, and `kfb prepare --source staged:` validates and imports it. See [docs/STAGING.md](./docs/STAGING.md) |
+| Kentico Xperience 13 or 12 site | `kfb ingest` reads the code and database, runs the site locally and captures it |
+| A content-model JSON file, Markdown pages with page front matter | `kfb prepare` reads them directly |
+
+The agent side is the `kentico-foundation-builder` plugin in [`plugin/`](./plugin/kentico-foundation-builder/README.md).
+You describe what you want in Claude Code, and its skills run the right `kfb` commands and ask you only the decisions
+that are yours.
+
+### Stages
+
+| Stage | Builds | Maturity |
+|---|---|---|
+| 01 | Provisioning: project, database, licence, admin user | Proven |
+| 02 brochure site | Content types, page templates, widgets, pages and copy, navigation, design | Proven on real sites |
+| 04 multi-channel | A second website channel, when the source has one | Parity-tested only |
+| 05 integrations | Search, sitemap, robots, structured data | Green on a real site |
+| 06 admin localisation | Admin and content languages | Green on a real site |
+| 07 forms | Form Builder forms with placeholder notification recipients | Green on a real site |
+| 08 migration | Every page of an ingested Kentico site | Unproven |
+
+`kfb compile --preview` shows which stages a brief enables.
 
 ## Requirements
 
-- Node.js 22.18 or later
-- .NET SDK and ASP.NET Core runtime for the latest `Kentico.Xperience.Templates` (`kfb build` builds on the latest stable
-  Xperience release from NuGet unless `--xperience-version` names one)
-- SQL Server: LocalDB on Windows, or a SQL Server container on macOS
-- Claude Code with the [KentiCopilot](https://github.com/Kentico/xperience-by-kentico-kenticopilot)
-  `kentico-web-development` plugin and the Kentico Docs MCP server
-- An Xperience by Kentico license file
+- Windows 11 (macOS in progress), with `git config --global core.longpaths true`
+- Node.js 22.18 or later, npm, git
+- .NET SDK and ASP.NET Core runtime for the latest `Kentico.Xperience.Templates` (`dotnet new install Kentico.Xperience.Templates`)
+- SQL Server: LocalDB on Windows
+- PowerShell 7.2 or later
+- Claude Code, signed in, with:
+  - the [`kentico-web-development`](https://github.com/Kentico/xperience-by-kentico-kenticopilot) plugin;
+  - the Kentico Docs MCP server, registered at user scope and authorised;
+  - the Figma MCP server, for Figma input.
+- An Xperience by Kentico licence file
+
+`kfb doctor` checks all of these, and `kfb doctor --fix` installs the plugins and MCP servers it safely can.
 
 ## Install
 
 ```bash
-git clone https://github.com/akoukovistas/xperience-community-foundation-harness.git
-cd xperience-community-foundation-harness
+git clone https://github.com/akoukovistas/xbyk-foundation-harness.git
+cd xbyk-foundation-harness
 npm install
 npm --prefix vendor/design-validation ci
-node bin/kfb.mjs help
 ```
 
-Partner developers will drive the tool from Claude Code through the `kentico-foundation-builder` plugin in the
-KentiCopilot marketplace once it is published.
+Then set two user environment variables, and restart your terminal and Claude Code so they're visible:
+
+| Variable | Value |
+|---|---|
+| `KFB_HOME` | This clone's folder |
+| `XBYK_LICENSE_FILE` | The path to your licence file (never copy the licence into a brief or a repository) |
+
+Install the agent plugin:
+
+```text
+claude plugin marketplace add akoukovistas/xbyk-foundation-harness
+claude plugin install kentico-foundation-builder@xbyk-foundation-harness
+```
+
+Restart Claude Code again; plugins load when a session starts.
+
+## Run a build with an agent
+
+In Claude Code, outside this repository (for example in `C:\foundation\<project>`):
+
+```text
+Check whether I can run a foundation build on this machine.
+Start a foundation brief for Contoso Council from the Figma file https://www.figma.com/design/<key>/Contoso.
+Propose the content model.
+Is the brief ready to build?
+Build it, brochure site stage first.
+How is the build going?
+```
+
+The plugin's [README](./plugin/kentico-foundation-builder/README.md) walks through each step and what to review.
+
+## Run a build by hand
+
+```bash
+node bin/kfb.mjs doctor
+node bin/kfb.mjs init C:\foundation\contoso\brief --brand "Contoso Council" --prefix Contoso
+# stage the source (docs/STAGING.md), then:
+node bin/kfb.mjs prepare --brief C:\foundation\contoso\brief --source staged:C:\foundation\contoso\staging\figma-20261130
+node bin/kfb.mjs model --brief C:\foundation\contoso\brief            # propose the content model, then review OVERVIEW.html
+node bin/kfb.mjs ready --brief C:\foundation\contoso\brief            # repeat until ready; answers in readiness/READINESS.md
+node bin/kfb.mjs compile --brief C:\foundation\contoso\brief
+node bin/kfb.mjs build --brief C:\foundation\contoso\brief --detach --json
+node bin/kfb.mjs status --latest
+```
+
+Notes:
+- A build creates its workspace under `C:\xbyk-builds\`. Keep that path short on Windows.
+- Interrupted builds continue with `kfb resume <workspace>`.
+- `node bin/kfb.mjs help` lists every command. Each command's `--help` gives its options, its `--json` output and its
+  exit codes.
+
+## Documentation
+
+| Doc | What it covers |
+|---|---|
+| [docs/STAGING.md](./docs/STAGING.md) | The staging contract: how an agent hands any source to `kfb` |
+| [docs/PREREQUISITES.md](./docs/PREREQUISITES.md) | What must be set up before a session, and why |
+| [docs/PITFALLS.md](./docs/PITFALLS.md) | Known traps on real builds |
+| [docs/ROADMAP.md](./docs/ROADMAP.md), [docs/TODO.md](./docs/TODO.md) | What's done and what's next |
+| [AGENTS.md](./AGENTS.md) | Layout and conventions for working on the harness itself |
 
 ## Contributing
 
-Read [AGENTS.md](./AGENTS.md) for the layout and conventions. Run `npm test` and `npm run typecheck` before opening a
-pull request.
-
-## Support
-
-[![Kentico support](https://img.shields.io/badge/Kentico-Supported-0078D4)](#support)
-
-This project is maintained by Kentico. Report problems through the repository's issues.
+Read [AGENTS.md](./AGENTS.md). Run `npm test` and `npm run typecheck` before opening a pull request.
 
 ## License
 

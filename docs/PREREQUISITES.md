@@ -1,63 +1,40 @@
-# Prerequisites — what must be configured *before* an agent session starts
+# Prerequisites: what must be set up before an agent session starts
 
-> **The single most important thing on this page:** MCP servers and plugins are loaded
-> when the agent session starts. Anything registered *during* a session does not take
-> effect until the session restarts. If a brief says "use MCP X" and the agent adds MCP X
-> as its first step, **that MCP will not work for the entire run** — and the failure is
-> silent: the CLI reports the server as connected, but its tools never appear in the
-> agent's toolset.
->
-> Everything in the "before the session" table below must therefore be done by a human,
-> or by a setup script, *ahead of time*. This is a hard ordering constraint, not a
-> nice-to-have.
+> **Most important:** MCP servers, plugins and environment variables load when a Claude Code session starts. Anything
+> registered during a session doesn't take effect until the session restarts. The failure is silent: the CLI reports
+> the server as connected, but its tools never appear in the session. Set everything below up first, then restart.
+
+`kfb doctor` checks every item on this page, and `kfb doctor --fix` installs what it safely can. Run it, restart
+Claude Code if it says so, and run it again until it reports no blocker.
 
 ## Before the session (blocking)
 
 | # | Item | How | Why it can't wait |
 |---|---|---|---|
-| 1 | **Kentico Docs MCP** — registered **and OAuth-authorized** | `claude mcp add --transport http kentico-docs https://docs.kentico.com/mcp`, then `/mcp` → authorize | Registration alone is not enough. The server reports "Connected" while every tool call fails. Nearly every KentiCopilot skill instructs the agent to verify APIs against this server, so without it the agent falls back to memorized (and demonstrably wrong) API shapes. |
-| 2 | **Kentico feedback MCP** | `claude mcp add --transport http --scope user kentico-feedback <url> --header "Authorization: Bearer <key>"` | Added mid-session it connects but exposes no tools. Workaround if you're already mid-run: the REST door at `POST <base>/v1/feedback` works immediately with the same bearer key. |
-| 3 | **Playwright MCP** | `claude mcp add --scope user playwright -- npx @playwright/mcp@latest` | Same loading constraint. |
-| 4 | **KentiCopilot plugins** | `claude plugin marketplace add Kentico/xperience-by-kentico-kenticopilot`<br>`claude plugin install kentico-web-development@xperience-by-kentico-kenticopilot` | Plugins ship their own `.mcp.json`; installing mid-session does not activate the servers they declare. |
-| 5 | **`git config --global core.longpaths true`** | one-off | Xperience CI repository paths exceed the Windows 260-character limit. |
-| 6 | **A license key** | file path, passed to dbmanager via `--license-file` | The one genuinely manual input. |
-| 7 | **.NET SDK + matching runtime** | `dotnet --list-sdks`, `dotnet --list-runtimes` | An SDK alone builds but cannot run — you need the `Microsoft.AspNetCore.App` runtime for the project's target framework. |
-| 8 | **SQL Server** | LocalDB, Express, or a container | dbmanager needs a reachable instance. |
+| 1 | **Kentico Docs MCP**, registered at user scope **and authorised** | `claude mcp add --scope user --transport http kentico.docs.mcp https://docs.kentico.com/mcp`, then `/mcp` in a new session to authorise it (or connect it as a claude.ai connector) | Registration alone isn't enough: the server reports "Connected" while every tool call fails, and builders then fall back to remembered, often wrong, API shapes. The build's headless sessions load user-scope servers, so a project-scope registration is invisible to them. `kfb doctor --probe` makes a real call |
+| 2 | **KentiCopilot `kentico-web-development` plugin** | `claude plugin marketplace add Kentico/xperience-by-kentico-kenticopilot`, then `claude plugin install kentico-web-development@xperience-by-kentico-kenticopilot` | The builders use its skills. Plugins installed mid-session don't load |
+| 3 | **`kentico-foundation-builder` plugin** (to drive `kfb` from an agent) | `claude plugin marketplace add akoukovistas/xbyk-foundation-harness`, then `claude plugin install kentico-foundation-builder@xbyk-foundation-harness` | Same loading rule |
+| 4 | **Playwright MCP** | `claude mcp add --scope user playwright -- npx @playwright/mcp@latest` | Builders and the design skills use it to look at pages |
+| 5 | **Figma MCP** (Figma input only) | See the Figma documentation for the remote server, then authorise it | The agent reads frames, variables and text through it |
+| 6 | **`KFB_HOME` and `XBYK_LICENSE_FILE`** | User environment variables: the harness clone, and the licence file's path | The plugin finds `kfb` through `KFB_HOME`; the build passes the licence by path only |
+| 7 | **`git config --global core.longpaths true`** | One-off | Xperience CI repository paths exceed the Windows 260-character limit |
+| 8 | **.NET SDK and ASP.NET Core runtime** | `dotnet --list-sdks`, `dotnet --list-runtimes`; `dotnet new install Kentico.Xperience.Templates` | An SDK alone builds but can't run the site; the project targets the latest template's framework |
+| 9 | **SQL Server** | LocalDB on Windows (`sqllocaldb info`) | Provisioning creates the database on it |
 
-## After the site exists (still needs a restart to use via MCP)
+## Created by the build, not by you
 
-| # | Item | How |
-|---|---|---|
-| 9 | **Management API** | `dotnet add package Kentico.Xperience.ManagementApi --version <matching>-preview`, `AddKenticoManagementApi(o => o.Secret = ...)`, `UseKenticoManagementApi()` |
-| 10 | **Management MCP** | `npx @kentico/management-api-mcp@latest` with `MANAGEMENT_API_URL` + `MANAGEMENT_API_SECRET` |
+The **Management API** and the **Kentico Management MCP** need a running site, so no session can have them before the
+site exists. The harness handles this:
+- step 01 provisions the site and the Management API;
+- it writes the Management MCP into the generated workspace;
+- it starts each stage's builders in new sessions that load it.
 
-Item 10 is unavoidably circular: the Management MCP can only be configured once the site
-exists, and the site only exists partway into the build — so it can never be available in
-the same session that creates it.
+Builders that need content operations before the MCP is loaded call the REST API directly:
+`POST http://localhost:<port>/kentico-api/management/...` with the workspace's secret.
 
-**Route around it:** the MCP is a thin wrapper over an HTTP API. The same operations are
-available immediately at `POST http://localhost:<port>/kentico-api/management/...` with
-`Authorization: Bearer <secret>`. An agent mid-session should call the REST API directly
-rather than stalling for a restart. This project does exactly that.
+## Versions
 
-## Version pinning that actually matters
-
-| Component | Value used here | Constraint |
-|---|---|---|
-| Xperience by Kentico | `31.8.3` | Template default TFM is **net10.0** as of 31.7.x |
-| `Kentico.Xperience.ManagementApi` | `31.8.3` | Must match the Xperience version; the `-preview` suffix was dropped at 31.8.3 |
-| `@kentico/management-api-mcp` | `latest` (reads its toolset from the running app) | Restart the MCP server after any Xperience package update — it reads its toolset from the running app at startup |
-| `Kentico.Xperience.Lucene` | `15.0.5` | Requires `Kentico.Xperience.Core >= 31.0.0` |
-
-## Reproducing this build from zero
-
-```bash
-git config --global core.longpaths true
-# ... register MCPs 1-4 above, authorize the Docs MCP, then RESTART the agent client ...
-dotnet new install Kentico.Xperience.Templates@31.8.3
-dotnet new kentico-xperience-mvc -n Starbound.Web -o src/Starbound.Web
-cd src/Starbound.Web && dotnet tool restore
-dotnet kentico-xperience-dbmanager -- -s "(localdb)\MSSQLLocalDB" -d "Starbound" \
-  -a "<admin-password>" --hash-string-salt "<guid>" --license-file "<path>/license.txt"
-dotnet run          # NOT `dotnet run --urls ...` — Kentico's parser rejects unknown switches
-```
+`kfb build` builds on the latest stable Xperience release on NuGet unless `--xperience-version` names one. A stage
+whose pack sets `minXperienceVersion` updates an older workspace in place first. The Management API package always
+matches the Xperience version, and the Management MCP reads its toolset from the running site at start-up, so restart
+it after any package update.

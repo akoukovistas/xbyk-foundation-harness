@@ -14,6 +14,7 @@ and milestones: `docs/ROADMAP.md`. What was carried over and from where: `PROVEN
 |---|---|
 | `bin/kfb.mjs`, `src/` | The `kfb` CLI and harness, TypeScript run directly by Node >= 22.18 (erasable syntax only) |
 | `gates/` | Deterministic gate scripts (plain `.mjs`, zero dependencies) and their tests |
+| `plugin/kentico-foundation-builder/` | The agent plugin (skills that drive `kfb`); `.claude-plugin/marketplace.json` publishes it from this repository |
 | `packs/` | Feature packs: `<id>/pack.json` (gates, stages, work packages; `schemas/pack.schema.json`) beside its prompt templates. `_shared/` is used by every pack, `_profiles/` holds run profiles (e.g. `dryrun`) |
 | `schemas/`, `contract/` | Stage-spec schema and the build-resources contract every input must satisfy |
 | `agent-resources/` | Templates rendered into the generated workspace (CLAUDE.md, .mcp.json, settings, project files) |
