@@ -347,6 +347,7 @@ async function deltaPhase(ctx: Context, stage: string, previous: string): Promis
   const { response, record, session } = await respond(ctx, { phase: 'P5', label: `P5-${stage}`, stage, prompt, kind: 'json', sampleName: `P5-${stage}`, destination });
   ctx.phases.push(record);
   if (ctx.options.preview) return;
+  await dropNonTextDocuments(ctx, `P5-${stage}`, response);
   await assemble(ctx, stage, response, previous);
   const stageDir = path.join(runDir, 'stages', POC_STAGE_IDS[stage]);
   const set = await documentSetSize(stageDir);
@@ -566,6 +567,22 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
     // stream are in shim-run/sessions); a real session's folder is kept, as the POC kept xbyk-ingest-sessions.
     if (mode === 'samples') await rm(sessionDir, { recursive: true, force: true });
   }
+}
+
+/**
+ * A delta answer's documents must all be Markdown text. A model sometimes adds a stray entry (seen:
+ * "_placeholder_ignore": null), which the pinned assemble script cannot read; such entries are dropped with a
+ * warning before it runs.
+ */
+async function dropNonTextDocuments(ctx: Context, label: string, response: string | undefined): Promise<void> {
+  if (!response || !isFile(response) || !response.endsWith('.json')) return;
+  const answer = await readJson<{ documents?: Record<string, unknown> }>(response).catch(() => null);
+  if (!answer?.documents || typeof answer.documents !== 'object') return;
+  const dropped = Object.entries(answer.documents).filter(([, value]) => typeof value !== 'string').map(([name]) => name);
+  if (dropped.length === 0) return;
+  for (const name of dropped) delete answer.documents[name];
+  await writeJson(response, answer);
+  ctx.warnings.push(`${label}: the answer's document(s) ${dropped.join(', ')} held no text and were left out`);
 }
 
 /**

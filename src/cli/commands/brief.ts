@@ -103,6 +103,8 @@ function guard(name: keyof typeof BRIEF_USAGE, handler: Handler): Handler {
       if (error instanceof BriefError || error instanceof NotImplemented || (error as { code?: string }).code?.startsWith('ERR_PARSE_ARGS')) {
         return report(2, (error as Error).message, `kfb ${name}: ${(error as Error).message}\n\n${BRIEF_USAGE[name]}`, partial);
       }
+      // Anything else is a harness defect: still one JSON object with the error, never a bare stack trace.
+      if (json) return report(2, `harness error: ${(error as Error)?.message ?? String(error)}`, '', partial);
       throw error;
     }
   };
