@@ -10,7 +10,7 @@ import { allocateSourceId, type Contribution, type FollowUp } from './common.ts'
 import { contentModelContribution } from './content-model.ts';
 import { ingestContribution } from './ingest.ts';
 import { markdownContribution } from './markdown.ts';
-import { applyContribution } from './merge.ts';
+import { applyContribution, retractSource } from './merge.ts';
 import { prepareFromPocRun, type PrepareMode } from './poc-run.ts';
 import { stagedContribution } from './staged.ts';
 
@@ -74,6 +74,16 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
     const result = await prepareFromPocRun(root, location, options.mode);
     return { kind, ...result, conflicts: { added: 0, unresolved: 0 }, followUps: [], created: !existed };
   }
+  // A staged folder imported again (the agent fixed it) replaces its earlier import instead of disagreeing with it.
+  if (kind === 'staged') {
+    const file = briefPath(root, BRIEF_PATHS.sources);
+    const sources = isFile(file) ? (await readJson<SourcesFile>(file)).sources : [];
+    const previous = sources.find((s) => s.kind === 'staged' && path.resolve(s.ref) === path.resolve(location));
+    if (previous) {
+      await retractSource(root, previous.id);
+      return importContribution(root, kind, options, (sourceId) => stagedContribution(location, sourceId), previous.id);
+    }
+  }
   return importContribution(root, kind, options, (sourceId) => {
     if (kind === 'content-model') return contentModelContribution(location, sourceId);
     if (kind === 'ingest') return ingestContribution(location, sourceId, root);
@@ -88,9 +98,10 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
  */
 export async function importContribution(
   dir: string, kind: string, options: Pick<PrepareOptions, 'brand' | 'prefix'>, read: (sourceId: string) => Promise<Contribution>,
+  reuseId?: string,
 ): Promise<PrepareResult> {
   const root = path.resolve(dir);
-  const sourceId = allocateSourceId(kind, await takenSourceIds(root));
+  const sourceId = reuseId ?? allocateSourceId(kind, await takenSourceIds(root));
   const contribution = await read(sourceId);
   const merged = await applyContribution(root, sourceId, contribution, { brand: options.brand, prefix: options.prefix });
   return {

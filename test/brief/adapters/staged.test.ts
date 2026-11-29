@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 
@@ -116,4 +116,41 @@ test('staged: a folder without STAGED.json is refused with the layout to use', a
   await initBrief(brief, { brand: 'Northwind', prefix: 'Northwind' });
   await writeText(path.join(root, 'staging', 'notes.md'), '# notes');
   await assert.rejects(prepareBrief(brief, { source: `staged:${path.join(root, 'staging')}` }), /has no STAGED\.json/);
+});
+
+test('staged: importing the same folder again replaces the earlier import instead of disagreeing with it', async (t) => {
+  const root = await tempDir(t);
+  const brief = path.join(root, 'brief');
+  const staged = path.join(root, 'staging');
+  await initBrief(brief, { brand: 'Northwind', prefix: 'Northwind' });
+  await stage(staged);
+  await prepareBrief(brief, { source: `staged:${staged}` });
+
+  // The agent fixes its staging: "about" becomes "company" with a new title, the content page type gets a new reference.
+  const routesFile = path.join(staged, 'sitemap', 'routes.json');
+  const routes = JSON.parse(await readFile(routesFile, 'utf8'));
+  routes.routes[1] = { ...routes.routes[1], routeKey: 'company', pageKey: 'company', variants: { 'en-US': { path: '/company', title: 'Company', content: 'company/en-US.md' } } };
+  await writeJsonFile(routesFile, routes);
+  await rm(path.join(staged, 'content', 'pages', 'about'), { recursive: true });
+  await writeText(path.join(staged, 'content', 'pages', 'company', 'en-US.md'), '---\npageKey: company\nculture: en-US\nrouteKey: company\ntitle: Company\n---\n# Company\n');
+  await writeText(path.join(staged, 'design', 'reference', 'content.html'), '<!doctype html><title>Company</title><h1>Company</h1>');
+  const archetypesFile = path.join(staged, 'design', 'archetypes.json');
+  const archetypes = JSON.parse(await readFile(archetypesFile, 'utf8'));
+  archetypes.archetypes[1].routeKeys = ['company'];
+  await writeJsonFile(archetypesFile, archetypes);
+  await writeJsonFile(path.join(staged, 'sitemap', 'navigation.json'), { schemaVersion: 1, menus: [{ id: 'main', items: [{ label: 'Company', routeKey: 'company' }] }] });
+
+  const again = await prepareBrief(brief, { source: `staged:${staged}` });
+  assert.equal(again.sourceId, 'staged', 'the same folder keeps its source id');
+  assert.deepEqual(again.conflicts, { added: 0, unresolved: 0 });
+  const loaded = await loadBrief(brief);
+  assert.deepEqual(loaded.routes!.routes.map((r) => r.routeKey).sort(), ['company', 'home']);
+  assert.ok(!isFile(path.join(brief, 'content', 'pages', 'about', 'en-US.md')), 'the earlier page is gone');
+  assert.match(await readFile(path.join(brief, 'design', 'reference', 'content.html'), 'utf8'), /Company/);
+  assert.equal(loaded.archetypes!.archetypes.length, 2);
+  assert.deepEqual(loaded.manifest.sources, [{ id: 'staged', kind: 'staged' }]);
+  const sources = await readJsonFile(path.join(brief, 'sources', 'SOURCES.json'));
+  assert.equal(sources.sources.length, 1);
+  const { report } = await runReadiness(brief);
+  assert.deepEqual(report.findings.filter((f) => f.severity === 'blocker').map((f) => f.message), []);
 });

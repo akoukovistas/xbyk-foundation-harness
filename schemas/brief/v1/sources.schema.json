@@ -21,6 +21,7 @@
           "importedAt": { "type": "string" },
           "copied": { "type": "boolean", "description": "Whether a read-only copy sits in sources/<id>/" },
           "files": { "type": "object", "additionalProperties": { "$ref": "provenance.schema.json#/$defs/sha256" } },
+          "written": { "type": "array", "items": { "type": "string" }, "description": "Brief files this import wrote outside sources/<id>/; a re-import of the same staged folder retracts them first" },
           "skipped": { "type": "integer", "minimum": 0, "description": "Files the adapter refused to read or copy (secrets: appsettings, .xbyk, backups, licence files)" },
           "followUps": {
             "type": "array",
