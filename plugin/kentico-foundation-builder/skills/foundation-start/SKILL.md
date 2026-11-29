@@ -27,9 +27,10 @@ A foundation build needs a **brief**: a folder holding the design, the content m
 
    | Input | Skill | State |
    |---|---|---|
-   | A Figma file | `foundation-figma-input` | agent stages it, `kfb prepare --source staged:` |
+   | A design built as HTML or React (recommended for a new design; from Figma, build this first) | `foundation-codebase-input` | agent stages it, `kfb prepare --source staged:` |
    | An existing codebase: KX13/KX12 | `foundation-codebase-input` | `kfb ingest`, deterministic |
    | An existing codebase: anything else (WordPress, Umbraco, Jekyll, Next.js, HTML) | `foundation-codebase-input` | agent stages it |
+   | A Figma file read directly (untested) | `foundation-figma-input` | agent stages it |
    | Free-form notes, briefs, spreadsheets | `foundation-notes-input` | agent stages it |
    | A content-model JSON file, Markdown pages with page front matter, a POC ingest run, a sales agent CLI crawl | `foundation-import` | deterministic |
    | A content model to derive from the evidence (no model yet) | `foundation-content-model` | `kfb model` |

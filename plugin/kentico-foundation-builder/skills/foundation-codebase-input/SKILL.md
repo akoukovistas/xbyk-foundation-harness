@@ -24,7 +24,12 @@ Read `../_shared/references/kfb.md` and `../_shared/references/agentic-inputs.md
 
    Then import with `kfb prepare --source ingest:<out>`. Read `kfb ingest --help` for each step. The database must be restored on a SQL Server you can reach; ask the owner for it.
 
-2. **Anything else** (WordPress, Umbraco, a static site generator, a JavaScript framework, hand-written HTML): discover it yourself and stage it, as below.
+2. **A design prototype** (an HTML or React build of a design, usually made from Figma): the recommended way to bring in a new design. Run it locally, then stage it as below:
+   - its rendered pages are the design references (`captured-unverified`);
+   - its CSS or Tailwind config gives the tokens;
+   - its text is the copy. Prototypes often contain filler text (lorem ipsum, sample names); mark it as placeholder.
+
+3. **Anything else** (WordPress, Umbraco, a static site generator, a JavaScript framework, hand-written HTML): discover it yourself and stage it, as below.
 
 ## Steps for any other codebase
 

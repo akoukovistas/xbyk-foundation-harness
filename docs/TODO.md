@@ -83,7 +83,6 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 - [ ] Optional brief sections for literals/components.
 - [ ] Static gate skips gitignored paths in general (POC #11).
 - [ ] Gate reproduce commands name `kfb gate --gate <id>`.
-- [ ] Confirm the CODEOWNERS slug (`@Kentico/devex`); move the repo under the Kentico org when ready.
 - [ ] Still open: Kentico license as a CI secret; a Content Modeling MCP output sample; the canonical feedback MCP URL
       (one of its two URLs fails DNS).
 
