@@ -434,12 +434,13 @@
     "compile/poc/scripts/assemble-stage.mjs": {
       "source": "poc",
       "from": "ingest/scripts/assemble-stage.mjs",
-      "sha256": "34ed1d6e4e454e10aa79aa1821b6019ff0adc0a10727203a9acb633e6157c35d",
+      "sha256": "cedd362cbc687f58a03b703744044e31adf12d93f1cd648d623aa0dd03ae6381",
       "pinned": true,
       "edits": [
         "POC 32ac9af carried over: translate-mode variants use the language's recorded pathPrefix, else the lower-cased language code.",
         "POC e30db6e carried over: stage 07 (forms) - STAGE_IDS '07': '07-forms', and mergeStageSpec takes the delta's forms block and disables the stage when it has no form",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "compile/poc/scripts/check-acceptance.mjs": {
@@ -512,10 +513,11 @@
     "compile/poc/scripts/lib/locale.mjs": {
       "source": "poc",
       "from": "ingest/scripts/lib/locale.mjs",
-      "sha256": "cccf9486d471ebd18a61372d395c74a85af7e9d68447653a8bd0d4eb434e6347",
+      "sha256": "3e9cb7541cbb39ef382a599e18bb59b4c21a5fcfa257c02d4a7f10d958414aa5",
       "pinned": true,
       "edits": [
-        "POC 32ac9af carried over: cultureUrlPrefix and localisePath (a variant takes the source site's detected prefix and replaces the primary's instead of stacking on it)."
+        "POC 32ac9af carried over: cultureUrlPrefix and localisePath (a variant takes the source site's detected prefix and replaces the primary's instead of stacking on it).",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "compile/poc/scripts/lib/schema.mjs": {
@@ -1130,13 +1132,14 @@
     "gates/design.mjs": {
       "source": "poc",
       "from": "verify/gates/design.mjs",
-      "sha256": "337ba6c3600dd57eaf76679921b6e527b4c0f4d104beb62be22c002cbef7377d",
+      "sha256": "1a84c4e6bde4290ecaa6afaf81e0c6cdfc3d354a8818bbe0c3f62ed12668b3dc",
       "pinned": true,
       "edits": [
         "comparer path ../design-validation -> ../vendor/design-validation",
         "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
         "POC b5b6090 carried over: the likeness reader's h1/h2 headings reach contentDifference, so a missing main heading blocks whatever the content slack.",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "gates/e2e-lint.mjs": {
@@ -1224,11 +1227,12 @@
     "gates/lib/likeness.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/likeness.mjs",
-      "sha256": "27a1ddda8b2691e2e45f6df4b71e1a03a759a4f4c40d1b7031ab2c479cef504f",
+      "sha256": "fd331d71634211457c04e775dc10333ab9a616d62ba98b86ebb12150ec310bd5",
       "pinned": true,
       "edits": [
         "POC b5b6090 carried over: readBlocks records visible h1/h2; a design main heading of HEADING_MIN (12) characters or more absent from the build is a blocker.",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "gates/lib/required-specs.mjs": {
@@ -1313,11 +1317,12 @@
     "gates/test/ci-repo.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/ci-repo.test.mjs",
-      "sha256": "1eea9e099376f05fad0f7e3a6392dc80fedfab9404d11240ed29d580946525bb",
+      "sha256": "d92911b0b436913a993b7a040263c21222e83a5a204c53608750a48e27c1f2ab",
       "pinned": true,
       "edits": [
         "POC af8653b carried over: test for the Channel:culture route count key.",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "gates/test/codegen.test.mjs": {
@@ -1335,10 +1340,11 @@
     "gates/test/design.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/design.test.mjs",
-      "sha256": "058d1a81d2e4a9b3ead5a2955824887cfd42268393a371fcce7d96fd34e2a595",
+      "sha256": "c5a8abd650b49bb11b67b703437527be44abfa25350b2aa69bacdff30f2c9455",
       "pinned": true,
       "edits": [
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "gates/test/e2e-lint.test.mjs": {
@@ -1959,11 +1965,12 @@
     "gates/test/likeness.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/likeness.test.mjs",
-      "sha256": "16e119f81bd70b39b9c47de81de8cbf0dfa88f455f8560e71a7c9989ba320c97",
+      "sha256": "a1bae5b98f4de40c77ac69a976a745cf5f189d3dbe0b69387ac6907684ea0df8",
       "pinned": true,
       "edits": [
         "POC b5b6090 carried over: tests for the missing-main-heading blocker.",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
       ]
     },
     "gates/test/required-specs.test.mjs": {
