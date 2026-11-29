@@ -475,10 +475,11 @@
     "compile/poc/scripts/lib/checks.mjs": {
       "source": "poc",
       "from": "ingest/scripts/lib/checks.mjs",
-      "sha256": "e533d9d498503a284be0548c76936e9a302a550fa5a04aa04357544864aa808d",
+      "sha256": "862ee552f89eaa53c4f1f50f752e72e3ecccf7f2ef6c46a69893626e313f6b1c",
       "pinned": true,
       "edits": [
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party brand and site names replaced with neutral stand-ins before the repository went public"
       ]
     },
     "compile/poc/scripts/lib/cli.mjs": {
@@ -1985,12 +1986,13 @@
     "gates/test/smoke.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/smoke.test.mjs",
-      "sha256": "dc4cf93b98f2571b48b972620f2ac13bc176704c759d848d025d368034485797",
+      "sha256": "e2e44decbf114f55981790f7b8fd8c91907de97d7188db3b53ac3fa5a9ea094d",
       "pinned": true,
       "edits": [
         "Covers the design pages as known copy",
         "Test for spec-shared titles (D-28)",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party brand and site names replaced with neutral stand-ins before the repository went public"
       ]
     },
     "gates/test/spec-fixture.test.mjs": {
@@ -2234,10 +2236,11 @@
     "packs/kentico.search-maps/reference/lucene-pattern.md": {
       "source": "poc",
       "from": "stages/05-integrations/reference/lucene-pattern.md",
-      "sha256": "5631e3b0d82ca5813ab2a6cd76651ce2981581c34132780a101f60a1a6c6ee24",
+      "sha256": "45392bebb11474c04c41f1d23d791b01a8846695c1beabf1b5f5d14a23a6a72e",
       "pinned": true,
       "edits": [
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "third-party brand and site names replaced with neutral stand-ins before the repository went public"
       ]
     },
     "packs/kentico.search-maps/reference/map-pattern.md": {
