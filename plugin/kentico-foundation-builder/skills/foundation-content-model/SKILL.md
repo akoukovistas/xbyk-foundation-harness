@@ -28,7 +28,9 @@ The build creates the content types, reusable field schemas and taxonomies in `c
 
 3. **Changes the owner wants:** write the changed model as a staged `content-model/model.json` (with `STAGED.json` `{ "schemaVersion": 1, "source": "owner-model-review" }`) and import it with `kfb prepare --source staged:`. Then run `kfb model --brief "{brief}" --verify-only --json`, so the gate judges the owner's version. Don't hand-edit the brief's `model.json`.
 
-4. **Repeat** until the owner accepts and the gate passes, then run `foundation-brief-review`.
+4. **Repeat** until the owner accepts and the gate passes.
+
+5. **Write the model down.** The builders and judges read `content-model/docs/*.md`; `kfb model` writes the JSON and `OVERVIEW.html`, not these documents. Write `content-model/docs/content-model.md` from the accepted model: one section per content type (purpose, fields with their types and rules, which routes use it), then reusable field schemas, taxonomies and Page Builder components. Add it to the same staging folder as the owner's model changes, if there were any, and import that folder again with `kfb prepare --source staged:`. A re-imported folder replaces everything it brought before, so keep the model in it too. Keep it under about 800 lines. Then run `foundation-brief-review`.
 
 An owner who already has a model in the tool's JSON shape (`schemas/content-model.v1.schema.json`) imports it with `kfb prepare --source content-model:"{file}"` and runs `kfb model --verify-only`.
 

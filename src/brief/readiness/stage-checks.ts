@@ -262,6 +262,9 @@ export async function danglingAssetReferences(htmlDir: string, assetsDir: string
         const relative = candidate.split('?')[0].replace(/^(\.\.\/)+/, '').replace(/^assets\//, '');
         if (relative === '' || relative.startsWith('placeholders/') || /^[a-z]+:/i.test(candidate)) continue;
         if (keptFiles.has(relative) || isFile(path.join(assetsDir, ...relative.split('/')))) continue;
+        // A file the page reaches by its own relative path (an asset kept beside the reference page) is not missing.
+        const besidePage = path.resolve(path.join(htmlDir, ...path.posix.dirname(page).split('/')), ...candidate.split('?')[0].split('#')[0].split('/'));
+        if (!candidate.startsWith('/') && isFile(besidePage)) continue;
         out.push({ page, asset: relative });
       }
     }

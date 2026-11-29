@@ -10,7 +10,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { formatFrontMatter, parseFrontMatter } from '../frontmatter.ts';
-import { initBrief } from '../init.ts';
+import { INSTRUCTIONS_TEMPLATE, initBrief } from '../init.ts';
 import {
   BRIEF_PATHS, BriefError, briefPath, hashBytes, hashFile, isFile, listFilesRecursive, loadBrief, readJson, writeJson,
 } from '../load.ts';
@@ -231,6 +231,13 @@ async function copyFiles(root: string, sourceId: string, c: Contribution, log: C
     const bytes = file.text !== undefined ? Buffer.from(file.text, 'utf8') : await readFile(file.from);
     if (isFile(target)) {
       if ((await hashFile(target)) === hashBytes(bytes)) continue;
+      // The custom-instructions template kfb init wrote holds nothing yet: a source's instructions fill it in.
+      if (file.to === BRIEF_PATHS.instructions && (await readFile(target, 'utf8')).replace(/\r\n/g, '\n') === INSTRUCTIONS_TEMPLATE) {
+        await writeFile(target, bytes);
+        written.push(file.to);
+        copied++;
+        continue;
+      }
       if (file.to.startsWith(`sources/${sourceId}/`)) {
         await writeFile(target, bytes);
         continue;
@@ -406,7 +413,7 @@ export async function applyContribution(dir: string, sourceId: string, c: Contri
   const log = new ConflictLog(existingConflicts);
   const { manifest, created } = await openBrief(root, c, options, log, warnings);
   const primary = manifest.project.primaryLanguage ?? 'en-US';
-  const prov: Prov = { source: sourceId, ref: c.ref, method: 'deterministic', confidence: 'high' };
+  const prov: Prov = { source: sourceId, ref: c.ref, method: c.kind === 'staged' ? 'agentic' : 'deterministic', confidence: c.kind === 'staged' ? 'medium' : 'high' };
 
   // ---- sitemap
   const routesFile = isFile(briefPath(root, BRIEF_PATHS.routes)) ? await readJson<RoutesFile>(briefPath(root, BRIEF_PATHS.routes)) : { schemaVersion: 1 as const, routes: [] };

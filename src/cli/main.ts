@@ -66,7 +66,7 @@ const commands: Record<string, Command> = {
     run: ingestCommand,
   },
   prepare: {
-    summary: 'Import a source into a brief (prepare --brief <dir> --source poc-run:<run> [--mode passthrough|decompose] [--json])',
+    summary: 'Import a source into a brief (prepare --brief <dir> --source staged|ingest|markdown|content-model|poc-run:<path> [--json]; --help)',
     run: prepareCommand,
   },
   model: {
