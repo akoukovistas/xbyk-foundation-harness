@@ -11,7 +11,7 @@ extending.
 ## How it works
 
 You give it three inputs:
-- **Design**: a Figma file, captured pages of a running site, or static HTML.
+- **Design**: an HTML or React build of the design, captured pages of a running site, or a Figma file.
 - **Content model**: a model JSON file, or the evidence to propose one.
 - **Custom instructions**: scope, languages, anything the build must respect.
 
@@ -29,7 +29,8 @@ Inputs come in two ways:
 
 | Input | How it gets into the brief |
 |---|---|
-| Figma, any codebase (WordPress, Umbraco, Jekyll, Next.js, HTML), notes | An agent discovers it (source, design, content model), writes a staging folder in the brief's layout, and `kfb prepare --source staged:` validates and imports it. See [docs/STAGING.md](./docs/STAGING.md) |
+| **Recommended for a new design:** an HTML or React build of the design, run locally | The agent captures its rendered pages as design references, derives tokens from its CSS and copies its text, then stages them (the codebase route) |
+| Any other codebase (WordPress, Umbraco, Jekyll, Next.js), a Figma file (untested), notes | An agent discovers it (source, design, content model), writes a staging folder in the brief's layout, and `kfb prepare --source staged:` validates and imports it. See [docs/STAGING.md](./docs/STAGING.md) |
 | Kentico Xperience 13 or 12 site | `kfb ingest` reads the code and database, runs the site locally and captures it |
 | A content-model JSON file, Markdown pages with page front matter | `kfb prepare` reads them directly |
 
@@ -61,7 +62,7 @@ that are yours.
 - Claude Code, signed in, with:
   - the [`kentico-web-development`](https://github.com/Kentico/xperience-by-kentico-kenticopilot) plugin;
   - the Kentico Docs MCP server, registered at user scope and authorised;
-  - the Figma MCP server, for Figma input.
+  - the Figma MCP server, only for the untested Figma route.
 - An Xperience by Kentico licence file
 
 `kfb doctor` checks all of these, and `kfb doctor --fix` installs the plugins and MCP servers it safely can.
@@ -97,7 +98,7 @@ In Claude Code, outside this repository (for example in `C:\foundation\<project>
 
 ```text
 Check whether I can run a foundation build on this machine.
-Start a foundation brief for Contoso Council from the Figma file https://www.figma.com/design/<key>/Contoso.
+Start a foundation brief for Contoso Council from the design prototype in C:\projects\contoso-prototype (React, runs with npm run dev).
 Propose the content model.
 Is the brief ready to build?
 Build it, brochure site stage first.
@@ -112,7 +113,7 @@ The plugin's [README](./plugin/kentico-foundation-builder/README.md) walks throu
 node bin/kfb.mjs doctor
 node bin/kfb.mjs init C:\foundation\contoso\brief --brand "Contoso Council" --prefix Contoso
 # stage the source (docs/STAGING.md), then:
-node bin/kfb.mjs prepare --brief C:\foundation\contoso\brief --source staged:C:\foundation\contoso\staging\figma-20261130
+node bin/kfb.mjs prepare --brief C:\foundation\contoso\brief --source staged:C:\foundation\contoso\staging\codebase-20261130
 node bin/kfb.mjs model --brief C:\foundation\contoso\brief            # propose the content model, then review OVERVIEW.html
 node bin/kfb.mjs ready --brief C:\foundation\contoso\brief            # repeat until ready; answers in readiness/READINESS.md
 node bin/kfb.mjs compile --brief C:\foundation\contoso\brief

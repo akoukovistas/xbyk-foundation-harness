@@ -1,9 +1,9 @@
 {
-  "name": "xperience-community-foundation-harness",
+  "name": "xbyk-foundation-harness",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "KentiCopilot foundation tool: builds an Xperience by Kentico foundation project from a design, a content model and custom instructions, autonomously, with deterministic gates and judges.",
+  "description": "Community harness that builds an Xperience by Kentico foundation project from a design, a content model and custom instructions, autonomously, with deterministic gates and judges.",
   "license": "MIT",
   "engines": {
     "node": ">=22.18.0"

@@ -55,7 +55,9 @@ real-run parity for stages 04-06.
 - Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the team.
 - Local git only for now; the GitHub remote comes later (2026-10-22: pushed to https://github.com/akoukovistas/xbyk-foundation-harness). Until then the macOS half of M0's exit criterion is checked
   on a Mac by hand or waits for the remote.
-- Names `kfb`, `xperience-community-foundation-harness` and `kentico-foundation-builder` stand until marketing weighs in.
+- 2026-11-29: a community project owned by its author (MIT, not supported by Kentico), public at
+  https://github.com/akoukovistas/xbyk-foundation-harness; package `xbyk-foundation-harness`, CLI `kfb`, plugin
+  `kentico-foundation-builder`.
 - `sourceUrl` becomes optional in stage-spec v2 (Figma or codebase-only briefs have none).
 - The first real build uses a fresh POC URL ingest run as its input.
 

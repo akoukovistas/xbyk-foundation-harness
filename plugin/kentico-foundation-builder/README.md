@@ -18,8 +18,8 @@ keep extending it. The skills drive the foundation harness (`kfb`) in this repos
 |---|---|
 | `foundation-doctor` | Check this machine and session can run a build |
 | `foundation-start` | Create a brief and plan which inputs fill it |
-| `foundation-figma-input` | Bring in a Figma design: routes, tokens, page types with reference pages, copy |
-| `foundation-codebase-input` | Bring in an existing codebase. KX13/KX12 go through `kfb ingest`; anything else the agent discovers and stages |
+| `foundation-codebase-input` | Bring in a codebase: an HTML or React build of the design (recommended for new designs), or an existing site. KX13/KX12 go through `kfb ingest`; anything else the agent discovers and stages |
+| `foundation-figma-input` | Untested: bring in a Figma file directly through the Figma MCP |
 | `foundation-notes-input` | Bring in free-form notes, sitemaps and documents |
 | `foundation-import` | Import a content-model JSON file, Markdown pages with page front matter, a POC ingest run or a demo agent CLI crawl |
 | `foundation-design-reference` | Write a reference page for each page type that has no design yet |
@@ -47,8 +47,7 @@ The contract is [`docs/STAGING.md`](../../docs/STAGING.md).
 - Claude Code, signed in. The builders are headless Claude Code sessions.
 - The [`kentico-web-development`](https://github.com/Kentico/xperience-by-kentico-kenticopilot/tree/main/plugins/kentico-web-development)
   plugin, installed and enabled; the builders use its skills.
-- The MCP servers on [MCP-setup.md](./MCP-setup.md), connected and authorised before the session starts. For Figma
-  input, that includes the Figma MCP.
+- The MCP servers on [MCP-setup.md](./MCP-setup.md), connected and authorised before the session starts.
 - Node.js 22.18 or newer, npm, and git with `core.longpaths` enabled.
 - The .NET SDK and ASP.NET Core runtime for the latest Xperience release, and the `Kentico.Xperience.Templates`
   package.
@@ -84,7 +83,7 @@ Then restart Claude Code.
 
    ```text
    Start a foundation brief for Contoso Council in C:\foundation\contoso\brief,
-   from the Figma file https://www.figma.com/design/<key>/Contoso.
+   from the design prototype in C:\projects\contoso-prototype (React, runs with npm run dev).
    ```
 
 3. Review the page types, reference pages and copy the agent staged. Then review the content model it proposes, and
@@ -137,6 +136,10 @@ Continue it with the `kentico-web-development` skills, starting with `design-val
 references.
 
 ## Limitations
+
+- **Design from Figma:** build an HTML or React version of the design first (by hand, with a design-to-code tool, or
+  with an agent) and bring it in as a codebase. Partners have had good results this way: the build gets real
+  rendered pages to match. Reading Figma directly through the Figma MCP (`foundation-figma-input`) is untested.
 
 - Stages and their maturity:
   - Brochure site (02): proven on real sites.
