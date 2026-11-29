@@ -13,7 +13,7 @@
 // with restartRequired: true and "restart Claude Code now"; the POC's Install-Prerequisite.ps1 said the same.
 //
 // Output contract (agents parse it; keep it stable, see DOCTOR_USAGE):
-//   { schemaVersion: 1, checks: [{ id, status: ok|warning|blocker|skipped, message, fix }], restartRequired, ready,
+//   { schemaVersion: 1, kind: 'kfb-doctor', exitCode, error, checks: [{ id, status: ok|warning|blocker|skipped, message, fix }], restartRequired, ready,
 //     fixesApplied: [{ id, command, exitCode, ok, restart }], message }
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -523,7 +523,8 @@ the kentico-web-development plugin (installed and enabled), the Playwright MCP a
   --xperience-version  The version the templates check compares with; default the latest stable release on NuGet,
                  which kfb build uses
   --json         Print one JSON object on stdout:
-                   { "schemaVersion": 1, "checks": [ { "id", "status": "ok|warning|blocker|skipped", "message",
+                   { "schemaVersion": 1, "kind": "kfb-doctor", "exitCode", "error", "checks": [ { "id", "status":
+                     "ok|warning|blocker|skipped", "message",
                      "fix" } ], "restartRequired", "ready", "fixesApplied": [ { "id", "command", "exitCode", "ok",
                      "restart" } ], "message" }
                  Check ids (always all present, in this order): ${DOCTOR_CHECK_IDS.join(', ')}.

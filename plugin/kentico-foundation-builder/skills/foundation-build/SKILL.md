@@ -23,7 +23,7 @@ The build is hands-off once started: step 01 provisions the project and database
    kfb compile --brief "{brief}" --preview
    ```
 
-   It lists the reasoning phases (design conventions, spec writer, per-stage deltas) that would run or reuse a cached answer, and for each stage whether it builds (routes, design files, acceptance checks) or is skipped and why. Show the owner the plan. Stages for languages or a second channel run only when the owner confirmed them.
+   It lists the reasoning phases (design conventions, spec writer, per-stage deltas) that would run or reuse a cached answer. It can't list each stage's routes and checks yet: those exist once the spec writer has answered, so on a first compile the stage list says so. Show the owner the phases and which stages the brief enables (`kfb packs list`), then compile; the compile's own output lists every stage with its routes, design files and checks before anything is built. Stages for languages or a second channel run only when the owner confirmed them.
 
 2. **Compile.** For a precompiled brief (a POC run in passthrough mode) this only re-checks the stages and finishes quickly. Otherwise it runs the reasoning phases as headless Claude sessions, which can take tens of minutes and spends model usage; see the Compile section of `../_shared/references/detached-runs.md` for how to run it. Run `kfb compile --brief "{brief}" --json`: exit 0 returns `kind: "kfb-compile"` with the stage plan and `next`; the record is in `compiled/COMPILED.json`.
 
@@ -58,6 +58,8 @@ The build is hands-off once started: step 01 provisions the project and database
 The stage plan, the options used, the run id and folder, the log paths, the process id, and how to check progress.
 
 ## Failure handling
+
+- A compile phase fails its check (for example "the design-conventions skill fails its check"): the session already got two corrections. An answer that fails is never cached, so running `kfb compile` again asks afresh; `--fresh` also discards answers that passed. If it fails the same way twice, offer `foundation-report-issue`.
 
 - `refused: the readiness verdict is stale` or `the brief is not compiled` or `the brief changed since it was compiled`: run `foundation-brief-review`, then compile again.
 - `the brief was compiled from sample responses`: compile again without `--dry-run`, or build with `--dry-run`.

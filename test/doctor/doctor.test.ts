@@ -268,7 +268,7 @@ describe('runDoctor', () => {
 
       const cli = await quiet(() => main(['doctor', '--json', '--license', licence, '--workspace-root', root, '--project', project, '--xperience-version', '31.8.4']));
       const output = JSON.parse(cli.out);
-      assert.deepEqual(Object.keys(output).sort(), ['checks', 'fixesApplied', 'message', 'ready', 'restartRequired', 'schemaVersion']);
+      assert.deepEqual(Object.keys(output).sort(), ['checks', 'error', 'exitCode', 'fixesApplied', 'kind', 'message', 'ready', 'restartRequired', 'schemaVersion']);
       assert.deepEqual(output.checks.map((c: { id: string }) => c.id), [...DOCTOR_CHECK_IDS]);
       for (const check of output.checks) assert.deepEqual(Object.keys(check).sort(), ['fix', 'id', 'message', 'status']);
       assert.equal(cli.value, output.ready ? 0 : 1);

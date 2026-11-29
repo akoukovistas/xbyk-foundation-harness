@@ -31,7 +31,7 @@ export async function doctorCommand(args: string[]): Promise<number> {
       },
     }).values;
   } catch (error) {
-    if (args.includes('--json')) console.log(JSON.stringify({ schemaVersion: 1, error: (error as Error).message, exitCode: 2 }, null, 2));
+    if (args.includes('--json')) console.log(JSON.stringify({ schemaVersion: 1, kind: 'kfb-doctor', error: (error as Error).message, exitCode: 2 }, null, 2));
     else console.error(`kfb doctor: ${(error as Error).message}\n\n${DOCTOR_USAGE}`);
     return 2;
   }
@@ -49,6 +49,7 @@ export async function doctorCommand(args: string[]): Promise<number> {
     ...(values['xperience-version'] ? { xperienceVersion: values['xperience-version'] } : {}),
     log: (line) => console.error(line),
   });
-  console.log(json ? JSON.stringify(report, null, 2) : formatDoctorReport(report));
-  return report.ready ? 0 : 1;
+  const exitCode = report.ready ? 0 : 1;
+  console.log(json ? JSON.stringify({ ...report, kind: 'kfb-doctor', exitCode, error: null }, null, 2) : formatDoctorReport(report));
+  return exitCode;
 }

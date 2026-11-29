@@ -54,6 +54,8 @@ Staging folder: `{brief}/../staging/codebase-{yyyymmdd}/`, starting with `STAGED
 
    If it can't run, read the stylesheets and templates for the tokens and write generated references (see `agentic-inputs.md`).
 
+   A checked-in build output (`_site/`, `dist/`, `public/`) may be stale. Compare its pages with the source; if they differ, build again into a temporary folder outside the repository (for example `jekyll build --destination <temp>`, or the framework's output option), never into the source tree, and say which you used.
+
 4. **Content-model discovery.** Record what editors manage in `PROVENANCE.md`: content types or post types and their fields, front matter keys, data files, taxonomies (categories, tags). Stage `content-model/model.json` only if the source has a model that maps cleanly; otherwise `kfb model` proposes one after the import.
 
 5. **Import and check:**

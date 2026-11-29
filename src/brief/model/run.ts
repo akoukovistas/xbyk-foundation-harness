@@ -461,7 +461,7 @@ export async function runModel(dir: string, options: ModelOptions = {}): Promise
     // crawl reader) have none, so such tokens stay out of this shim rather than stop the model step.
     const tokensUsable = brief.tokens === undefined || (typeof brief.tokens.roles === 'object' && brief.tokens.roles !== null);
     const shim = await writeShim(tokensUsable ? brief : { ...brief, tokens: undefined }, runDir);
-    if (!tokensUsable) shim.warnings.push(`${BRIEF_PATHS.tokens} has no roles, which the POC's write-site-profile.mjs needs: left out of the model shim (P2 does not read tokens; kfb compile reads them)`);
+    if (!tokensUsable) shim.warnings.push(`${BRIEF_PATHS.tokens} has no "roles" (an optional map of token names to uses such as body text or headings); nothing to fix: the model step does not read tokens, and kfb compile fills in an empty map`);
     const ctx: Context = {
       brief, shim, runDir, responsesDir: path.join(runDir, 'content-model', 'responses'), artifactsDir: path.join(runDir, 'content-model', 'artifacts'),
       cacheDir: briefPath(root, 'compiled/cache'), sessionDir, options, settings, phases: [], warnings: [...shim.warnings], log,

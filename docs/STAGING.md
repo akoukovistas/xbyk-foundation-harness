@@ -31,8 +31,8 @@ staging/
   sitemap/navigation.json             navigation.schema.json
   design/tokens.json                  tokens.schema.json
   design/archetypes.json              archetypes.schema.json
-  design/reference/<archetype>.html   one reference page per archetype (+ its CSS and images beside it)
-  design/assets/**                    images, icons, fonts the site uses
+  design/reference/<archetype>.html   one reference page per archetype; its stylesheets may sit beside it (css/)
+  design/assets/**                    images, icons, fonts and other media, referenced from a page as ../assets/<file>
   design/ASSET-MANIFEST.json          optional: rights and source per asset (unlisted files get rights "unknown")
   content/pages/<pageKey>/<culture>.md  verbatim page copy with front matter
   content-model/model.json            content-model.v1.schema.json
@@ -40,6 +40,10 @@ staging/
   scope/instructions.md               custom instructions from the source (the owner reviews them)
   PROVENANCE.md                       the agent's notes: every item, where it came from, confidence, placeholders
 ```
+
+Put media in `design/assets/` and reference it from a page as `../assets/<file>`: that is where the brief keeps
+assets, lists them in the asset manifest, and copies them for the build. A file a page reaches by its own relative
+path is accepted too, but it isn't in the asset manifest.
 
 Anything else in the folder (frame exports, screenshots, notes) is kept as evidence under `sources/<id>/` in the
 brief. `appsettings*.json`, `.env`, licence files, keys and database backups are never read or copied.
@@ -83,7 +87,21 @@ where each value came from (a Figma variable or style, a stylesheet line).
 
 ### Archetypes and references
 
-At most eight archetypes, one per page type. Each one names a reference page under `design/reference/`.
+At most eight archetypes, one per page type. Each one names a reference page under `design/reference/`. Use the core
+ids: compile gives them meaning.
+
+| Id | For |
+|---|---|
+| `home` | The home page |
+| `inner` | One-off pages: about, contact, services, a 404 |
+| `listing` | A page that lists others: a blog index, a news index, search results |
+| `article`, `detail`, `person`, `event`, `location` | Many pages sharing one page type: posts, products, people, events, places |
+| `search` | The search page |
+| `container` | A folder in the tree with no page of its own |
+
+Compile models `article`, `detail`, `person`, `event`, `listing` and `container` routes as families sharing one page
+type. Another id still compiles, but its routes become one-off pages, and readiness warns when such an id covers
+several routes.
 
 | `status` | Use it for | Effect |
 |---|---|---|
@@ -116,8 +134,18 @@ confidence: high
 Apply for council housing ...
 ```
 
+Front matter is flat `key: value` lines only (strings, numbers, `true`/`false`); nested YAML (lists, maps) is
+refused. Structured parts of a page that the source keeps in its front matter (an FAQ, a summary, related videos) go
+in the body as Markdown, in the order the page shows them, and are noted in `PROVENANCE.md` as content-model evidence.
+
 Mark placeholder copy (lorem ipsum, design-tool default text, `[TBD]`) with `placeholder: true`, or leave it out and
 list it in `PROVENANCE.md`. Readiness R-07 blocks on it until the owner supplies real copy or accepts placeholders.
+
+### Items that aren't pages
+
+Entries that only appear inside other pages (talks on a talks page, links to articles published elsewhere, partner
+logos) are not routes. Put their text in the copy of the page that lists them, and describe them in `PROVENANCE.md`
+(fields, count, where they show), so `kfb model` can make them reusable content items.
 
 ## Provenance
 
@@ -134,5 +162,10 @@ kfb ready --brief <brief> --json
 ```
 
 If one file fails its schema, the whole folder is refused and every problem is listed. Fix the staging folder and run
-prepare again. Nothing is half-imported. A second staged folder (another design pass, the notes) gets its own source
+prepare again. Nothing is half-imported.
+
+Importing a folder the brief already imported replaces that earlier import: its routes, page types, tokens, pages,
+model and files are taken out first, then the folder is read again under the same source id. Fix your own staging and
+import it again as often as you need; it never turns into conflicts with itself. Because the folder replaces
+everything it brought before, keep every file in it that should stay in the brief. A second staged folder (another design pass, the notes) gets its own source
 id and merges over the first; conflicts go to `readiness/CONFLICTS.json` for the owner (`kfb resolve`).
