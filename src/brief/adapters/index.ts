@@ -13,6 +13,7 @@ import { markdownContribution } from './markdown.ts';
 import { applyContribution } from './merge.ts';
 import { prepareFromPocRun, type PrepareMode } from './poc-run.ts';
 import { salesCliContribution } from './sales-cli.ts';
+import { stagedContribution } from './staged.ts';
 
 export type { PrepareMode } from './poc-run.ts';
 
@@ -22,6 +23,7 @@ export const SOURCE_KINDS = {
   'content-model': 'a content model JSON file (schemas/content-model.v1.schema.json)',
   markdown: 'a folder of Markdown pages with front matter (pageKey/routeKey/path, culture, archetype, parent, navOrder, title)',
   ingest: 'an existing project ingested by kfb ingest (scan with its database, run, capture): its rendered slice and source model',
+  staged: 'a folder an agent wrote in the brief layout after discovering a source (Figma, any codebase, notes): STAGED.json, sitemap/, design/, content/, content-model/ (docs/STAGING.md)',
 } as const;
 
 export type SourceKind = keyof typeof SOURCE_KINDS;
@@ -66,7 +68,7 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
   const { kind, location } = parseSource(options.source);
   const root = path.resolve(dir);
   if (!(kind in SOURCE_KINDS)) {
-    throw new BriefError(`unknown source kind '${kind}'; available: ${Object.keys(SOURCE_KINDS).join(', ')} (Figma, codebase and free-form notes are agentic inputs, M7)`);
+    throw new BriefError(`unknown source kind '${kind}'; available: ${Object.keys(SOURCE_KINDS).join(', ')} (Figma, codebases and notes: an agent stages them, then --source staged:<dir>; docs/STAGING.md)`);
   }
   if (options.mode !== undefined && kind !== 'poc-run') throw new BriefError(`--mode applies to poc-run sources only (got --mode ${options.mode} for ${kind})`);
   if (kind === 'poc-run') {
@@ -79,6 +81,7 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
   if (kind === 'sales-cli') contribution = await salesCliContribution(location, sourceId, root);
   else if (kind === 'content-model') contribution = await contentModelContribution(location, sourceId);
   else if (kind === 'ingest') contribution = await ingestContribution(location, sourceId, root);
+  else if (kind === 'staged') contribution = await stagedContribution(location, sourceId);
   else contribution = await markdownContribution(location, sourceId, root);
   const merged = await applyContribution(root, sourceId, contribution, { brand: options.brand, prefix: options.prefix });
   return {

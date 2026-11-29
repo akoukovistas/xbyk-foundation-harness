@@ -1,7 +1,6 @@
 # Roadmap
 
-Approved 2026-10-20. Full plan: https://claude.ai/artifact/LzScK7KKHBkV55Khpq59ct (private; ask the owner for
-access).
+Approved 2026-10-20.
 
 ## Decisions
 - The harness is ported from PowerShell to Node (TypeScript, erasable syntax, Node >= 22.18), Windows and macOS.

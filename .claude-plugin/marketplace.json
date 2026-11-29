@@ -1,0 +1,27 @@
+{
+  "name": "xbyk-foundation-harness",
+  "owner": {
+    "name": "Alexandros Koukovistas"
+  },
+  "metadata": {
+    "description": "Community plugin that drives the Xperience by Kentico foundation harness (kfb): from a design, a content model and custom instructions to a working Xperience project",
+    "version": "0.1.0",
+    "pluginRoot": "./plugin"
+  },
+  "plugins": [
+    {
+      "name": "kentico-foundation-builder",
+      "source": "./plugin/kentico-foundation-builder",
+      "description": "Gather a foundation brief from any source (Figma, an existing codebase, a crawl, notes), check it is ready, and run an autonomous, gated Xperience by Kentico build with kfb",
+      "version": "0.1.0",
+      "author": {
+        "name": "Alexandros Koukovistas"
+      },
+      "homepage": "https://github.com/akoukovistas/xbyk-foundation-harness/tree/main/plugin/kentico-foundation-builder",
+      "repository": "https://github.com/akoukovistas/xbyk-foundation-harness",
+      "license": "MIT",
+      "keywords": ["kentico", "xperience", "foundation", "figma", "design-to-site", "harness", "cms"],
+      "strict": false
+    }
+  ]
+}

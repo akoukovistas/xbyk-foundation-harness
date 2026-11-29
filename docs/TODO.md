@@ -1,7 +1,6 @@
 # TODO
 
-What is left of the approved plan (`docs/ROADMAP.md`, full plan https://claude.ai/artifact/LzScK7KKHBkV55Khpq59ct),
-in the order it will be done. Updated 2026-11-01.
+What is left of the approved plan (`docs/ROADMAP.md`), in the order it will be done. Updated 2026-11-01.
 
 Done so far: M0-M6 on Windows (Node harness, packs, T1/T2 parity, real parity R2, brief + adapters + compile +
 readiness + `kfb model`), the agent-interface gaps (`--detach`, `status`, `resolve`, `--json`, runs root) and R3 (the
@@ -29,6 +28,11 @@ checklist, `docs/FORMS-FOLLOW-UP.md`. This replaces the earlier plan of owner-co
       autoresponders, reCAPTCHA keys, external forms to rebuild); doctor already compares templates with the latest.
 
 ## M7: agentic inputs (split by vertical; each needs its own sample project)
+Done 2026-11-29: the agent-side route for every vertical. `kfb prepare --source staged:<dir>` takes a folder an agent
+wrote in the brief layout after discovering any source (source code, design, content model), validates it against the
+brief schemas and records it as `agentic` (`src/brief/adapters/staged.ts`, contract `docs/STAGING.md`). The plugin's
+Figma, codebase, notes and design-reference skills stage into it; generated references are `status: generated`. What
+is left below is per-vertical proof on a sample project, and deterministic helpers where they pay off.
 Exit for each vertical: a brief from that source alone reaches `ready` and a green stage 02.
 
 ### M7a: HTML design (no live site)
@@ -63,8 +67,8 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 - [ ] A real green stage 02 on a Mac.
 
 ## M9: distribution
-- [ ] Publish the `kentico-foundation-builder` plugin: KentiCopilot repo branch `feature/kentico-foundation-builder`
-      (local, not pushed) -> PR to the marketplace.
+- [x] Publish the `kentico-foundation-builder` plugin: in this repository (`plugin/`, marketplace `.claude-plugin/marketplace.json`),
+      not the supported KentiCopilot marketplace for now.
 - [ ] npm package / `npx github:` pinned install; skills call the pinned version.
 - [ ] Clean-machine walkthrough: doctor -> fix -> restart -> import -> brief review -> build -> status.
 

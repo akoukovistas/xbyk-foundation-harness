@@ -1,0 +1,138 @@
+# Staging a source: the contract between an agent and `kfb prepare --source staged:`
+
+Some sources can't be read by a deterministic adapter: a Figma file, a codebase in any technology, a folder of notes
+or screenshots. For those, **the agent does the discovery and `kfb` checks the result**. The agent reads the
+source with whatever tools fit it (the Figma MCP, the file system, a browser) and writes what it found into a
+**staging folder** in the brief's own layout. `kfb prepare --source staged:<folder>` then validates every file against
+the brief schemas, stamps provenance (`method: "agentic"`) and merges it into the brief like any other source.
+Disagreements with earlier sources become conflicts, and readiness (`kfb ready`) runs on the result.
+
+Discovery follows the same order whatever the technology:
+
+1. **Source code discovery.** What the site is: pages, routes, templates, components, menus, forms, languages.
+2. **Design discovery.** How it looks: tokens (colours, fonts, container width), one archetype per page type, a
+   reference HTML page per archetype, assets.
+3. **Content-model discovery.** What editors manage: repeated structures become content types, reusable schemas
+   and taxonomies. Stage `content-model/model.json` only when the source has one that maps cleanly. Otherwise leave it
+   out and run `kfb model` on the brief after the import.
+
+The staging folder lives outside the brief, for example `C:\foundation\<slug>\staging\figma-20261130`. Never write
+agent output straight into the brief: `kfb prepare` is the only writer apart from the owner's own edits.
+
+## Layout
+
+Every part is optional except `STAGED.json`. Paths match the brief's, so a staged file and its brief counterpart
+share one schema (`schemas/brief/v1/`).
+
+```text
+staging/
+  STAGED.json                         what was read (required)
+  sitemap/routes.json                 routes.schema.json
+  sitemap/navigation.json             navigation.schema.json
+  design/tokens.json                  tokens.schema.json
+  design/archetypes.json              archetypes.schema.json
+  design/reference/<archetype>.html   one reference page per archetype (+ its CSS and images beside it)
+  design/assets/**                    images, icons, fonts the site uses
+  design/ASSET-MANIFEST.json          optional: rights and source per asset (unlisted files get rights "unknown")
+  content/pages/<pageKey>/<culture>.md  verbatim page copy with front matter
+  content-model/model.json            content-model.v1.schema.json
+  content-model/docs/*.md             the written model for the builder and the judge
+  scope/instructions.md               custom instructions from the source (the owner reviews them)
+  PROVENANCE.md                       the agent's notes: every item, where it came from, confidence, placeholders
+```
+
+Anything else in the folder (frame exports, screenshots, notes) is kept as evidence under `sources/<id>/` in the
+brief. `appsettings*.json`, `.env`, licence files, keys and database backups are never read or copied.
+
+### `STAGED.json`
+
+```json
+{ "schemaVersion": 1, "source": "figma", "ref": "https://www.figma.com/design/<key>/<name>",
+  "project": { "sourceUrl": "https://example.gov.uk", "primaryLanguage": "en-GB" } }
+```
+
+`source` is free text naming what was read (`figma`, `codebase`, `jekyll`, `notes`, `screenshots`). `project`
+fills `brief.json` fields the brief doesn't have yet. It never overrides an existing brand or prefix.
+
+### Routes
+
+One entry per page. `pageKey` is the folder under `content/pages/` (the `routeKey` with `/` written as `--`). Each
+culture the page is built in is a variant.
+
+```json
+{ "schemaVersion": 1, "routes": [
+  { "routeKey": "services/housing", "pageKey": "services--housing", "archetype": "service",
+    "parentRouteKey": "services", "navOrder": 2, "inSitemap": true, "container": false,
+    "variants": { "en-GB": { "path": "/services/housing", "title": "Housing", "content": "services--housing/en-GB.md" } },
+    "_prov": { "ref": "figma:12:345", "confidence": "high" } } ] }
+```
+
+### Tokens
+
+At least one font family, at least eight colours and a container width. Readiness R-05 blocks without them. Name
+where each value came from (a Figma variable or style, a stylesheet line).
+
+```json
+{ "kind": "design-tokens",
+  "palette": [ { "hex": "#0b0c0c", "name": "text/primary", "usedAs": ["text"], "source": "figma variable text/primary" } ],
+  "fontFamilies": [ { "family": "Inter", "stack": "Inter, Arial, sans-serif", "role": "body", "source": "figma text style Body/Regular" } ],
+  "fontFaces": [ { "family": "Inter", "weight": "400 700", "style": "normal", "src": "assets/fonts/inter.woff2" } ],
+  "typeScale": [ { "name": "h1", "px": 48, "lineHeight": 1.1, "weight": 700 } ],
+  "layout": { "container": { "px": 1200 } } }
+```
+
+### Archetypes and references
+
+At most eight archetypes, one per page type. Each one names a reference page under `design/reference/`.
+
+| `status` | Use it for | Effect |
+|---|---|---|
+| `generated` | A page the agent wrote from a design (Figma frame, screenshot) | The design comparison is graded minor; the token bar stays strict |
+| `captured-unverified` | A page saved from a running site (a static site's built HTML, a crawl) | Compared as the design; readiness notes it isn't verified offline |
+| `missing` | A page type with no design yet | Readiness R-05 blocks until a reference arrives |
+
+`captured` is accepted and recorded as `captured-unverified`: a staged page hasn't been verified by the tool.
+
+A **generated reference** must be honest. Write it as static HTML and CSS, with CSS values only from `tokens.json`,
+the real copy of one route of that archetype, and the source's images. Render it with Playwright at the design's
+width, compare the screenshot with the frame, and record the comparison in `PROVENANCE.md`. Never invent copy to
+fill a layout.
+
+### Page copy
+
+`content/pages/<pageKey>/<culture>.md`, the copy exactly as the source has it:
+
+```markdown
+---
+pageKey: services--housing
+culture: en-GB
+routeKey: services/housing
+title: Housing
+ref: "figma:12:345"
+confidence: high
+---
+# Housing
+
+Apply for council housing ...
+```
+
+Mark placeholder copy (lorem ipsum, design-tool default text, `[TBD]`) with `placeholder: true`, or leave it out and
+list it in `PROVENANCE.md`. Readiness R-07 blocks on it until the owner supplies real copy or accepts placeholders.
+
+## Provenance
+
+Every entry may carry `_prov` (`ref`, `confidence`, `placeholder`, `note`); page front matter may use the flat keys
+`ref`, `confidence` and `placeholder`. The tool sets `source` to the staged source's id and `method` to `agentic`.
+A claimed `human` or `deterministic` method is replaced. A generated reference is capped at `medium` confidence,
+and anything with no confidence given is `medium`.
+
+## Import, check, repeat
+
+```text
+kfb prepare --brief <brief> --source staged:<staging> --json
+kfb ready --brief <brief> --json
+```
+
+If one file fails its schema, the whole folder is refused and every problem is listed. Fix the staging folder and run
+prepare again. Nothing is half-imported. A second staged folder (another design pass, the notes) gets its own source
+id and merges over the first; conflicts go to `readiness/CONFLICTS.json` for the owner (`kfb resolve`).
