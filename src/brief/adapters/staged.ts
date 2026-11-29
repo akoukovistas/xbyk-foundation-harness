@@ -72,7 +72,10 @@ export async function stagedContribution(location: string, sourceId: string): Pr
     throw new BriefError(`${STAGED_MANIFEST} needs "schemaVersion": 1 and a "source" (figma, codebase, notes, ...)`);
   }
   const what = manifest.source.trim().toLowerCase();
-  const c = emptyContribution('staged', manifest.ref ? `${what}: ${manifest.ref}` : `${what}: ${dir}`);
+  // The folder is the source's ref: importing the same folder again replaces this import (kfb prepare, retractSource).
+  const c = emptyContribution('staged', dir);
+  c.files.push({ from: path.join(dir, STAGED_MANIFEST), to: `sources/${sourceId}/${STAGED_MANIFEST}` });
+  c.warnings.push(`staged from ${what}${manifest.ref ? ` (${manifest.ref})` : ''}`);
   if (manifest.project) {
     const p = manifest.project;
     if (p.brand) c.project.brand = p.brand;

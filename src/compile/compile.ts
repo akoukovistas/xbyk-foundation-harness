@@ -35,7 +35,7 @@ import { renderFragments } from './fragments.ts';
 import { MIGRATION_STAGE_ID, migrationScope, writeMigrationStage } from './migration.ts';
 import { MAX_DOC_LINES, POC_SAMPLES, POC_STAGE_IDS, runPocScript, sortKeys } from './poc.ts';
 import { invokeIngestSession, SESSION_DEFAULTS, type AnswerKind, type IngestSessionOptions, type SessionRecord, type SessionSettings } from './session.ts';
-import { writeShim, type ShimResult } from './shim.ts';
+import { designFileOf, writeShim, type ShimResult } from './shim.ts';
 
 export class CompileFailed extends Error {}
 
@@ -542,6 +542,7 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
         spec.schemaVersion = 2;
         changed = true;
       }
+      if (repairDesignFiles(spec, path.join(runDir, 'stages', stageId, 'build_resources', 'html_design'), brief, stageId, ctx.warnings)) changed = true;
       if (spec.enabled !== false && designStages.has(stageId)) {
         designSeverities.push(...injectDesignAcceptance(spec, generated, ctx.warnings));
         changed = true;
@@ -565,6 +566,37 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
     // stream are in shim-run/sessions); a real session's folder is kept, as the POC kept xbyk-ingest-sessions.
     if (mode === 'samples') await rm(sessionDir, { recursive: true, force: true });
   }
+}
+
+/**
+ * The spec writer names the stage's design representatives (designFiles) in its answer, and can get a path wrong (a
+ * doubled html_design/ prefix) or name a page that does not exist. Each entry must be a file under the stage's
+ * build_resources/html_design/: a wrong path is replaced by the brief's own reference for that archetype
+ * (design/archetypes.json), and an entry with none is dropped. Returns whether the spec changed.
+ */
+export function repairDesignFiles(spec: StageSpec, htmlDesignDir: string, brief: LoadedBrief, stageId: string, warnings: string[]): boolean {
+  const entries = spec.designFiles ?? [];
+  if (entries.length === 0) return false;
+  const exists = (file: string) => isFile(path.join(htmlDesignDir, ...file.split('/')));
+  const references = new Map((brief.archetypes?.archetypes ?? []).filter((a) => a.reference).map((a) => [a.id, designFileOf(a.reference!)]));
+  let changed = false;
+  const kept: StageSpec['designFiles'] = [];
+  for (const entry of entries) {
+    if (exists(entry.file)) {
+      kept.push(entry);
+      continue;
+    }
+    changed = true;
+    const replacement = references.get(entry.archetype);
+    if (replacement && exists(replacement)) {
+      warnings.push(`${stageId}: designFiles named ${entry.file} for archetype "${entry.archetype}", which does not exist; ${replacement} (the brief's reference) is used instead`);
+      if (!kept.some((k) => k.archetype === entry.archetype && k.file === replacement)) kept.push({ ...entry, file: replacement });
+    } else {
+      warnings.push(`${stageId}: designFiles named ${entry.file} for archetype "${entry.archetype}", which does not exist and the brief has no reference for; the entry is dropped`);
+    }
+  }
+  if (changed) spec.designFiles = kept;
+  return changed;
 }
 
 async function finish(ctx: Context, input: {

@@ -6,7 +6,7 @@
 // never settled silently: a decided one as resolved with the reason (readiness lists it as FYI), a tie as unresolved
 // (readiness blocks until the owner or the agent settles it). The losing copy of a page or a file is kept under
 // sources/<id>/alternates/ so the conflict can point at it.
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { formatFrontMatter, parseFrontMatter } from '../frontmatter.ts';
@@ -224,7 +224,7 @@ async function mergePages(root: string, sourceId: string, c: Contribution, pageK
 
 // ----------------------------------------------------------------------------------------------------- files ---
 
-async function copyFiles(root: string, sourceId: string, c: Contribution, log: ConflictLog): Promise<number> {
+async function copyFiles(root: string, sourceId: string, c: Contribution, log: ConflictLog, written: string[] = []): Promise<number> {
   let copied = 0;
   for (const file of c.files) {
     const target = briefPath(root, file.to);
@@ -243,6 +243,7 @@ async function copyFiles(root: string, sourceId: string, c: Contribution, log: C
     }
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, bytes);
+    if (!file.to.startsWith(`sources/${sourceId}/`)) written.push(file.to);
     copied++;
   }
   return copied;
@@ -417,7 +418,8 @@ export async function applyContribution(dir: string, sourceId: string, c: Contri
 
   // ---- content, files, design
   const pagesWritten = await mergePages(root, sourceId, c, pageKeys, log);
-  const filesCopied = await copyFiles(root, sourceId, c, log);
+  const written: string[] = [];
+  const filesCopied = await copyFiles(root, sourceId, c, log, written);
   if (c.tokens) await mergeTokens(root, c.tokens, log, c.kind);
   if (c.assets) await mergeAssets(root, c.assets, prov);
   const archetypesFile = isFile(briefPath(root, BRIEF_PATHS.archetypes)) ? await readJson<ArchetypesFile>(briefPath(root, BRIEF_PATHS.archetypes)) : { schemaVersion: 1 as const, archetypes: [] };
@@ -459,10 +461,14 @@ export async function applyContribution(dir: string, sourceId: string, c: Contri
 
   // ---- the source record
   const sourcesFile: SourcesFile = isFile(briefPath(root, BRIEF_PATHS.sources)) ? await readJson<SourcesFile>(briefPath(root, BRIEF_PATHS.sources)) : { schemaVersion: 1, sources: [] };
+  // A re-import under the same id (a staged folder imported again) replaces its record instead of adding one.
+  sourcesFile.sources = sourcesFile.sources.filter((s) => s.id !== sourceId);
+  manifest.sources = manifest.sources.filter((s) => s.id !== sourceId);
   sourcesFile.sources.push({
     id: sourceId, kind: c.kind, ref: c.ref, ...(c.mode ? { mode: c.mode } : {}), adapter: c.kind, adapterVersion: await packageVersion(),
     importedAt: new Date().toISOString(), copied: c.files.some((f) => f.to.startsWith(`sources/${sourceId}/`)), files: c.sourceFiles,
     ...(c.counts.skipped ? { skipped: c.counts.skipped } : {}),
+    ...(written.length > 0 ? { written } : {}),
     ...(c.followUps.length > 0 ? { followUps: c.followUps } : {}),
   });
   await writeJson(briefPath(root, BRIEF_PATHS.sources), sourcesFile);
@@ -474,4 +480,76 @@ export async function applyContribution(dir: string, sourceId: string, c: Contri
   c.counts.filesCopied = filesCopied;
   if (log.unresolved > 0) warnings.push(`${log.unresolved} unresolved conflict(s) recorded in ${BRIEF_PATHS.conflicts}; kfb ready lists them under "You must decide"`);
   return { sourceId, created, conflicts: { added: log.added, unresolved: log.unresolved }, warnings };
+}
+
+/**
+ * Takes one source back out of the brief, so the same source can be imported again without disagreeing with itself:
+ * its routes, archetypes, menus, tokens, model, asset entries and pages (by _prov.source), the files it wrote
+ * (SOURCES.json `written`), its folder under sources/, and the unresolved conflicts it raised. Resolved conflicts stay
+ * as history. What another source holds is never touched. Used for a staged folder imported again after a fix.
+ */
+export async function retractSource(dir: string, sourceId: string): Promise<{ removed: number }> {
+  const root = path.resolve(dir);
+  let removed = 0;
+  const fromSource = (prov: Prov | undefined) => prov?.source === sourceId;
+  const sourcesPath = briefPath(root, BRIEF_PATHS.sources);
+  const record = isFile(sourcesPath) ? (await readJson<SourcesFile>(sourcesPath)).sources.find((s) => s.id === sourceId) : undefined;
+  if (!record) return { removed };
+
+  const filter = async (relative: string, key: string, keep: (item: { _prov?: Prov }) => boolean) => {
+    const file = briefPath(root, relative);
+    if (!isFile(file)) return;
+    const data = await readJson<Record<string, unknown>>(file);
+    const items = (data[key] as { _prov?: Prov }[] | undefined) ?? [];
+    const kept = items.filter(keep);
+    removed += items.length - kept.length;
+    data[key] = kept;
+    await writeJson(file, data);
+  };
+  await filter(BRIEF_PATHS.routes, 'routes', (r) => !fromSource(r._prov));
+  await filter(BRIEF_PATHS.archetypes, 'archetypes', (a) => !fromSource(a._prov));
+  await filter(BRIEF_PATHS.navigation, 'menus', (m) => !fromSource(m._prov));
+  await filter(BRIEF_PATHS.assetManifest, 'assets', (a) => !fromSource(a._prov));
+
+  const tokensFile = briefPath(root, BRIEF_PATHS.tokens);
+  if (isFile(tokensFile) && fromSource((await readJson<TokensFile>(tokensFile))._prov)) {
+    await rm(tokensFile);
+    removed++;
+  }
+  const manifestFile = briefPath(root, BRIEF_PATHS.manifest);
+  const manifest = await readJson<BriefManifest>(manifestFile);
+  if (fromSource(manifest.sections.contentModel?._prov) && isFile(briefPath(root, BRIEF_PATHS.model))) {
+    await rm(briefPath(root, BRIEF_PATHS.model));
+    delete manifest.sections.contentModel;
+    removed++;
+  }
+  const pagesDir = briefPath(root, BRIEF_PATHS.pages);
+  for (const relative of (await listFilesRecursive(pagesDir)).filter((f) => f.endsWith('.md'))) {
+    const file = path.join(pagesDir, ...relative.split('/'));
+    const prov = parseFrontMatter(await readFile(file, 'utf8')).data?._prov as Prov | undefined;
+    if (fromSource(prov)) {
+      await rm(file);
+      removed++;
+    }
+  }
+  for (const relative of record.written ?? []) {
+    const file = briefPath(root, relative);
+    if (isFile(file)) {
+      await rm(file);
+      removed++;
+    }
+  }
+  await rm(briefPath(root, `sources/${sourceId}`), { recursive: true, force: true });
+
+  const conflictsFile = briefPath(root, BRIEF_PATHS.conflicts);
+  if (isFile(conflictsFile)) {
+    const conflicts = await readJson<ConflictsFile>(conflictsFile);
+    const mine = (c: ConflictsFile['conflicts'][number]) => !c.resolved
+      && ((c.where ?? '').includes(`sources/${sourceId}/`) || (c.options ?? []).some((o) => o.includes(` from ${sourceId} (`)));
+    conflicts.conflicts = conflicts.conflicts.filter((c) => !mine(c));
+    await writeJson(conflictsFile, conflicts);
+  }
+  delete manifest.readiness;
+  await writeJson(manifestFile, manifest);
+  return { removed };
 }
