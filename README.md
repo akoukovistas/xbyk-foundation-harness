@@ -32,7 +32,9 @@ Inputs come in two ways:
 | **Recommended for a new design:** an HTML or React build of the design, run locally | The agent captures its rendered pages as design references, derives tokens from its CSS and copies its text, then stages them (the codebase route) |
 | Any other codebase (WordPress, Umbraco, Jekyll, Next.js), a Figma file (untested), notes | An agent discovers it (source, design, content model), writes a staging folder in the brief's layout, and `kfb prepare --source staged:` validates and imports it. See [docs/STAGING.md](./docs/STAGING.md) |
 | Kentico Xperience 13 or 12 site | `kfb ingest` reads the code and database, runs the site locally and captures it |
+| A crawl of an existing site, made by any tool in the documented format | `kfb prepare --source crawl:` reads it. The harness doesn't crawl; see [docs/CRAWL-FORMAT.md](./docs/CRAWL-FORMAT.md) |
 | A content-model JSON file, Markdown pages with page front matter | `kfb prepare` reads them directly |
+| A run folder of the original PowerShell foundation POC | `kfb prepare --source poc-run:` imports it as it is, or takes it apart into a brief |
 
 The agent side is the `kentico-foundation-builder` plugin in [`plugin/`](./plugin/kentico-foundation-builder/README.md).
 You describe what you want in Claude Code, and its skills run the right `kfb` commands and ask you only the decisions
@@ -132,6 +134,7 @@ Notes:
 | Doc | What it covers |
 |---|---|
 | [docs/STAGING.md](./docs/STAGING.md) | The staging contract: how an agent hands any source to `kfb` |
+| [docs/CRAWL-FORMAT.md](./docs/CRAWL-FORMAT.md) | The crawl format `kfb prepare --source crawl:` reads |
 | [docs/PREREQUISITES.md](./docs/PREREQUISITES.md) | What must be set up before a session, and why |
 | [docs/PITFALLS.md](./docs/PITFALLS.md) | Known traps on real builds |
 | [docs/ROADMAP.md](./docs/ROADMAP.md), [docs/TODO.md](./docs/TODO.md) | What's done and what's next |

@@ -8,6 +8,7 @@ import { BRIEF_PATHS, BriefError, briefPath, isFile, readJson } from '../load.ts
 import type { SourcesFile } from '../types.ts';
 import { allocateSourceId, type Contribution, type FollowUp } from './common.ts';
 import { contentModelContribution } from './content-model.ts';
+import { crawlContribution } from './crawl.ts';
 import { ingestContribution } from './ingest.ts';
 import { markdownContribution } from './markdown.ts';
 import { applyContribution, retractSource } from './merge.ts';
@@ -17,9 +18,10 @@ import { stagedContribution } from './staged.ts';
 export type { PrepareMode } from './poc-run.ts';
 
 export const SOURCE_KINDS = {
-  'poc-run': 'a POC ingest run folder (runs/<id>/); --mode passthrough (default) or decompose',
+  'poc-run': 'a run folder of the original PowerShell foundation POC (runs/<id>/); --mode passthrough (default) or decompose',
   'content-model': 'a content model JSON file (schemas/content-model.v1.schema.json)',
   markdown: 'a folder of Markdown pages with front matter (pageKey/routeKey/path, culture, archetype, parent, navOrder, title)',
+  crawl: 'a crawl of an existing site in the documented format (docs/CRAWL-FORMAT.md): crawl.json, archive/, assets/, optional content-model.md',
   ingest: 'an existing project ingested by kfb ingest (scan with its database, run, capture): its rendered slice and source model',
   staged: 'a folder an agent wrote in the brief layout after discovering a source (Figma, any codebase, notes): STAGED.json, sitemap/, design/, content/, content-model/ (docs/STAGING.md)',
 } as const;
@@ -86,6 +88,7 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
   }
   return importContribution(root, kind, options, (sourceId) => {
     if (kind === 'content-model') return contentModelContribution(location, sourceId);
+    if (kind === 'crawl') return crawlContribution(location, sourceId, root);
     if (kind === 'ingest') return ingestContribution(location, sourceId, root);
     if (kind === 'staged') return stagedContribution(location, sourceId);
     return markdownContribution(location, sourceId, root);

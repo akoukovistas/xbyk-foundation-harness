@@ -21,7 +21,7 @@ test('a folder holding crawl/, the crawl folder itself, or neither', async (t) =
   assert.equal(direct.modelFile, path.join(CRAWL_FIXTURE, 'content-model.md'));
   const root = await tempDir(t);
   await assert.rejects(locateCrawl(root), /holds no crawl/);
-  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `crawl:${path.join(root, 'nope')}` }), /unknown source kind 'crawl'/);
+  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `crawl:${path.join(root, 'nope')}` }), /crawl folder not found/);
 });
 
 test('a crawl and its Markdown model map into a schema-valid brief and never copies a secret', async (t) => {

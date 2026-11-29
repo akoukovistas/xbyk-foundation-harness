@@ -4,8 +4,7 @@
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { crawlContribution } from '../../../src/brief/adapters/crawl.ts';
-import { importContribution, type PrepareResult } from '../../../src/brief/adapters/index.ts';
+import { prepareBrief, type PrepareResult } from '../../../src/brief/adapters/index.ts';
 import { REPO_ROOT } from '../../../src/packs/loader.ts';
 import { tempDir } from '../helpers.ts';
 
@@ -38,7 +37,7 @@ export async function writeText(file: string, text: string): Promise<void> {
   await writeFile(file, text, 'utf8');
 }
 
-/** Imports a crawl folder into a brief through the same merge path as kfb prepare (a crawl is not a source kind). */
+/** kfb prepare --source crawl:<location>. */
 export async function prepareCrawl(brief: string, location: string, options: { brand?: string; prefix?: string } = {}): Promise<PrepareResult> {
-  return importContribution(brief, 'crawl', options, (sourceId) => crawlContribution(location, sourceId, brief));
+  return prepareBrief(brief, { source: `crawl:${location}`, ...options });
 }

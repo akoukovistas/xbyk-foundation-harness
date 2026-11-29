@@ -32,7 +32,8 @@ A foundation build needs a **brief**: a folder holding the design, the content m
    | An existing codebase: anything else (WordPress, Umbraco, Jekyll, Next.js, HTML) | `foundation-codebase-input` | agent stages it |
    | A Figma file read directly (untested) | `foundation-figma-input` | agent stages it |
    | Free-form notes, briefs, spreadsheets | `foundation-notes-input` | agent stages it |
-   | A content-model JSON file, Markdown pages with page front matter | `foundation-import` | deterministic |
+   | A crawl of an existing site another tool made (`docs/CRAWL-FORMAT.md`) | `foundation-import` | deterministic |
+   | A content-model JSON file, Markdown pages with page front matter, a run of the original foundation POC | `foundation-import` | deterministic |
    | A content model to derive from the evidence (no model yet) | `foundation-content-model` | `kfb model` |
    | No HTML design page for some page types | `foundation-design-reference` | agent writes generated references |
 

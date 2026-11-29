@@ -1,5 +1,6 @@
-// The reader for the capture format `kfb ingest capture` writes from the locally running source project; the
-// ingest adapter (kfb prepare --source ingest:) uses it for the rendered slice. Not a source kind of its own:
+// kfb prepare --source crawl:<folder>: a crawl of an existing site in the documented format (docs/CRAWL-FORMAT.md).
+// The harness doesn't crawl; whatever did writes this layout. kfb ingest capture writes it too, and the ingest
+// adapter reads its rendered slice through this reader:
 //   crawl.json, archive/**/{page.html, rendered.html, render.png, metadata.json, layout.json, interactions.json},
 //   assets/ + assets-map.json, mirror/<host>/, reconstruction/
 //   content-model.md  an optional Markdown content model beside the crawl folder (or in it)
@@ -30,6 +31,7 @@ import {
 } from './html.ts';
 import { parseContentModelMarkdown } from './model-markdown.ts';
 
+/** A crawler's own closing page (not part of the site), skipped when present. */
 const END_PAGE = 'archive/pages/__end/page.html';
 const MODEL_NAMES = ['content-model.md'];
 

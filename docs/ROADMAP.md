@@ -42,9 +42,9 @@ Forms are next (released 2026-10-22; see `docs/TODO.md`). Deferred: automation a
 real-run parity for stages 04-06.
 
 ## Input source notes
-- Digesting a live site (crawling it into pages, CSS and copy) is an input source outside the harness. The harness
-  takes what such a tool produces only through the formats it documents (`docs/STAGING.md`), and keeps no adapter for
-  any particular crawler. The crawl reader in `src/brief/adapters/crawl.ts` serves `kfb ingest capture` only.
+- Digesting a live site (crawling it into pages, CSS and copy) is done outside the harness. What a crawler produces
+  comes in through one documented format, `kfb prepare --source crawl:` (`docs/CRAWL-FORMAT.md`), which `kfb ingest
+  capture` writes too; the harness keeps no adapter for any particular crawler.
 
 ## Owner decisions (2026-10-20, second round)
 - Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the DevEx team.
