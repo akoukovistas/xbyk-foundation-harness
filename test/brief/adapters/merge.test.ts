@@ -17,7 +17,7 @@ test('the dispatcher: <kind>:<path>, known kinds only, --mode for poc-run only',
   assert.deepEqual(parseSource('staged:C:\\work\\demo'), { kind: 'staged', location: 'C:\\work\\demo' });
   assert.throws(() => parseSource('C:\\work\\demo'), BriefError);
   const root = await tempDir(t);
-  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: 'figma:abc' }), /unknown source kind 'figma'; available: poc-run, content-model, markdown, ingest, staged /);
+  await assert.rejects(prepareBrief(path.join(root, 'b'), { source: 'figma:abc' }), /unknown source kind 'figma'; available: poc-run, content-model, markdown, crawl, ingest, staged /);
   await assert.rejects(prepareBrief(path.join(root, 'b'), { source: 'markdown:x', mode: 'decompose' }), /--mode applies to poc-run sources only/);
   assert.equal(trustOf({ source: 'human', method: 'human', confidence: 'low' }), 4);
   assert.ok(trustOf({ source: 'a', method: 'deterministic', confidence: 'high' }) > trustOf({ source: 'a', method: 'agentic', confidence: 'medium' }));
@@ -113,7 +113,8 @@ test('kfb prepare takes several --source options and applies them in order', asy
   assert.match(run.out, /Prepared .* from markdown:.* as source 'markdown'; the brief was created\.[\s\S]*Prepared .* from content-model:.* as source 'content-model'\.\n[\s\S]*Next: kfb ready/);
   const help = (await quiet(() => main(['prepare', '--help']))).out;
   assert.match(help, /staged\s+a folder an agent wrote/);
-  assert.doesNotMatch(help, /sales|crawl/i);
+  assert.match(help, /crawl\s+a crawl of an existing site in the documented format/);
+  assert.doesNotMatch(help, /sales/i);
   assert.equal((await quiet(() => main(['prepare', '--brief', brief, '--source', 'notes:x']))).value, 2);
 });
 

@@ -1,6 +1,6 @@
 ---
 name: "foundation-import"
-description: "Imports deterministic sources into a Kentico foundation brief with kfb prepare: a staging folder an agent wrote, an ingested Kentico project, a foundation POC ingest run, a content-model JSON file, or a folder of Markdown pages with front matter. Use when the user has one of these and wants it in the brief, or when foundation-start planned an import."
+description: "Imports deterministic sources into a Kentico foundation brief with kfb prepare: a staging folder an agent wrote, a crawl of an existing site in the documented format, an ingested Kentico project, a run folder of the original foundation POC, a content-model JSON file, or a folder of Markdown pages with front matter. Use when the user has one of these and wants it in the brief, or when foundation-start planned an import."
 argument-hint: "[brief-folder] [source-kind:source-path]"
 compatibility: "Requires the kfb foundation tool (KFB_HOME) and Node.js 22.18+."
 ---
@@ -15,7 +15,8 @@ compatibility: "Requires the kfb foundation tool (KFB_HOME) and Node.js 22.18+."
 |---|---|---|
 | `staged` | A staging folder an agent wrote in the brief layout (`foundation-figma-input`, `foundation-codebase-input`, `foundation-notes-input`, `foundation-design-reference`; contract in `{KFB_HOME}/docs/STAGING.md`) | Whatever was staged: routes, menus, tokens, archetypes and references, assets, copy, model, instructions |
 | `ingest` | A folder written by `kfb ingest` (KX13/KX12: scan, run, capture, records) | Routes, captured references, tokens, copy, the source model, and the migration records |
-| `poc-run` | A foundation POC ingest run folder (`runs/<id>/`) | Everything. `--mode passthrough` (default) copies the run's compiled stages as they are, for a like-for-like build; `--mode decompose` takes the run apart into brief sections so other sources can be merged and the brief edited |
+| `crawl` | A crawl of an existing site that another tool made, in the format of `{KFB_HOME}/docs/CRAWL-FORMAT.md` (the harness doesn't crawl) | Routes, menus, verbatim copy, captured reference pages, assets, tokens, and the model when a `content-model.md` maps faithfully. Only import a site its owner asked you to rebuild |
+| `poc-run` | A run folder of the original PowerShell foundation POC (`runs/<id>/`), for teams that have one | Everything. `--mode passthrough` (default) copies the run's compiled stages as they are, for a like-for-like build; `--mode decompose` takes the run apart into brief sections so other sources can be merged and the brief edited |
 | `content-model` | A content-model JSON file matching the tool's `schemas/content-model.v1.schema.json` | `content-model/model.json`. Any other JSON shape is kept as evidence for `foundation-content-model` |
 | `markdown` | A folder of `.md` pages whose front matter names the page (`pageKey`, `routeKey` or `path`; optional `culture`, `archetype`, `parent`, `navOrder`, `title`) | Page copy and routes; `navOrder` builds the main menu. Files without such front matter are kept for `foundation-notes-input` |
 
