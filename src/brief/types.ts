@@ -137,6 +137,11 @@ export interface NavigationFile {
   menus: { id: string; channel?: string; items: NavigationItem[]; _prov?: Prov }[];
 }
 
+/** The archetypes the stage specs and the POC prompts know (stage-spec v1's enum); compile gives them family semantics. */
+export const CORE_ARCHETYPES = ['home', 'inner', 'listing', 'detail', 'person', 'article', 'event', 'location', 'search', 'container'] as const;
+/** Core archetypes compile models as a family of many pages sharing one page type. */
+export const FAMILY_ARCHETYPES = ['listing', 'detail', 'person', 'article', 'event', 'container'] as const;
+
 export type ArchetypeStatus = 'captured' | 'captured-unverified' | 'generated' | 'missing';
 
 export interface Archetype {

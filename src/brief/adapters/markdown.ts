@@ -111,7 +111,7 @@ export async function markdownContribution(location: string, sourceId: string, b
       routes.set(entry.routeKey, {
         routeKey: entry.routeKey,
         pageKey: entry.pageKey,
-        archetype: entry.archetype ?? (entry.routeKey === 'home' ? 'home' : 'content'),
+        archetype: entry.archetype ?? (entry.routeKey === 'home' ? 'home' : 'inner'),
         parentRouteKey: entry.parent,
         navOrder: entry.navOrder,
         inSitemap: true,
@@ -139,8 +139,8 @@ export async function markdownContribution(location: string, sourceId: string, b
     id, status: 'missing', routeKeys: c.routes.filter((r) => r.archetype === id).map((r) => r.routeKey), fidelityScore: null,
     _prov: makeProv(sourceId, 'front matter archetype', 'medium', { note: 'markdown carries no design; a captured or generated reference must be added' }),
   }));
-  if (c.routes.length > 0 && !c.routes.some((r) => r.archetype !== 'content' || r.routeKey === 'home')) {
-    c.warnings.push('no file names an archetype; every page is "content" until the front matter says otherwise');
+  if (c.routes.length > 0 && !c.routes.some((r) => r.archetype !== 'inner' || r.routeKey === 'home')) {
+    c.warnings.push('no file names an archetype; every page is "inner" until the front matter says otherwise');
   }
 
   // ---- main menu from navOrder (top level: no parent, or a parent outside the menu)

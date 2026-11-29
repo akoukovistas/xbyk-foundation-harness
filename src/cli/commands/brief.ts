@@ -34,8 +34,9 @@ export const BRIEF_USAGE = {
     'Records the owner\'s answer. Run it only after asking the owner; never pick a language or a channel for them.',
   ].join('\n'),
   compile: [
-    'Usage: kfb compile --brief <dir> [--preview] [--dry-run] [--responses <dir>] [--json]',
+    'Usage: kfb compile --brief <dir> [--preview] [--fresh] [--dry-run] [--responses <dir>] [--json]',
     '  --preview          print the stage plan (which reasoning phases would run or reuse an answer); writes nothing',
+    '  --fresh            ignore answers cached in compiled/cache (an answer that fails its check is never cached)',
     '  --dry-run          read the checked-in sample answers instead of starting paid sessions (stub sessions only)',
     '  --responses <dir>  read recorded answers from <dir> first (e.g. the spec/responses of a POC run); implies --dry-run',
     '  --json             one object on stdout, progress on stderr: { "schemaVersion": 1, "kind": "kfb-compile", "exitCode",',
@@ -211,7 +212,7 @@ export const compileCommand = guard('compile', async (args) => {
   const { values } = parseArgs({
     args, strict: true,
     options: {
-      brief: { type: 'string' }, preview: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, responses: { type: 'string' }, json: { type: 'boolean' },
+      brief: { type: 'string' }, preview: { type: 'boolean' }, fresh: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, responses: { type: 'string' }, json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -222,7 +223,7 @@ export const compileCommand = guard('compile', async (args) => {
   const json = values.json ?? false;
   const brief = requireBrief(values.brief);
   const result = await compileBrief(brief, {
-    preview: values.preview ?? false, dryRun: values['dry-run'] ?? false, ...(values.responses ? { responsesDir: values.responses } : {}),
+    preview: values.preview ?? false, fresh: values.fresh ?? false, dryRun: values['dry-run'] ?? false, ...(values.responses ? { responsesDir: values.responses } : {}),
     log: (line) => (json ? console.error(line) : console.log(line)),
   });
   if (json) {

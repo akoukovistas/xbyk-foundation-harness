@@ -11,6 +11,7 @@ import type { StageSpec } from '../../spec/validate.ts';
 import {
   BRIEF_PATHS, briefPath, computeBriefHash, hashFile, isFile, listFilesRecursive, loadBrief, readJson, writeJson, type LoadedBrief,
 } from '../load.ts';
+import { CORE_ARCHETYPES } from '../types.ts';
 import type { ReadinessCheck, ReadinessReport, ReadinessVerdict, Scope, TokensFile } from '../types.ts';
 import { CHECKS, DEFERRED, Findings, type CheckId } from './findings.ts';
 import { findPlaceholders, identicalBodies } from './placeholders.ts';
@@ -285,6 +286,15 @@ async function checkSections(f: Findings, brief: LoadedBrief, notes: Partial<Rec
       paths.set(pathKey, route.routeKey);
       if (!cultures.has(culture)) f.warning('R-03', `route "${route.routeKey}" has a ${culture} variant, but ${culture} is neither the primary language nor one the owner confirmed`, BRIEF_PATHS.routes);
     }
+  }
+  // Page types outside the core set compile (stage-spec v2), but compile models them as one-off pages: a set of
+  // routes that share a non-core archetype (13 posts as "post") then gets no shared page type.
+  const coreArchetypes = new Set<string>(CORE_ARCHETYPES);
+  const routesByArchetype = new Map<string, number>();
+  for (const route of routes) if (!route.container) routesByArchetype.set(route.archetype, (routesByArchetype.get(route.archetype) ?? 0) + 1);
+  for (const [id, count] of routesByArchetype) {
+    if (coreArchetypes.has(id) || count < 3) continue;
+    f.warning('R-03', `archetype "${id}" is not a core archetype (${CORE_ARCHETYPES.join(', ')}), so compile models its ${count} routes as one-off pages, not as a family sharing one page type; use article, detail, person, event or listing if they are one`, BRIEF_PATHS.routes);
   }
   const contaminationText = JSON.stringify(brief.routes ?? {}) + JSON.stringify(brief.navigation ?? {});
   for (const hit of findContamination(contaminationText, { brand: manifest.project.brand, prefix: manifest.project.prefix })) {
