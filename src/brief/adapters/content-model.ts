@@ -1,4 +1,4 @@
-// kfb prepare --source content-model:<file.json>: a content model the partner already has, in the POC / sales
+// kfb prepare --source content-model:<file.json>: a content model the partner already has, in the POC
 // content-model JSON shape (schemas/content-model.v1.schema.json, the P2 output). A model that matches the schema is
 // copied to content-model/model.json as it is (high confidence: someone chose to supply it); the ported validator
 // rules (readiness/model-rules.ts) are checked here and again by readiness R-01, so a model with rule findings is

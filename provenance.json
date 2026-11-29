@@ -1259,8 +1259,11 @@
     "gates/lib/text.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/text.mjs",
-      "sha256": "a4c437c9ac839f4f794304881e417e15f84254804a83efad5d3e1e975e2dd749",
-      "pinned": true
+      "sha256": "2613c5d5313405faa588310028d7882f58f9f0736fee235c49ca7dc895eb14a0",
+      "pinned": true,
+      "edits": [
+        "internal tool name dropped from a comment before the repository went public"
+      ]
     },
     "gates/lib/xml.mjs": {
       "source": "poc",

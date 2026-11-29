@@ -21,7 +21,7 @@ keep extending it. The skills drive the foundation harness (`kfb`) in this repos
 | `foundation-codebase-input` | Bring in a codebase: an HTML or React build of the design (recommended for new designs), or an existing site. KX13/KX12 go through `kfb ingest`; anything else the agent discovers and stages |
 | `foundation-figma-input` | Untested: bring in a Figma file directly through the Figma MCP |
 | `foundation-notes-input` | Bring in free-form notes, sitemaps and documents |
-| `foundation-import` | Import a content-model JSON file, Markdown pages with page front matter, a POC ingest run or a demo agent CLI crawl |
+| `foundation-import` | Import a content-model JSON file or Markdown pages with page front matter |
 | `foundation-design-reference` | Write a reference page for each page type that has no design yet |
 | `foundation-content-model` | Propose (`kfb model`) and review the content model |
 | `foundation-brief-review` | Run the readiness gate, answer its decisions, and loop until the brief is ready |

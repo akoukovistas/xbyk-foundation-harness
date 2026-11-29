@@ -26,7 +26,7 @@ Run evidence (`<runs root>/<runId>/`) goes to the first of: `--runs-root <dir>`,
 |---|---|---|
 | `kfb doctor [--fix] [--probe] --json` | Checks the machine is ready for a build (the build's own preflight) | `--json`: the doctor report |
 | `kfb init <brief> --brand <name> --prefix <Prefix> [--source-url <url>] [--primary-language <culture>]` | Creates an empty brief in a new or empty folder | none; exit code |
-| `kfb prepare --brief <brief> --source <kind>:<path> [...] [--mode passthrough\|decompose] --json` | Imports sources: `staged` (an agent's staging folder, `docs/STAGING.md`), `ingest`, `content-model`, `markdown`, `poc-run`, `demo-cli` | `--json`: `kfb-prepare` (per source: id, stages, counts, conflicts added and unresolved, follow-up steps, warnings) |
+| `kfb prepare --brief <brief> --source <kind>:<path> [...] [--mode passthrough\|decompose] --json` | Imports sources: `staged` (an agent's staging folder, `docs/STAGING.md`), `ingest`, `content-model`, `markdown`, `poc-run` | `--json`: `kfb-prepare` (per source: id, stages, counts, conflicts added and unresolved, follow-up steps, warnings) |
 | `kfb model --brief <brief> [--verify-only] --json` | Proposes or verifies the content model | `--json`: `kfb-model` |
 | `kfb ready --brief <brief> --json` | Readiness gate; writes `readiness/READINESS.json` and `.md` | `--json`: the readiness report |
 | `kfb resolve --brief <brief> --conflict <id> --keep <n\|source-id> [--note ...] [--by ...] [--edited] --json` | Records the owner's choice for one source conflict (readiness R-11) | `--json`: `kfb-resolve` |

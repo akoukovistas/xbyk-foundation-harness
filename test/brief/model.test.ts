@@ -16,7 +16,7 @@ import { runReadiness } from '../../src/brief/readiness/ready.ts';
 import { main } from '../../src/cli/main.ts';
 import type { IngestSessionOptions, SessionRecord } from '../../src/compile/session.ts';
 import { quiet, readJsonFile } from './helpers.ts';
-import { demoProject } from './adapters/helpers.ts';
+import { crawlProject, prepareCrawl } from './adapters/helpers.ts';
 import { makeDemoBrief } from '../compile/helpers.ts';
 
 type Json = Record<string, any>;
@@ -110,14 +110,14 @@ function fakeSessions(answers: Record<string, (prompt: string) => unknown>) {
 
 const REVIEW_OK = { schemaVersion: 1, kind: 'content-model-review', pass: 1, needsRevision: false, verdict: 'grounded', findings: [{ severity: 'minor', subject: 'x', finding: 'polish' }] };
 
-/** A demo-cli brief whose Markdown model could not be mapped (the R-04 follow-up), and its draft model. */
-async function demoBriefNeedingModel(t: Parameters<typeof demoProject>[0]): Promise<{ brief: string; draft: Json }> {
-  const { root, project } = await demoProject(t);
-  const modelFile = path.join(project, '.scratch', 'content-model.md');
+/** A crawled brief whose Markdown model could not be mapped (the R-04 follow-up), and its draft model. */
+async function crawlBriefNeedingModel(t: Parameters<typeof crawlProject>[0]): Promise<{ brief: string; draft: Json }> {
+  const { root, project } = await crawlProject(t);
+  const modelFile = path.join(project, 'content-model.md');
   await writeFile(modelFile, (await readFile(modelFile, 'utf8')).replace('(`Northwind.Image`, max 1) | no | Landscape', '(`Northwind.Image`) | no | Landscape'), 'utf8');
   const brief = path.join(root, 'brief');
-  await prepareBrief(brief, { source: `demo-cli:${project}` });
-  const draft = (await readJsonFile(path.join(brief, 'sources', 'demo-cli', 'content-model.draft.json'))).model as Json;
+  await prepareCrawl(brief, project);
+  const draft = (await readJsonFile(path.join(brief, 'sources', 'crawl', 'content-model.draft.json'))).model as Json;
   return { brief, draft };
 }
 
@@ -139,8 +139,8 @@ function limitsAnswer(prompt: string): unknown {
   return { kind: 'selector-limits', fields: listed.map((f) => ({ name: f.name, field: f.field, minimumNumberOfSelectedItems: 0, maximumNumberOfSelectedItems: 1 })) };
 }
 
-test('kfb model on a demo-cli brief: structure fed forward, selector limits repaired, R-04 cleared, answers cached', async (t) => {
-  const { brief, draft } = await demoBriefNeedingModel(t);
+test('kfb model on a crawled brief: structure fed forward, selector limits repaired, R-04 cleared, answers cached', async (t) => {
+  const { brief, draft } = await crawlBriefNeedingModel(t);
   const before = (await runReadiness(brief)).report;
   assert.ok(before.findings.some((f) => f.check === 'R-04' && f.severity === 'blocker' && /could not be mapped faithfully/.test(f.message)));
 
@@ -161,7 +161,7 @@ test('kfb model on a demo-cli brief: structure fed forward, selector limits repa
   const [modeler1, verifier1, modeler2, , limits] = sessions.calls;
   // The POC's prompts, rendered by its own render-prompt.mjs, with the brief's evidence injected.
   assert.match(modeler1.prompt, /^# Role: content modeler/);
-  assert.match(modeler1.prompt, /sources\/demo-cli\/content-model\.draft\.json/, 'the draft is adapter evidence');
+  assert.match(modeler1.prompt, /sources\/crawl\/content-model\.draft\.json/, 'the draft is adapter evidence');
   assert.match(modeler1.prompt, /content-model\/docs\/content-model\.md/);
   assert.doesNotMatch(modeler1.prompt, /_\(no adapter model/);
   assert.match(modeler1.prompt, /_\(first pass: the structural validator has not run yet\)_/, 'a first pass has no report yet');
@@ -220,7 +220,7 @@ test('kfb model on a demo-cli brief: structure fed forward, selector limits repa
 });
 
 test('a family no type mentions fails the gate (exit 1) and readiness R-04 blocks on it', async (t) => {
-  const { brief, draft } = await demoBriefNeedingModel(t);
+  const { brief, draft } = await crawlBriefNeedingModel(t);
   const siteMap = async () => readJsonFile(path.join(brief, MODEL_RUN_DIR, 'discovery', 'SITE-MAP.json'));
   // Strip every mention of the services (a repeating detail family) from a model that is otherwise valid.
   const text = JSON.stringify(draft).replace(/services?/gi, 'Offering').replace(/consulting|training/gi, 'x');
@@ -234,7 +234,7 @@ test('a family no type mentions fails the gate (exit 1) and readiness R-04 block
   const sessions = fakeSessions({ 'P2-modeler-01': () => model, 'P2-verifier-01': () => REVIEW_OK });
   const result = await runModel(brief, { runSession: sessions.runSession });
   const families = Object.keys((await siteMap()).families);
-  assert.ok(families.includes('services-detail'), `the demo fixture has a services detail family (${families.join(', ')})`);
+  assert.ok(families.includes('services-detail'), `the crawl fixture has a services detail family (${families.join(', ')})`);
   assert.equal(result.passed, false);
   assert.equal(result.structurallyValid, true);
   assert.ok(result.unmappedFamilies.includes('services-detail'));

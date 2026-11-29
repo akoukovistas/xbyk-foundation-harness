@@ -9,18 +9,18 @@ import { prepareBrief } from '../../src/brief/adapters/index.ts';
 import { runReadiness } from '../../src/brief/readiness/ready.ts';
 import { alternateOf, pickOption, resolveConflict, ResolveRefused, type Conflict } from '../../src/brief/resolve.ts';
 import { main } from '../../src/cli/main.ts';
-import { demoProject, writeText } from './adapters/helpers.ts';
+import { crawlProject, writeText, prepareCrawl } from './adapters/helpers.ts';
 import { makeDemoRun, quiet, readJsonFile, tempDir, writeJsonFile } from './helpers.ts';
 
 const CONFLICTS = path.join('readiness', 'CONFLICTS.json');
 
-/** demo-cli then markdown with a different /about/ copy: prepare records an unresolved copy conflict (a tie). */
+/** A crawl then markdown with a different /about/ copy: prepare records an unresolved copy conflict (a tie). */
 async function briefWithCopyConflict(t: Parameters<typeof tempDir>[0]): Promise<{ brief: string; conflict: Conflict }> {
-  const { root, project } = await demoProject(t);
+  const { root, project } = await crawlProject(t);
   const brief = path.join(root, 'brief');
-  await prepareBrief(brief, { source: `demo-cli:${project}` });
+  await prepareCrawl(brief, project);
   const notes = path.join(root, 'pages');
-  await writeText(path.join(notes, 'about.md'), '---\nrouteKey: about\npath: /about/\narchetype: content\ntitle: About Northwind\n---\n# About Northwind\n\nRewritten by the owner.\n');
+  await writeText(path.join(notes, 'about.md'), '---\nrouteKey: about\npath: /about/\narchetype: inner\ntitle: About Northwind\n---\n# About Northwind\n\nRewritten by the owner.\n');
   await prepareBrief(brief, { source: `markdown:${notes}` });
   const conflict = (await readJsonFile(path.join(brief, CONFLICTS))).conflicts.find((c: Conflict) => /copy of about/.test(c.topic));
   assert.equal(conflict.resolved, false);
@@ -87,7 +87,7 @@ test('a value kfb resolve cannot apply needs --edited; option 1 needs no edit; u
   await writeJsonFile(path.join(brief, CONFLICTS), {
     schemaVersion: 1,
     conflicts: [
-      { id: 'C-01', topic: 'route "about" title: the brief and the markdown source disagree', where: 'sitemap/routes.json', options: ['keep "About" from demo-cli (deterministic, high)', 'take "About us" from markdown (deterministic, high)'], resolved: false },
+      { id: 'C-01', topic: 'route "about" title: the brief and the markdown source disagree', where: 'sitemap/routes.json', options: ['keep "About" from crawl (deterministic, high)', 'take "About us" from markdown (deterministic, high)'], resolved: false },
       { id: 'C-02', topic: 'project brand', where: 'brief.json project', options: ["keep 'Acme'", "use 'Acme Ltd'"], resolved: false },
     ],
   });

@@ -1,7 +1,7 @@
 // The structural rules of a content model beyond its JSON schema.
 //
 // Ported from the POC's vendored validator, ingest/scripts/vendor/content-model/validate-content-model.mjs
-// (the internal POC @ 2e335ae, itself vendored from the demo CLI's design-content-model skill). Same rule
+// (the internal POC @ 2e335ae, itself vendored from a design-content-model skill). Same rule
 // ids, same conditions, same messages; TypeScript and a function instead of a CLI. One addition, marked below: the
 // POC's P2 models name selector targets `allowedTypes` (the vendored rule only reads `allowedContentTypes`), so both
 // are checked.

@@ -10,7 +10,7 @@
   like-for-like baseline; parity runs use a separate clone at `2e335ae`.
 
 ## Phases of the product
-1. **Prepare**: any source (POC ingest run, demo agent CLI run, content-model JSON, markdown, Figma, an existing
+1. **Prepare**: any source (POC ingest run, content-model JSON, markdown, a staging folder from Figma, an existing
    codebase, notes) is normalised into a versioned **foundation brief** with provenance per item.
 2. **Ready**: a quality gate on the brief (schema, references, coverage, placeholder copy, owner confirmations for
    detected languages, second channel, content rights, form emails). A build refuses a stale or not-ready brief.
@@ -30,7 +30,7 @@ later without changing the core.
 | M3 | Pipeline, Node Claude stub, judges, fix loop, checkpoint, resume, revise, report | Stub parity with the POC | done 2026-10-20: all five scenarios equal end to end on Windows |
 | M4 | Provisioning (step 01), PowerShell gates ported to Node, SQL adapter, workspace tools | Real $0 dry run on both OSes; gate replay matches | Windows done: real $0 dry runs, integration test, T2 replay (13/13 gates equal on thetasite, parity/reports/t2-thetasite-2026-10-20.md); left: macOS |
 | M5 | Real parity runs on thetasite | Parity report committed | done 2026-10-21: owner accepted R2 (6/7; harness at parity, red outcome = builder variance on one page), parity/reports/r2-thetasite-2026-10-21.md |
-| M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | done 2026-10-21 (part 1 brief/readiness, part 2 compile + demo-cli/content-model/markdown adapters); `kfb model` (P2 loop, D-22/D-23) done 2026-10-21; left: R-10, real compile on a demo-cli crawl (its CSS-derived tokens have no `roles`, which write-site-profile.mjs needs) |
+| M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | done 2026-10-21 (part 1 brief/readiness, part 2 compile + content-model/markdown adapters); `kfb model` (P2 loop, D-22/D-23) done 2026-10-21; left: R-10 |
 | M7 | Figma, codebase and notes inputs; reference generator | A Figma-only brief reaches a green stage 02 | |
 | M8 | PowerShell-free workspace tools; real macOS run | Green stage 02 on a Mac | |
 | M9 | KentiCopilot plugin, distribution, `kfb doctor` | Marketplace PR; clean-machine walkthrough | |
@@ -40,16 +40,9 @@ Forms are next (released 2026-10-22; see `docs/TODO.md`). Deferred: automation a
 real-run parity for stages 04-06.
 
 ## Input source notes
-- **demo agent CLI** (`an internal Kentico tool`, checked at `0e53fe9`, 2026-10-20). The
-  September run layout (`.run/<ts>-<slug>/`, `discovery/pages/page-NNN/*`, `CONTENT-MODEL.json`, design spec) was
-  removed on 2026-09-25 (`820e6e8`). A run now builds in the user's project directory with intermediates in
-  `.scratch/`. The `crawl` CLI writes `crawl/{crawl.json, archive/**/page.html + rendered.html + render.png +
-  metadata.json + layout.json + interactions.json, assets/ + assets-map.json, mirror/<host>/, reconstruction/}`.
-  The content model is a Markdown document from the `content-modeling` skill; there is no JSON model, no design-token
-  file, no computed styles and no per-page copy file. The M6 `demo-cli` adapter therefore: serves `mirror/` +
-  `rendered.html` as a captured reference, extracts copy from `rendered.html`, derives tokens from the mirrored CSS,
-  rebuilds the sitemap from the archive tree and `metadata.json`, and parses the Markdown model (or re-runs the P2
-  loop with it as evidence). It must skip `appsettings*.json`, `.xbyk/**` and DB backups (secrets, licence key).
+- Digesting a live site (crawling it into pages, CSS and copy) is an input source outside the harness. The harness
+  takes what such a tool produces only through the formats it documents (`docs/STAGING.md`), and keeps no adapter for
+  any particular crawler. The crawl reader in `src/brief/adapters/crawl.ts` serves `kfb ingest capture` only.
 
 ## Owner decisions (2026-10-20, second round)
 - Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the team.

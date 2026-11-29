@@ -62,7 +62,7 @@ test('scope: an ingest with its own sitemap migrates everything; an owner sitema
   assert.deepEqual(migrationScope({ sources, manifest: manifest('ingest') }), { decision: 'all-live', decidedBy: 'ingest-default', ingestDir: 'C:/in' });
   assert.equal(migrationScope({ sources, manifest: manifest('owner') }).decidedBy, 'owner-sitemap');
   assert.equal(migrationScope({ sources, manifest: manifest('ingest'), scope: { migration: { decision: 'designed-only' } } as never }).decision, 'designed-only');
-  assert.equal(migrationScope({ manifest: manifest('demo-cli') }).decidedBy, 'no-ingest-source');
+  assert.equal(migrationScope({ manifest: manifest('markdown') }).decidedBy, 'no-ingest-source');
 });
 
 test('stage 08: every live page outside the slice is a route under its URL parent; missing levels are containers; redirects stay redirects', async (t) => {
