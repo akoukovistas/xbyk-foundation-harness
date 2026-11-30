@@ -64,11 +64,14 @@ One entry per page. `pageKey` is the folder under `content/pages/` (the `routeKe
 start page (`/`) has the route key `home`. Each culture the page is built in is a variant. `navOrder` is the page's
 position in the main menu (1 first), or `null` when it isn't in it.
 
-`design` names the route's own reference page under `design/reference/`. Compile reads the design files, and finds
-the site's forms, through these links. A route an archetype lists in its `routeKeys` gets the archetype's reference
-when it has no `design` of its own. Other routes of that archetype need no link, and shouldn't have one: the design
-check compares every linked route with its page, so a post linked to another post's reference fails on copy it was
-never meant to have. The import drops such links and says so.
+`design` names the reference page that shows this route, under `design/reference/`. Compile reads the design files,
+and finds the site's forms, through these links. The design check compares every linked route with its page, so give
+`design` only to the route whose copy the reference shows, never to every route of its page type: a post linked to
+another post's reference fails on copy it never had.
+
+The import keeps one link per reference and drops the rest, with a warning. When no route has the link, it finds the
+one the reference shows: the archetype's only route, a route whose `pageKey` is the file name, a route named in the
+archetype's `_prov.ref`, or a route whose title is the page's `<title>`.
 
 ```json
 { "schemaVersion": 1, "routes": [
@@ -122,11 +125,12 @@ several routes.
 ```json
 { "schemaVersion": 1, "archetypes": [
   { "id": "detail", "status": "captured-unverified", "reference": "detail.html", "locale": "en-GB",
-    "routeKeys": ["services/housing"], "_prov": { "ref": "_site/services/housing/index.html", "confidence": "high" } } ] }
+    "routeKeys": ["services/housing", "services/parking", "services/waste"],
+    "_prov": { "ref": "_site/services/housing/index.html", "confidence": "high" } } ] }
 ```
 
-`reference` is relative to `design/reference/`. `routeKeys` names the route (or routes) whose copy the reference
-shows.
+`reference` is relative to `design/reference/`. `routeKeys` lists every route of this page type; the reference shows
+one of them, and that route alone carries the `design` link.
 
 **Capturing a built page** (a static site's output, a local dev server):
 - copy its stylesheets beside it (`css/`) and its media to `design/assets/`, and rewrite absolute paths
