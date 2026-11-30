@@ -44,6 +44,7 @@ import { saveWorkspaceInfo } from './info.ts';
 import { scanStagedDiff } from './git.ts';
 import { newWorkspaceSecret, saveWorkspaceSecret } from './secrets.ts';
 import { siteHealthUrl, startSite, stopSite, hasSiteRecord } from './site.ts';
+import { securityPinsFor } from './xperience.ts';
 
 export const HARNESS_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -235,7 +236,7 @@ export async function provisionWorkspace(options: ProvisionOptions): Promise<Pro
     // The template drops Directory.Packages.props inside the project folder, where it would shadow a root one for every
     // project added later (tests, an admin library).
     rmSync(path.join(projectPath, 'Directory.Packages.props'), { force: true });
-    await copyTemplateFile(path.join(agentResources, 'project', 'Directory.Packages.props.template'), path.join(workspacePath, 'Directory.Packages.props'), { XPERIENCE_VERSION: xperienceVersion });
+    await copyTemplateFile(path.join(agentResources, 'project', 'Directory.Packages.props.template'), path.join(workspacePath, 'Directory.Packages.props'), { XPERIENCE_VERSION: xperienceVersion, SECURITY_PINS: securityPinsFor(xperienceVersion) });
     addManagementApiReference(csprojPath);
     addAssetPublishItem(csprojPath);
 

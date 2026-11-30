@@ -69,16 +69,42 @@ export async function resolveLatestXperienceVersion(options: ResolveVersionOptio
 }
 
 /**
+ * Transitive packages an older Xperience release resolves at a version with a security advisory, the patched version
+ * to pin, and the first release that requires a patched version itself. From that release on the pin is left out: a
+ * central pin below what the platform requires fails the restore (NU1109), which is how a fixed pin broke builds on
+ * the latest release (31.11.0 requires System.Security.Cryptography.Pkcs >= 10.0.15; the pin said 10.0.14).
+ */
+export const SECURITY_PINS: readonly { package: string; version: string; until: string; advisories: string }[] = [
+  { package: 'System.Security.Cryptography.Pkcs', version: '10.0.15', until: '31.11.0', advisories: 'GHSA-846f-f764-76mx (high), GHSA-2fmv-rv2c-59x7 (moderate)' },
+];
+
+/** The <PackageVersion> lines Directory.Packages.props needs for `xperienceVersion` (empty on current releases). */
+export function securityPinsFor(xperienceVersion: string, indent = '    '): string {
+  const lines = SECURITY_PINS
+    .filter((pin) => compareVersions(xperienceVersion, pin.until) < 0)
+    .map((pin) => `${indent}<!-- Xperience before ${pin.until} resolves an advisory version: ${pin.advisories}. -->\n${indent}<PackageVersion Include="${pin.package}" Version="${pin.version}" />`);
+  return lines.length > 0 ? lines.join('\n') : `${indent}<!-- None: Xperience ${xperienceVersion} requires patched versions itself. -->`;
+}
+
+/**
  * Directory.Packages.props with the platform packages moved from one version to another. Only packages pinned at the
  * platform version move: integrations such as Kentico.Xperience.Lucene share the name prefix but have their own version
  * line (15.x), and asking NuGet for 31.10.1 of them fails the restore (NU1102). Kentico.Xperience.ManagementApi moves.
+ * Security pins the new version no longer needs are taken out, since the platform may require more than they pin.
  */
 export function updateXperiencePackagePins(packagesProps: string, fromVersion: string, toVersion: string): string {
   const pin = fromVersion.replace(/\./g, '\\.');
-  return packagesProps.replace(
+  let updated = packagesProps.replace(
     new RegExp(`(<PackageVersion\\s+Include="kentico\\.xperience\\.[^"]+"\\s+Version=")${pin}(")`, 'gi'),
     (_whole, before: string, after: string) => `${before}${toVersion}${after}`,
   );
+  if (updated === packagesProps) return packagesProps;
+  for (const security of SECURITY_PINS) {
+    if (compareVersions(toVersion, security.until) < 0) continue;
+    const name = security.package.replace(/\./g, '\\.');
+    updated = updated.replace(new RegExp(`[ \\t]*(<!--[^\\n]*-->\\r?\\n[ \\t]*)?<PackageVersion\\s+Include="${name}"\\s+Version="[^"]*"\\s*/>\\r?\\n`, 'i'), '');
+  }
+  return updated;
 }
 
 export interface UpdateXperienceOptions {

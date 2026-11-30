@@ -34,7 +34,7 @@ Builders that need content operations before the MCP is loaded call the REST API
 
 ## Versions
 
-`kfb build` builds on the latest stable Xperience release on NuGet unless `--xperience-version` names one. A stage
+`kfb build` always builds on the latest stable Xperience release on NuGet; `--xperience-version` exists for the owner to name another. Security pins for transitive packages are added only on releases that need them, so they never hold back a newer one. A stage
 whose pack sets `minXperienceVersion` updates an older workspace in place first. The Management API package always
 matches the Xperience version, and the Management MCP reads its toolset from the running site at start-up, so restart
 it after any package update.
