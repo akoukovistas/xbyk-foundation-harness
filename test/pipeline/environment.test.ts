@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
 
-import { checkDesignValidation } from '../../src/pipeline/environment.ts';
+import { checkDesignValidation, feedbackMcpCheck } from '../../src/pipeline/environment.ts';
 
 const roots: string[] = [];
 after(async () => {
@@ -55,5 +55,24 @@ describe('checkDesignValidation (preflight)', () => {
     const checks = await checkDesignValidation(root);
     assert.deepEqual(checks.map((c) => c.status), ['ok', 'ok']);
     assert.equal(checks[1].detail, browser);
+  });
+});
+
+describe('feedbackMcpCheck (preflight)', () => {
+  it('is ok when connected', () => {
+    assert.deepEqual(feedbackMcpCheck('connected').status, 'ok');
+  });
+
+  it('warns, never blocks, when no key is set up, naming how to add one', () => {
+    const check = feedbackMcpCheck(undefined);
+    assert.equal(check.status, 'warning');
+    assert.match(check.detail, /not registered \(no key set up\).*expected of Kentico partners/);
+    assert.match(check.remedy ?? '', /claude mcp add --scope user --transport http kentico-feedback https:\/\/feedback-mcp\.kentico\.ai\/mcp --header "Authorization: Bearer <key>"/);
+  });
+
+  it('tells a registered server that fails apart from a missing one', () => {
+    assert.match(feedbackMcpCheck('not-connected').detail, /registered but not connected/);
+    assert.match(feedbackMcpCheck('needs-authentication').detail, /registered but needs authentication/);
+    assert.match(feedbackMcpCheck('not-connected').remedy ?? '', /claude mcp list/);
   });
 });

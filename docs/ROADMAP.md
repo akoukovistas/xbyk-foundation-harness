@@ -56,7 +56,7 @@ real-run parity for stages 04-06.
 
 ## Still open
 - Whether a Kentico license may be stored as a CI secret for a real provisioning job.
-- A sample of the Content Modeling MCP output; the canonical feedback MCP URL.
+- A sample of the Content Modeling MCP output. (The feedback MCP is at <url>, 2026-11-30.)
 
 ## Port follow-ups found during parity (fix after real-run parity, M5)
 Done 2026-10-21 (rows in `parity/KNOWN-POC-DIFFERENCES.md`; T1 and the real-run `record-node.ts` comparisons apply them

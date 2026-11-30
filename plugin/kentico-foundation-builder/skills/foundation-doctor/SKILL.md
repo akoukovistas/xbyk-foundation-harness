@@ -20,7 +20,7 @@ The build's own preflight runs the same checks and blocks on the same problems, 
    kfb doctor --json
    ```
 
-   It prints `kind: "kfb-doctor"`, `exitCode`, `error`, `ready`, `restartRequired` and one entry per check (`id`, `status` ok, warning, blocker or skipped, `message`, `fix`). It covers the .NET SDK and ASP.NET Core runtime, the Xperience templates, SQL Server, Node.js and npm, git long paths, disk space, Claude Code, the licence (`XBYK_LICENSE_FILE` or `--license`), the `kentico-web-development` plugin, the Kentico Docs MCP, the Playwright and Management MCP servers, and the design comparer with its Chromium. Add `--probe` to test the Docs MCP from a headless session (a few cents): a server that reports connected but isn't authorised fails every call.
+   It prints `kind: "kfb-doctor"`, `exitCode`, `error`, `ready`, `restartRequired` and one entry per check (`id`, `status` ok, warning, blocker or skipped, `message`, `fix`). It covers the .NET SDK and ASP.NET Core runtime, the Xperience templates, SQL Server, Node.js and npm, git long paths, disk space, Claude Code, the licence (`XBYK_LICENSE_FILE` or `--license`), the `kentico-web-development` plugin, the Kentico Docs MCP, the Playwright and Management MCP servers, the Kentico feedback MCP, and the design comparer with its Chromium. Add `--probe` to test the Docs MCP from a headless session (a few cents): a server that reports connected but isn't authorised fails every call.
 
    Builders run as headless Claude Code sessions that load the user's plugins and MCP servers, so plugin and MCP checks are about the user scope, not this folder's configuration.
 
@@ -30,7 +30,7 @@ The build's own preflight runs the same checks and blocks on the same problems, 
 
 ## Report back
 
-A table of every check with its status and value, then the blockers in the order to fix them, then warnings. End with one line: ready to build, or not ready and why.
+A table of every check with its status and value, then the blockers in the order to fix them, then warnings. When `feedback-mcp` warns, say once that it is optional but expected of Kentico partners, and give its `fix`; never treat it as a blocker or ask for the key. Never print the server's registration (`claude mcp get`): it shows the key. End with one line: ready to build, or not ready and why.
 
 ## Failure handling
 

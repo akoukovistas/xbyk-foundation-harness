@@ -134,6 +134,30 @@ export async function checkDesignValidation(harnessRoot: string): Promise<Enviro
 }
 
 /** Test-Environment.ps1. */
+/** Where the Kentico feedback MCP is served; partners get a key from Kentico. */
+export const FEEDBACK_MCP_URL = '<url>';
+
+/**
+ * The Kentico feedback MCP, from its `claude mcp list` state (undefined: not registered). Optional, so never a blocker,
+ * but it is how partners' builds tell Kentico what got in the way, so a missing key is named with how to add one.
+ */
+export function feedbackMcpCheck(state: string | undefined): EnvironmentCheck {
+  const name = 'Kentico feedback MCP';
+  if (state === 'connected') return { name, status: 'ok', detail: 'kentico-feedback connected; builders report friction through it.', remedy: null };
+  if (state === undefined) {
+    return {
+      name, status: 'warning',
+      detail: 'kentico-feedback is not registered (no key set up): builds will send Kentico no feedback. Optional, but expected of Kentico partners.',
+      remedy: `Get a key from Kentico, then: claude mcp add --scope user --transport http kentico-feedback ${FEEDBACK_MCP_URL} --header "Authorization: Bearer <key>"`,
+    };
+  }
+  return {
+    name, status: 'warning',
+    detail: `kentico-feedback is registered but ${state === 'needs-authentication' ? 'needs authentication' : 'not connected'}: builds will send Kentico no feedback.`,
+    remedy: `Check it is registered at ${FEEDBACK_MCP_URL} with a current key (claude mcp list shows its state); an older registration may point at a host that no longer exists. Re-add it with claude mcp remove kentico-feedback -s user, then the add command.`,
+  };
+}
+
 export async function testEnvironment(options: PreflightOptions): Promise<EnvironmentRecord> {
   const checks: EnvironmentCheck[] = [];
   const add = (name: string, status: EnvironmentCheck['status'], detail: string, remedy: string | null = null) => {
@@ -237,8 +261,8 @@ export async function testEnvironment(options: PreflightOptions): Promise<Enviro
       // F-01: a Docs MCP that is registered but not authorized reports Connected and fails every call.
       if (connectedDocs.length > 0) add('Kentico Docs MCP', 'ok', connectedDocs.join(', '));
       else add('Kentico Docs MCP', 'blocker', `No connected Kentico Docs MCP (found: ${docs.join(', ')}).`, 'Add the claude.ai Kentico Docs connector, or register the http server and complete its OAuth flow.');
-      if (mcpServers['kentico-feedback'] === 'connected') add('Kentico feedback MCP', 'ok', 'kentico-feedback connected; builders report friction through it.');
-      else add('Kentico feedback MCP', 'warning', 'kentico-feedback is not connected; this build will send Kentico no feedback.');
+      const feedback = feedbackMcpCheck(mcpServers['kentico-feedback']);
+      add(feedback.name, feedback.status, feedback.detail, feedback.remedy);
       const notConnected = Object.keys(mcpServers).filter((name) => mcpServers[name] !== 'connected');
       if (notConnected.length > 0) add('MCP servers connected', 'warning', `Not connected: ${notConnected.join(', ')}`, 'Only servers this build depends on block; the stage mcp gate re-checks them in the workspace.');
     }
