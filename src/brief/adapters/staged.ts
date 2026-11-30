@@ -58,6 +58,40 @@ async function readStagedJson(dir: string, relative: string): Promise<unknown> {
 }
 
 /**
+ * The route whose copy a reference shows: the one route linked to it; else the archetype's only route; else the
+ * route whose pageKey is the reference's file name, the route the reference's provenance names, or the route whose
+ * title is the page's <title>. Undefined when none of these settles it.
+ */
+function representativeOf(archetype: Archetype, routes: BriefRoute[], linked: BriefRoute[], html: string): BriefRoute | undefined {
+  if (linked.length === 1) return linked[0];
+  const members = routes.filter((r) => (archetype.routeKeys ?? []).includes(r.routeKey) || linked.includes(r));
+  if (members.length === 1) return members[0];
+  const base = path.posix.basename(archetype.reference ?? '').replace(/\.html?$/i, '');
+  const byFile = members.filter((r) => r.pageKey === base || r.routeKey === base);
+  if (byFile.length === 1) return byFile[0];
+  const ref = typeof archetype._prov?.ref === 'string' ? archetype._prov.ref : '';
+  // Path segments of the ref (e.g. "build output i-dont-trust-software-without-versions/index.html").
+  const segments = new Set(ref.toLowerCase().split(/[^a-z0-9_-]+/).filter(Boolean));
+  const named = members.filter((r) => segments.has(r.routeKey.toLowerCase().split('/').pop() ?? '') || segments.has(r.pageKey.toLowerCase()));
+  if (named.length === 1) return named[0];
+  const title = normaliseTitle(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '');
+  if (title) {
+    const titled = members.filter((r) => Object.values(r.variants).some((v) => {
+      const own = normaliseTitle(v.title ?? '');
+      return own.length > 0 && (title === own || title.startsWith(`${own} |`) || title.startsWith(`${own} -`) || title.startsWith(`${own} –`));
+    }));
+    if (titled.length === 1) return titled[0];
+  }
+  return undefined;
+}
+
+/** A title compared loosely: entities and typographic quotes as plain ones, spaces collapsed, lower case. */
+function normaliseTitle(text: string): string {
+  return text.replace(/&amp;/g, '&').replace(/&#39;|&rsquo;|&lsquo;|[‘’]/g, "'").replace(/&quot;|[“”]/g, '"')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/**
  * A stylesheet, page or script that is really a JSON document (seen: a capture script that wrote a Node Buffer with
  * JSON.stringify, {"type":"Buffer","data":[...]}) imports cleanly and leaves the reference unstyled, so every design
  * comparison fails. Only text types are read; images and fonts are left alone.
@@ -156,36 +190,36 @@ export async function stagedContribution(location: string, sourceId: string): Pr
     }
     requireValid('archetypes', BRIEF_PATHS.archetypes, data, problems);
     c.archetypes = data.archetypes ?? [];
-    // A reference shows one route's copy. Every route linked to it is compared with it, so a post linked to another
-    // post's page fails on content it was never meant to have. Only the routes its archetype names keep the link.
+    // Compile finds design files (and the forms on them) through the routes' own design links, and the design check
+    // compares every linked route with its reference. A reference shows one route's copy, so exactly one route links
+    // to it: a post linked to another post's page would fail on copy it never had.
     for (const archetype of c.archetypes) {
-      const owners = new Set(archetype.routeKeys ?? []);
-      if (!archetype.reference || owners.size === 0) continue;
+      if (!archetype.reference || !has(`${referencePrefix}${archetype.reference}`)) continue;
+      const reference = archetype.reference;
+      const linked = c.routes.filter((r) => Object.values(r.variants).some((v) => v.design === reference));
+      const html = await readFile(path.join(dir, ...`${referencePrefix}${reference}`.split('/')), 'utf8');
+      const representative = representativeOf(archetype, c.routes, linked, html);
       const dropped: string[] = [];
-      for (const route of c.routes) {
-        if (owners.has(route.routeKey)) continue;
-        for (const variant of Object.values(route.variants)) {
-          if (variant.design !== archetype.reference) continue;
-          delete variant.design;
-          dropped.push(route.routeKey);
+      for (const route of linked) {
+        if (route === representative) continue;
+        for (const variant of Object.values(route.variants)) if (variant.design === reference) delete variant.design;
+        dropped.push(route.routeKey);
+      }
+      if (representative && !linked.includes(representative)) {
+        const culture = archetype.locale && representative.variants[archetype.locale] ? archetype.locale : Object.keys(representative.variants)[0];
+        const variant = culture ? representative.variants[culture] : undefined;
+        if (variant && !variant.design) {
+          variant.design = reference;
+          c.warnings.push(`route "${representative.routeKey}" (${culture}): design set to ${reference}, the reference of archetype "${archetype.id}" whose copy it shows`);
         }
       }
+      const list = (keys: string[]) => `${keys.slice(0, 3).join(', ')}${keys.length > 3 ? `, ... (${keys.length})` : ''}`;
       if (dropped.length > 0) {
-        c.warnings.push(`design link to ${archetype.reference} dropped from ${dropped.length} route(s) archetype "${archetype.id}" does not name (${dropped.slice(0, 3).join(', ')}${dropped.length > 3 ? ', ...' : ''}): the reference shows ${[...owners].join(', ')}, and the design check would compare the others' copy with it`);
-      }
-    }
-    // Compile finds design files (and the forms on them) through the routes' own design links. A route an
-    // archetype names as its representative, staged without that link, gets the archetype's reference.
-    for (const archetype of c.archetypes) {
-      if (!archetype.reference) continue;
-      for (const key of archetype.routeKeys ?? []) {
-        const route = c.routes.find((r) => r.routeKey === key);
-        if (!route) continue;
-        const culture = archetype.locale && route.variants[archetype.locale] ? archetype.locale : Object.keys(route.variants)[0];
-        const variant = culture ? route.variants[culture] : undefined;
-        if (!variant || variant.design) continue;
-        variant.design = archetype.reference;
-        c.warnings.push(`route "${key}" (${culture}): design set to ${archetype.reference}, the reference of archetype "${archetype.id}" that names it`);
+        c.warnings.push(representative
+          ? `design link to ${reference} kept on "${representative.routeKey}", whose copy it shows, and dropped from ${list(dropped)}: the design check compares every linked route with the reference`
+          : `design link to ${reference} dropped from ${list(dropped)}: they all linked one reference and none could be told apart as the page it shows; give \`design\` to that route only`);
+      } else if (!representative && (archetype.routeKeys?.length ?? 0) > 1) {
+        c.warnings.push(`archetype "${archetype.id}": no route is linked to ${reference}; give \`design\` to the route whose copy it shows, or compile has no design file for this page type`);
       }
     }
   }

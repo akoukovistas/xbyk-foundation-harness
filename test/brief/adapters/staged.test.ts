@@ -141,11 +141,42 @@ test('staged: a design link shared with routes the archetype does not name is dr
   data.routes[1].variants['en-US'].design = 'home.html';
   await writeJsonFile(routesFile, data);
   const result = await prepareBrief(brief, { source: `staged:${staged}` });
-  assert.match(result.warnings.join('\n'), /design link to home\.html dropped from 1 route\(s\) archetype "home" does not name \(about\)/);
+  assert.match(result.warnings.join('\n'), /design link to home\.html kept on "home", whose copy it shows, and dropped from about/);
   const routes = await readJsonFile(path.join(brief, 'sitemap', 'routes.json')) as any;
   assert.equal(routes.routes.find((r: any) => r.routeKey === 'home').variants['en-US'].design, 'home.html');
   // Dropped from home's reference, then given its own archetype's.
   assert.equal(routes.routes.find((r: any) => r.routeKey === 'about').variants['en-US'].design, 'content.html');
+});
+
+test('staged: an archetype naming all its routes links its reference to the one route it shows', async (t) => {
+  const root = await tempDir(t);
+  const brief = path.join(root, 'brief');
+  const staged = path.join(root, 'staging');
+  await initBrief(brief, { brand: 'Northwind', prefix: 'Northwind' });
+  await stage(staged);
+  // Three posts, every one linked to the article reference, which is the second post's page (its <title> says so).
+  const routesFile = path.join(staged, 'sitemap', 'routes.json');
+  const data = JSON.parse(await readFile(routesFile, 'utf8'));
+  for (const [key, title] of [['first-post', 'First post'], ['second-post', "Don't panic"], ['third-post', 'Third post']]) {
+    data.routes.push({
+      routeKey: key, pageKey: key, archetype: 'article', parentRouteKey: 'home', navOrder: null, inSitemap: true, container: false,
+      variants: { 'en-US': { path: `/${key}`, title, content: `${key}/en-US.md`, design: 'article.html' } },
+    });
+    await writeText(path.join(staged, 'content', 'pages', key, 'en-US.md'), `---\npageKey: ${key}\nculture: en-US\nrouteKey: ${key}\ntitle: ${key}\n---\n# ${title}\n`);
+  }
+  await writeJsonFile(routesFile, data);
+  const archetypesFile = path.join(staged, 'design', 'archetypes.json');
+  const archetypes = JSON.parse(await readFile(archetypesFile, 'utf8'));
+  archetypes.archetypes.push({ id: 'article', status: 'captured-unverified', reference: 'article.html', routeKeys: ['first-post', 'second-post', 'third-post'] });
+  await writeJsonFile(archetypesFile, archetypes);
+  await writeText(path.join(staged, 'design', 'reference', 'article.html'), '<!doctype html><title>Don&rsquo;t panic | Northwind</title><h1>Don’t panic</h1>');
+  const result = await prepareBrief(brief, { source: `staged:${staged}` });
+  const routes = await readJsonFile(path.join(brief, 'sitemap', 'routes.json')) as any;
+  const design = (key: string) => routes.routes.find((r: any) => r.routeKey === key).variants['en-US'].design;
+  assert.equal(design('second-post'), 'article.html');
+  assert.equal(design('first-post'), undefined);
+  assert.equal(design('third-post'), undefined);
+  assert.match(result.warnings.join('\n'), /kept on "second-post", whose copy it shows, and dropped from first-post, third-post/);
 });
 
 test('staged: a folder without STAGED.json is refused with the layout to use', async (t) => {
