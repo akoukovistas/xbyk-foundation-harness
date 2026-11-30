@@ -170,7 +170,8 @@ export async function testEnvironment(options: PreflightOptions): Promise<Enviro
     const listed = installedTemplateVersion(text);
     if (listed) {
       templateVersion = listed;
-      add('Kentico.Xperience.Templates', templateVersion === options.xperienceVersion ? 'ok' : 'warning', templateVersion,
+      add('Kentico.Xperience.Templates', templateVersion === options.xperienceVersion ? 'ok' : 'warning',
+        templateVersion === options.xperienceVersion ? templateVersion : `${templateVersion} installed; the build uses ${options.xperienceVersion}`,
         `Provisioning installs ${options.xperienceVersion} when it differs.`);
     } else {
       const pinned = /^\d+(\.\d+)+$/.test(options.xperienceVersion) ? `@${options.xperienceVersion}` : '';

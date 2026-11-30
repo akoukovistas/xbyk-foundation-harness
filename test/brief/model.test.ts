@@ -219,6 +219,21 @@ test('kfb model on a crawled brief: structure fed forward, selector limits repai
   assert.equal(rerun.passed, true);
 });
 
+test('the modeler sees a staged import\'s notes (PROVENANCE.md) and the menus', async (t) => {
+  const { brief } = await crawlBriefNeedingModel(t);
+  const staged = path.join(path.dirname(brief), 'staging-notes');
+  await mkdir(staged, { recursive: true });
+  await writeFile(path.join(staged, 'STAGED.json'), '{ "schemaVersion": 1, "source": "jekyll" }\n', 'utf8');
+  await writeFile(path.join(staged, 'PROVENANCE.md'), '# Provenance\n\nTalks are items on /talks/: title, event, date, video URL (7 of them).\n', 'utf8');
+  await prepareBrief(brief, { source: `staged:${staged}` });
+  const sessions = fakeSessions({ 'P2-modeler-01': () => ({}), 'P2-verifier-01': () => REVIEW_OK });
+  await runModel(brief, { runSession: sessions.runSession, maxVerifierPass: 1 }).catch(() => undefined);
+  const modeler1 = sessions.calls.find((c) => c.options.label === 'P2-modeler-01')!;
+  assert.match(modeler1.prompt, /Talks are items on \/talks\/: title, event, date, video URL/);
+  assert.match(modeler1.prompt, /sources\/staged\/PROVENANCE\.md/);
+  assert.match(modeler1.prompt, /"menus": \[/);
+});
+
 test('a family no type mentions fails the gate (exit 1) and readiness R-04 blocks on it', async (t) => {
   const { brief, draft } = await crawlBriefNeedingModel(t);
   const siteMap = async () => readJsonFile(path.join(brief, MODEL_RUN_DIR, 'discovery', 'SITE-MAP.json'));

@@ -137,6 +137,20 @@ export async function stagedContribution(location: string, sourceId: string): Pr
     }
     requireValid('archetypes', BRIEF_PATHS.archetypes, data, problems);
     c.archetypes = data.archetypes ?? [];
+    // Compile finds design files (and the forms on them) through the routes' own design links. A route an
+    // archetype names as its representative, staged without that link, gets the archetype's reference.
+    for (const archetype of c.archetypes) {
+      if (!archetype.reference) continue;
+      for (const key of archetype.routeKeys ?? []) {
+        const route = c.routes.find((r) => r.routeKey === key);
+        if (!route) continue;
+        const culture = archetype.locale && route.variants[archetype.locale] ? archetype.locale : Object.keys(route.variants)[0];
+        const variant = culture ? route.variants[culture] : undefined;
+        if (!variant || variant.design) continue;
+        variant.design = archetype.reference;
+        c.warnings.push(`route "${key}" (${culture}): design set to ${archetype.reference}, the reference of archetype "${archetype.id}" that names it`);
+      }
+    }
   }
   const assetPrefix = `${BRIEF_PATHS.assets}/`;
   const assetFiles = files.filter((f) => f.startsWith(assetPrefix));
@@ -229,7 +243,8 @@ export async function stagedContribution(location: string, sourceId: string): Pr
   }
 
   // ---- what still needs another step
-  if (!c.model) c.followUps.push({ step: 'model', reason: 'the staged source has no content-model/model.json; kfb model proposes one from the brief' });
+  // Only a folder that brings the site (routes or copy) asks for the model step; a folder of model documents or notes doesn't.
+  if (!c.model && (c.routes.length > 0 || c.pages.length > 0)) c.followUps.push({ step: 'model', reason: 'the staged source has no content-model/model.json; kfb model proposes one from the brief' });
   const unreferenced = c.archetypes.filter((a) => a.status === 'missing').map((a) => a.id);
   if (unreferenced.length > 0) c.followUps.push({ step: 'references', reason: `archetype(s) without a design reference: ${unreferenced.join(', ')}` });
   c.detectedLanguages = [...new Set([...c.pages.map((p) => p.culture), ...c.routes.flatMap((r) => Object.keys(r.variants))])];
@@ -238,6 +253,9 @@ export async function stagedContribution(location: string, sourceId: string): Pr
     references: c.archetypes.filter((a) => a.status !== 'missing').length, assets: c.assets?.entries.length ?? 0,
     tokens: c.tokens ? 1 : 0, model: c.model ? 1 : 0, ...(skipped ? { skipped } : {}),
   };
-  if (c.routes.length === 0 && c.pages.length === 0 && !c.tokens && !c.model) c.warnings.push(`${dir} holds nothing the brief takes (routes, pages, tokens, archetypes, model)`);
+  const briefFiles = c.files.filter((f) => !f.to.startsWith(`sources/${sourceId}/`)).length;
+  if (c.routes.length === 0 && c.pages.length === 0 && c.menus.length === 0 && c.archetypes.length === 0 && !c.tokens && !c.model && !c.assets && briefFiles === 0) {
+    c.warnings.push(`${dir} holds nothing the brief takes (routes, menus, pages, tokens, archetypes, assets, model, model documents, instructions); it was kept as evidence only`);
+  }
   return c;
 }

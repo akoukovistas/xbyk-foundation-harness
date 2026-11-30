@@ -20,7 +20,7 @@ export type CheckId = (typeof CHECKS)[number]['id'];
 
 /** Checks not implemented yet, with why; they are reported as skipped, never as passed. */
 export const DEFERRED: Partial<Record<CheckId, string>> = {
-  'R-10': 'deferred: agentic sources (M7) are the first to write low-confidence entries',
+  'R-10': 'not implemented yet: low-confidence entries (from agentic or crawled sources) are not listed for review; check _prov.confidence yourself',
   'R-12': 'deferred: no feature pack declares brief checks yet',
 };
 

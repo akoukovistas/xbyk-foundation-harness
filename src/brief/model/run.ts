@@ -193,6 +193,9 @@ const rel = (from: string, to: string) => path.relative(from, to).split(path.sep
 
 // --------------------------------------------------------------------------------------------- evidence ---
 
+/** An import's notes go into the modeler's prompt whole up to this many characters; the rest stays in the file. */
+const NOTES_LIMIT = 40_000;
+
 /** discovery/pages/<pageId>/content.md for every page of the shim's SITE-MAP that has copy (PAGE_EXEMPLARS). */
 async function writePageEvidence(ctx: Context): Promise<number> {
   const siteMap = await readJson<{ pages: { pageId: string; locale: string; routeKeyCandidate: string }[] }>(path.join(ctx.runDir, 'discovery', 'SITE-MAP.json'));
@@ -214,7 +217,8 @@ async function writePageEvidence(ctx: Context): Promise<number> {
 /**
  * ingest/SOURCE-MODEL.json (SOURCE_MODEL, "adapter evidence, authoritative when present"): the model drafts the
  * sources left for this step (followUps refs ending .json, e.g. sources/ingest/content-model.draft.json) and the
- * model documents (content-model/docs/*.md and .md refs). Not written when the brief carries none.
+ * model documents (content-model/docs/*.md and .md refs), the notes a staged import kept (sources/<id>/PROVENANCE.md)
+ * and the menus. Not written when the brief carries none of these.
  */
 async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
   const dir = ctx.brief.dir;
@@ -243,15 +247,26 @@ async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
     const ref = `${BRIEF_PATHS.modelDocs}/${relative}`;
     if (!documents.has(ref)) documents.set(ref, await readFile(briefPath(dir, ref), 'utf8'));
   }
-  if (drafts.length === 0 && documents.size === 0) return [];
+  const notes = new Map<string, string>();
+  for (const source of ctx.brief.sources?.sources ?? []) {
+    if (source.kind !== 'staged') continue;
+    const ref = `sources/${source.id}/PROVENANCE.md`;
+    if (!isFile(briefPath(dir, ref))) continue;
+    const text = await readFile(briefPath(dir, ref), 'utf8');
+    notes.set(ref, text.length > NOTES_LIMIT ? `${text.slice(0, NOTES_LIMIT)}\n\n[... cut at ${NOTES_LIMIT} characters; the rest is in ${ref}]` : text);
+  }
+  const menus = (ctx.brief.navigation?.menus ?? []).map(({ _prov, ...menu }) => menu);
+  if (drafts.length === 0 && documents.size === 0 && notes.size === 0 && menus.length === 0) return [];
   await writeJson(path.join(ctx.runDir, 'ingest', 'SOURCE-MODEL.json'), {
     schemaVersion: 1,
     kind: 'foundation-brief-model-evidence',
-    note: 'The content model the owner already has, as the foundation brief\'s sources brought it. A draft is a deterministic mapping that failed the checks listed in its reason: keep what it gets right, fix what the reason names. A document is the owner\'s written model.',
+    note: 'The content model the owner already has, as the foundation brief\'s sources brought it. A draft is a deterministic mapping that failed the checks listed in its reason: keep what it gets right, fix what the reason names. A document is the owner\'s written model. An import note is what the agent that read the source recorded about it: what editors manage there (types, fields, front matter, taxonomies, items shown inside other pages); evidence, not a model. The menus are the site\'s navigation.',
     drafts,
     documents: [...documents].map(([file, text]) => ({ file, text })),
+    ...(notes.size > 0 ? { importNotes: [...notes].map(([file, text]) => ({ file, text })) } : {}),
+    ...(menus.length > 0 ? { menus } : {}),
   });
-  return [...drafts.map((d) => d.file), ...documents.keys()];
+  return [...drafts.map((d) => d.file), ...documents.keys(), ...notes.keys(), ...(menus.length > 0 ? [BRIEF_PATHS.navigation] : [])];
 }
 
 // -------------------------------------------------------------------------------------------- sessions ---
@@ -464,7 +479,9 @@ export async function runModel(dir: string, options: ModelOptions = {}): Promise
     if (!tokensUsable) shim.warnings.push(`${BRIEF_PATHS.tokens} has no "roles" (an optional map of token names to uses such as body text or headings); nothing to fix: the model step does not read tokens, and kfb compile fills in an empty map`);
     const ctx: Context = {
       brief, shim, runDir, responsesDir: path.join(runDir, 'content-model', 'responses'), artifactsDir: path.join(runDir, 'content-model', 'artifacts'),
-      cacheDir: briefPath(root, 'compiled/cache'), sessionDir, options, settings, phases: [], warnings: [...shim.warnings], log,
+      cacheDir: briefPath(root, 'compiled/cache'), sessionDir, options, settings, phases: [], log,
+      // The shim is compile's; that it found no model yet is what this step is for, not a warning.
+      warnings: shim.warnings.filter((w) => !w.startsWith('the brief has no content-model/model.json')),
     };
     await rm(ctx.artifactsDir, { recursive: true, force: true });
     await mkdir(ctx.responsesDir, { recursive: true });

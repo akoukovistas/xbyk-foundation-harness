@@ -284,7 +284,7 @@ async function collect(ctx: Context): Promise<{ checks: DoctorCheck[]; servers: 
   const byId = new Map<string, DoctorCheck>();
   for (const check of record.checks) {
     const id = PREFLIGHT_IDS[check.name] ?? check.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    byId.set(id, { id, status: check.status, message: check.detail.split(sqlServer).join(safeSql), fix: check.remedy ? check.remedy.split(sqlServer).join(safeSql) : null });
+    byId.set(id, { id, status: check.status, message: check.detail.split(sqlServer).join(safeSql), fix: check.status !== 'ok' && check.remedy ? check.remedy.split(sqlServer).join(safeSql) : null });
   }
   const claudeOk = !ctx.claudeBlocked && claudeVersionOk(record);
   if (ctx.claudeBlocked) byId.set('claude-code', { id: 'claude-code', status: 'skipped', message: 'CI never runs the real claude CLI', fix: null });

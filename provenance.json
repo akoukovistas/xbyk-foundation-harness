@@ -53,10 +53,11 @@
     "agent-resources/project/Directory.Packages.props.template": {
       "source": "poc",
       "from": "agent-resources/project/Directory.Packages.props.template",
-      "sha256": "60fdcb18c0a7f0c2595a4779034029c735a40d68a4a9106e7147c1c013d6e6ae",
+      "sha256": "9a330403497a8a661374ce4905b291b03927863acf61f7c5fc3b574e7e84e0ac",
       "pinned": true,
       "edits": [
-        "Pin System.Security.Cryptography.Pkcs 10.0.14 transitively: Xperience 31.10 resolves 10.0.0 (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7)"
+        "Pin System.Security.Cryptography.Pkcs 10.0.14 transitively: Xperience 31.10 resolves 10.0.0 (GHSA-846f-f764-76mx, GHSA-2fmv-rv2c-59x7)",
+        "Pkcs pin 10.0.14 -> 10.0.15: Xperience 31.11.0 requires >= 10.0.15 and restore failed with NU1109"
       ]
     },
     "agent-resources/project/gitattributes.template": {
