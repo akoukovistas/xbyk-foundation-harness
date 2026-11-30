@@ -63,7 +63,8 @@ export const BUILD_USAGE = `Usage:
                                to the brief's project and the owner's confirmed scope
   --project <Name>             PascalCase project and content-type prefix (resume: from the workspace)
   --brand <name>               Customer-facing brand; default the project name
-  --license <file>             Xperience licence file; default XBYK_LICENSE_FILE
+  --license <file>             Xperience licence file; default XBYK_LICENSE_FILE (a resume: then the one the
+                               workspace was provisioned with)
   --workspace-root <dir>       Where workspaces are created (default C:\\xbyk-builds on Windows, ~/xbyk-builds elsewhere)
   --sql-server <instance>      Default (localdb)\\MSSQLLocalDB
   --xperience-version <v>      Default: the latest stable release on NuGet (a resume: the workspace's own);

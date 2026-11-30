@@ -11,7 +11,7 @@ import { loadPackSet, REPO_ROOT } from '../../src/packs/loader.ts';
 import { silentLogger, type PipelineContext } from '../../src/pipeline/context.ts';
 import { roundHalfEven } from '../../src/pipeline/numbers.ts';
 import { describeCondition, evaluateCondition, getStageInputPath, runStagePipeline } from '../../src/pipeline/pipeline.ts';
-import { copyStageInput, runBuild } from '../../src/pipeline/run.ts';
+import { copyStageInput, resolveLicenseFile, runBuild } from '../../src/pipeline/run.ts';
 import { buildReport } from '../../src/report/build-report.ts';
 import { fakeWorkspaceSide } from './fakes.ts';
 
@@ -207,5 +207,16 @@ describe('kfb build and kfb resume arguments', () => {
     } finally {
       console.error = original;
     }
+  });
+});
+
+describe('the licence path', () => {
+  it('takes --license, then XBYK_LICENSE_FILE, then the workspace a resume continues', () => {
+    const workspace = { licenseFile: 'C:\licences\recorded.txt' };
+    assert.equal(resolveLicenseFile('given.txt', 'env.txt', workspace), 'given.txt');
+    assert.equal(resolveLicenseFile(undefined, 'env.txt', workspace), 'env.txt');
+    assert.equal(resolveLicenseFile(undefined, undefined, workspace), 'C:\licences\recorded.txt');
+    assert.equal(resolveLicenseFile(undefined, '', workspace), 'C:\licences\recorded.txt');
+    assert.equal(resolveLicenseFile(undefined, undefined, null), '');
   });
 });
