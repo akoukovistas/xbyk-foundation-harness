@@ -32,7 +32,7 @@ The build is hands-off once started: step 01 provisions the project and database
    | Option | Use |
    |---|---|
    | `--stage {NN}` (repeatable) | Build only some stages, for example `--stage 02` for the brochure site first |
-   | `--max-run-budget-usd {n}` | Hard spending cap for the run; the default is the stages' total |
+   | `--max-run-budget-usd {n}` | Hard spending cap for the run; the default is the pack set's run cap (`kfb packs list` shows it, and warns when the stage ceilings add up to more) |
    | `--dry-run` | Exercise the pipeline with the Claude stub at no model cost. Only for a brief compiled from samples, or to test the machine. A dry-run workspace can never be resumed into real sessions |
    | `--license {path}` | When `XBYK_LICENSE_FILE` is not set |
    | `--workspace-root {dir}` | Keep paths short on Windows |

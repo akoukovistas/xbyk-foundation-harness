@@ -43,18 +43,18 @@ Staging folder: `{brief}/../staging/codebase-{yyyymmdd}/`, starting with `STAGED
    - forms;
    - the languages the site serves.
 
-   Write `sitemap/routes.json` and `sitemap/navigation.json`. Import all pages in scope, not a sample.
+   Write `sitemap/routes.json` and `sitemap/navigation.json`. Import all pages in scope, not a sample. A collection the site renders no pages for (Jekyll `output: false`, a data file) is items shown inside other pages, not routes: see "Items that aren't pages" in `docs/STAGING.md`, and tell the owner when they asked for "every" one of them.
 
-2. **Copy.** Write each page's copy, verbatim, from its source (Markdown body, CMS export, HTML) to `content/pages/{pageKey}/{culture}.md`. Never connect to a production database; ask the owner for an export.
+2. **Copy.** Write each page's copy, verbatim, from its source (Markdown body, CMS export, HTML) to `content/pages/{pageKey}/{culture}.md`. Never connect to a production database; ask the owner for an export. When much of a page's copy lives in templates or layouts rather than content files, take it from the built page instead: convert the rendered `<main>` to Markdown in reading order (headings, paragraphs, lists, links, `<details>` FAQs), without the header, footer and computed lists such as related posts. Front-matter fields the page never renders go in `PROVENANCE.md`, not the copy.
 
 3. **Design discovery.** If the site can be built or served locally (the static generator's build output, `npm run dev`), use the rendered pages:
-   - save one page per archetype with its CSS and images to `design/reference/`, with status `captured-unverified`;
+   - save one page per archetype with its CSS and images to `design/reference/`, with status `captured-unverified`, following "Capturing a built page" in `docs/STAGING.md`;
    - derive the tokens from the stylesheets (colours with how often each is used, font families and `@font-face`, the main container's `max-width`);
    - copy the images the pages use to `design/assets/`.
 
    If it can't run, read the stylesheets and templates for the tokens and write generated references (see `agentic-inputs.md`).
 
-   A checked-in build output (`_site/`, `dist/`, `public/`) may be stale. Compare its pages with the source; if they differ, build again into a temporary folder outside the repository (for example `jekyll build --destination <temp>`, or the framework's output option), never into the source tree, and say which you used.
+   An existing build output (`_site/`, `dist/`, `public/`) may be stale or made by a dev server: canonical URLs or links pointing at `localhost` give that away. Compare its pages with the source; if they differ, build again into a temporary folder outside the repository (for example `jekyll build --destination <temp>`, or the framework's output option), never into the source tree, and say which you used.
 
 4. **Content-model discovery.** Record what editors manage in `PROVENANCE.md`: content types or post types and their fields, front matter keys, data files, taxonomies (categories, tags). Stage `content-model/model.json` only if the source has a model that maps cleanly; otherwise `kfb model` proposes one after the import.
 

@@ -59,7 +59,7 @@ The run is:
 
 ## After an interruption
 
-A stopped run is continued, never restarted from scratch: `kfb resume "{workspace}" --detach --json`. It keeps the run's recorded scope and dry-run setting and appends to the same run folder (`segments` counts the starts). The workspace is `workspacePath` in `kfb status`; when it is null, nothing was provisioned and a fresh `kfb build` is correct.
+A stopped run is continued, never restarted from scratch: `kfb resume "{workspace}" --detach --json`. It keeps the run's recorded scope and dry-run setting and appends to the same run folder (`segments` counts the starts). The workspace is `workspacePath` in `kfb status`; when it is null, provisioning did not finish and a fresh `kfb build` is correct. A failed provisioning can leave a half-made folder under the workspace root (`<slug>-<timestamp>`) and its database; tell the owner, and leave them for the owner to delete.
 
 ## Compile
 

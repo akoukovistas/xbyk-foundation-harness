@@ -65,6 +65,9 @@ test('staged: an agent-written folder imports routes, menus, tokens, references,
   // The agent cannot claim another source or a human edit: source and method are the tool's.
   assert.deepEqual(routes.routes.find((r: any) => r.routeKey === 'home')._prov, { source: 'staged', ref: 'figma:1:2', method: 'agentic', confidence: 'high' });
   assert.equal(routes.routes.find((r: any) => r.routeKey === 'about')._prov.confidence, 'medium');
+  // A representative route staged without a design link gets its archetype's reference, so compile finds it.
+  assert.equal(routes.routes.find((r: any) => r.routeKey === 'about').variants['en-US'].design, 'content.html');
+  assert.match(result.warnings.join('\n'), /route "about" \(en-US\): design set to content\.html/);
   // A generated reference is never more than medium confidence.
   const archetypes = await readJsonFile(path.join(brief, 'design', 'archetypes.json')) as any;
   assert.equal(archetypes.archetypes.find((a: any) => a.id === 'home')._prov.confidence, 'medium');

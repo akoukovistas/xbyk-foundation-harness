@@ -60,14 +60,20 @@ fills `brief.json` fields the brief doesn't have yet. It never overrides an exis
 
 ### Routes
 
-One entry per page. `pageKey` is the folder under `content/pages/` (the `routeKey` with `/` written as `--`). Each
-culture the page is built in is a variant.
+One entry per page. `pageKey` is the folder under `content/pages/` (the `routeKey` with `/` written as `--`). The
+start page (`/`) has the route key `home`. Each culture the page is built in is a variant. `navOrder` is the page's
+position in the main menu (1 first), or `null` when it isn't in it.
+
+`design` names the route's own reference page under `design/reference/`. Compile reads the design files, and finds
+the site's forms, through these links. A route an archetype lists in its `routeKeys` gets the archetype's reference
+when it has no `design` of its own; other routes of that archetype need no link.
 
 ```json
 { "schemaVersion": 1, "routes": [
-  { "routeKey": "services/housing", "pageKey": "services--housing", "archetype": "service",
+  { "routeKey": "services/housing", "pageKey": "services--housing", "archetype": "detail",
     "parentRouteKey": "services", "navOrder": 2, "inSitemap": true, "container": false,
-    "variants": { "en-GB": { "path": "/services/housing", "title": "Housing", "content": "services--housing/en-GB.md" } },
+    "variants": { "en-GB": { "path": "/services/housing", "title": "Housing", "content": "services--housing/en-GB.md",
+                             "design": "detail.html" } },
     "_prov": { "ref": "figma:12:345", "confidence": "high" } } ] }
 ```
 
@@ -110,6 +116,23 @@ several routes.
 | `missing` | A page type with no design yet | Readiness R-05 blocks until a reference arrives |
 
 `captured` is accepted and recorded as `captured-unverified`: a staged page hasn't been verified by the tool.
+
+```json
+{ "schemaVersion": 1, "archetypes": [
+  { "id": "detail", "status": "captured-unverified", "reference": "detail.html", "locale": "en-GB",
+    "routeKeys": ["services/housing"], "_prov": { "ref": "_site/services/housing/index.html", "confidence": "high" } } ] }
+```
+
+`reference` is relative to `design/reference/`. `routeKeys` names the route (or routes) whose copy the reference
+shows.
+
+**Capturing a built page** (a static site's output, a local dev server):
+- copy its stylesheets beside it (`css/`) and its media to `design/assets/`, and rewrite absolute paths
+  (`/assets/...`) to those relative ones;
+- remove analytics, tag managers and other third-party scripts;
+- if content only shows once a script runs (scroll-reveal, animation gates), save the DOM after it ran, or remove the
+  class that hides it, and note that in `PROVENANCE.md`;
+- open the saved file with the network offline and check it still looks like the original.
 
 A **generated reference** must be honest. Write it as static HTML and CSS, with CSS values only from `tokens.json`,
 the real copy of one route of that archetype, and the source's images. Render it with Playwright at the design's
