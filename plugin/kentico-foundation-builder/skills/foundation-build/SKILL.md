@@ -65,3 +65,4 @@ The stage plan, the options used, the run id and folder, the log paths, the proc
 - `the brief was compiled from sample responses`: compile again without `--dry-run`, or build with `--dry-run`.
 - Preflight blocks (`[BLOCK]` lines in the logs, each with its remedy; the checks are also in `{runDir}/environment.json`): run `foundation-doctor`, fix, start again. Nothing was provisioned yet.
 - Exit 2 (harness error): report the message and the log path; do not retry in a loop.
+- Provisioning fails on the Xperience release (a package restore error such as NU1109 or NU1605 in `.harness/build.log`): a new build always takes the latest stable Xperience, and the harness must keep up with it. Don't build on an older version with `--xperience-version` to get past it; that is the owner's call. Offer `foundation-report-issue` with the error, and tell the owner the build is blocked until the harness is fixed.

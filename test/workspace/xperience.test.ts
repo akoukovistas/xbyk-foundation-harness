@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 
 import type { RunNativeResult } from '../../src/core/proc.ts';
 import {
-  compareVersions, latestStableVersion, resolveLatestXperienceVersion, updateXperiencePackagePins, updateXperienceVersion,
+  compareVersions, latestStableVersion, resolveLatestXperienceVersion, securityPinsFor, updateXperiencePackagePins, updateXperienceVersion,
 } from '../../src/workspace/xperience.ts';
 
 const PROPS = `<Project>
@@ -61,6 +61,28 @@ describe('the package pins', () => {
     assert.match(updated, /Lucene" Version="15\.0\.5"/);
     assert.match(updated, /xunit" Version="2\.9\.3"/);
     assert.equal(updateXperiencePackagePins(PROPS, '31.8', '31.10.1'), PROPS);
+  });
+
+  it('pins the patched Pkcs only on releases that resolve a vulnerable one', () => {
+    assert.match(securityPinsFor('31.10.1'), /<PackageVersion Include="System\.Security\.Cryptography\.Pkcs" Version="10\.0\.15" \/>/);
+    assert.match(securityPinsFor('31.8.4'), /Pkcs/);
+    // 31.11.0 requires >= 10.0.15 itself; any pin could only fall behind it (NU1109).
+    for (const version of ['31.11.0', '31.12.0', '32.0.0']) assert.doesNotMatch(securityPinsFor(version), /<PackageVersion/);
+  });
+
+  it('takes the security pin out when an update reaches a release that no longer needs it', () => {
+    const pinned = PROPS.replace('  <ItemGroup>\n', `  <ItemGroup>\n${securityPinsFor('31.10.1')}\n`).replace(/31\.8\.4/g, '31.10.1');
+    assert.match(updateXperiencePackagePins(pinned, '31.10.1', '31.10.2'), /Pkcs" Version="10\.0\.15"/);
+    const updated = updateXperiencePackagePins(pinned, '31.10.1', '31.11.0');
+    assert.doesNotMatch(updated, /Pkcs|advisory version/);
+    assert.match(updated, /webapp" Version="31\.11\.0"/);
+    assert.match(updated, /xunit" Version="2\.9\.3"/);
+  });
+
+  it('renders the workspace template with the pins for its version', async () => {
+    const template = await readFile(path.join(import.meta.dirname, '..', '..', 'agent-resources', 'project', 'Directory.Packages.props.template'), 'utf8');
+    assert.match(template, /\{\{SECURITY_PINS\}\}/);
+    assert.doesNotMatch(template, /Cryptography\.Pkcs/, 'no fixed pin: it depends on the version built');
   });
 });
 
