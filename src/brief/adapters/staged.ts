@@ -57,6 +57,25 @@ async function readStagedJson(dir: string, relative: string): Promise<unknown> {
   }
 }
 
+/**
+ * A stylesheet, page or script that is really a JSON document (seen: a capture script that wrote a Node Buffer with
+ * JSON.stringify, {"type":"Buffer","data":[...]}) imports cleanly and leaves the reference unstyled, so every design
+ * comparison fails. Only text types are read; images and fonts are left alone.
+ */
+async function textFileProblem(file: string, relative: string): Promise<string | undefined> {
+  if (!/\.(css|html?|js|mjs|svg)$/i.test(relative)) return undefined;
+  const head = (await readFile(file, 'utf8')).slice(0, 4096).trimStart();
+  if (!head.startsWith('{') && !head.startsWith('[')) return undefined;
+  if (/^\{\s*"type"\s*:\s*"Buffer"/.test(head)) return `${relative}: holds a serialised Node Buffer ({"type":"Buffer","data":[...]}), not its text; write the bytes themselves (writeFile(path, buffer))`;
+  if (!/\.css$/i.test(relative)) return undefined;
+  try {
+    JSON.parse(await readFile(file, 'utf8'));
+    return `${relative}: is a JSON document, not a stylesheet`;
+  } catch {
+    return undefined;
+  }
+}
+
 function requireValid(kind: SchemaKind, relative: string, data: unknown, problems: string[]): void {
   for (const problem of validateBriefDocument(kind, data)) problems.push(`${relative}: ${problem}`);
 }
@@ -137,6 +156,24 @@ export async function stagedContribution(location: string, sourceId: string): Pr
     }
     requireValid('archetypes', BRIEF_PATHS.archetypes, data, problems);
     c.archetypes = data.archetypes ?? [];
+    // A reference shows one route's copy. Every route linked to it is compared with it, so a post linked to another
+    // post's page fails on content it was never meant to have. Only the routes its archetype names keep the link.
+    for (const archetype of c.archetypes) {
+      const owners = new Set(archetype.routeKeys ?? []);
+      if (!archetype.reference || owners.size === 0) continue;
+      const dropped: string[] = [];
+      for (const route of c.routes) {
+        if (owners.has(route.routeKey)) continue;
+        for (const variant of Object.values(route.variants)) {
+          if (variant.design !== archetype.reference) continue;
+          delete variant.design;
+          dropped.push(route.routeKey);
+        }
+      }
+      if (dropped.length > 0) {
+        c.warnings.push(`design link to ${archetype.reference} dropped from ${dropped.length} route(s) archetype "${archetype.id}" does not name (${dropped.slice(0, 3).join(', ')}${dropped.length > 3 ? ', ...' : ''}): the reference shows ${[...owners].join(', ')}, and the design check would compare the others' copy with it`);
+      }
+    }
     // Compile finds design files (and the forms on them) through the routes' own design links. A route an
     // archetype names as its representative, staged without that link, gets the archetype's reference.
     for (const archetype of c.archetypes) {
@@ -171,7 +208,10 @@ export async function stagedContribution(location: string, sourceId: string): Pr
     c.assets = { entries, dropped: Array.isArray(given.dropped) ? given.dropped : [] };
   }
   for (const relative of files.filter((f) => f.startsWith(referencePrefix) || f.startsWith(assetPrefix))) {
-    c.files.push({ from: path.join(dir, ...relative.split('/')), to: relative });
+    const from = path.join(dir, ...relative.split('/'));
+    const problem = await textFileProblem(from, relative);
+    if (problem) problems.push(problem);
+    c.files.push({ from, to: relative });
   }
 
   // ---- content pages: content/pages/<pageKey>/<culture>.md

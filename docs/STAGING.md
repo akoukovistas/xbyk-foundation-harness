@@ -66,7 +66,9 @@ position in the main menu (1 first), or `null` when it isn't in it.
 
 `design` names the route's own reference page under `design/reference/`. Compile reads the design files, and finds
 the site's forms, through these links. A route an archetype lists in its `routeKeys` gets the archetype's reference
-when it has no `design` of its own; other routes of that archetype need no link.
+when it has no `design` of its own. Other routes of that archetype need no link, and shouldn't have one: the design
+check compares every linked route with its page, so a post linked to another post's reference fails on copy it was
+never meant to have. The import drops such links and says so.
 
 ```json
 { "schemaVersion": 1, "routes": [
@@ -132,6 +134,8 @@ shows.
 - remove analytics, tag managers and other third-party scripts;
 - if content only shows once a script runs (scroll-reveal, animation gates), save the DOM after it ran, or remove the
   class that hides it, and note that in `PROVENANCE.md`;
+- write files as their bytes, not through `JSON.stringify` (a Node `Buffer` becomes `{"type":"Buffer",...}`); the import
+  refuses a stylesheet, page or script that holds JSON;
 - open the saved file with the network offline and check it still looks like the original.
 
 A **generated reference** must be honest. Write it as static HTML and CSS, with CSS values only from `tokens.json`,
