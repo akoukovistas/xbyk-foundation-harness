@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import { loadPackSet, PACKS_DIR, PackError, REPO_ROOT } from '../../src/packs/loader.ts';
 import { toPocManifest } from '../../src/packs/poc-manifest.ts';
+import { describeCondition, evaluateCondition } from '../../src/pipeline/pipeline.ts';
 import type { Pack } from '../../src/packs/types.ts';
 
 // The packs the POC's stage manifest describes; kentico.migration (stage 08) has no POC counterpart (D-35).
@@ -14,12 +15,28 @@ const POC_PACKS = ['kentico.core', 'kentico.brochure-site', 'kentico.localizatio
 const baseline = async (name: string) =>
   JSON.parse(await readFile(path.join(REPO_ROOT, 'parity', 'baseline', name), 'utf8'));
 
-test('the core packs say exactly what the POC stage manifest said', async () => {
-  assert.deepEqual(toPocManifest(await loadPackSet({ include: POC_PACKS })), await baseline('stages.psd1.json'));
+// One deliberate departure: the POC ran stage 06 always; here it runs only when the run has an administration
+// language, so a single-language site isn't given admin localization nobody asked for. The POC has no RunWhen for it.
+const asPoc = (set: Awaited<ReturnType<typeof loadPackSet>>) => {
+  const admin = set.stages.find((stage) => stage.id === '06');
+  if (admin) assert.deepEqual(admin.when, { fact: 'run.adminLanguages', nonEmpty: true });
+  return toPocManifest({ ...set, stages: set.stages.map((stage) => (stage === admin ? { ...stage, when: { always: true } } : stage)) });
+};
+
+test('the core packs say exactly what the POC stage manifest said, but for when stage 06 runs', async () => {
+  assert.deepEqual(asPoc(await loadPackSet({ include: POC_PACKS })), await baseline('stages.psd1.json'));
 });
 
-test('the dryrun profile reproduces the POC dry-run manifest', async () => {
-  assert.deepEqual(toPocManifest(await loadPackSet({ profile: 'dryrun', include: POC_PACKS })), await baseline('stages.dryrun.psd1.json'));
+test('the dryrun profile reproduces the POC dry-run manifest, but for when stage 06 runs', async () => {
+  assert.deepEqual(asPoc(await loadPackSet({ profile: 'dryrun', include: POC_PACKS })), await baseline('stages.dryrun.psd1.json'));
+});
+
+test('admin localization runs only with an administration language', async () => {
+  const admin = (await loadPackSet()).stages.find((stage) => stage.id === '06')!;
+  assert.equal(evaluateCondition(admin.when, { languages: [] }), false);
+  assert.equal(evaluateCondition(admin.when, { languages: [], adminLanguages: [] }), false);
+  assert.equal(evaluateCondition(admin.when, { languages: ['de-DE'], adminLanguages: ['de-DE'] }), true);
+  assert.match(describeCondition(admin.when), /no administration language/);
 });
 
 test('budget sums above the run cap are warnings, worded like the POC lint (stage 02 fits its ceiling since af8653b)', async () => {
@@ -81,7 +98,7 @@ test('D-14 gate needs: the core packs declare them, and the round trip to the PO
   assert.deepEqual(set.gates.design.needs, ['boot']);
   assert.deepEqual(set.gates.search.needs, ['boot']);
   assert.equal(set.gates.static.needs, undefined);
-  assert.equal(JSON.stringify(toPocManifest(set)).includes('needs'), false);
+  assert.equal(JSON.stringify(asPoc(set)).includes('needs'), false);
 });
 
 test('a gate needing an undeclared gate, a later gate or a parallel gate is rejected', async () => {
