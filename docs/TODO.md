@@ -83,7 +83,7 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 - [ ] Optional brief sections for literals/components.
 - [x] Static gate skips gitignored paths in general (POC #11, D-31).
 - [ ] Gate reproduce commands name `kfb gate --gate <id>`.
-- [ ] Still open: Kentico license as a CI secret; a Content Modeling MCP output sample; the canonical feedback MCP URL
+- [ ] Still open: Kentico license as a CI secret; a Content Modeling MCP output sample (the feedback MCP URL is settled: https://feedback-mcp.kentico.ai/mcp)
       (one of its two URLs fails DNS).
 
 ## Deferred
