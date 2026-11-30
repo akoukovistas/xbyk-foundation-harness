@@ -48,7 +48,7 @@ that are yours.
 | 02 brochure site | Content types, page templates, widgets, pages and copy, navigation, design | Proven on real sites |
 | 04 multi-channel | A second website channel, when the source has one | Parity-tested only |
 | 05 integrations | Search, sitemap, robots, structured data | Green on a real site |
-| 06 admin localisation | Admin and content languages | Green on a real site |
+| 06 admin localisation | Admin and content languages, when the owner chose an admin language or extra languages | Green on a real site |
 | 07 forms | Form Builder forms with placeholder notification recipients | Green on a real site |
 | 08 migration | Every page of an ingested Kentico site | Unproven |
 

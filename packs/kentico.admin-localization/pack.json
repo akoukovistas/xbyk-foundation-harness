@@ -4,7 +4,7 @@
   "id": "kentico.admin-localization",
   "version": "1.0.0",
   "title": "Admin localization",
-  "description": "Stage 06: administration UI localization (Tier A, and Tier B per admin language).",
+  "description": "Stage 06: administration UI localization (Tier A, and Tier B per admin language). Runs only when the run has an administration language (--admin-language, or the first extra content language).",
   "requires": [
     "kentico.core",
     "kentico.brochure-site"
@@ -18,7 +18,8 @@
       "slug": "admin_localization",
       "order": 60,
       "when": {
-        "always": true
+        "fact": "run.adminLanguages",
+        "nonEmpty": true
       },
       "budget": {
         "maxUsd": 200,

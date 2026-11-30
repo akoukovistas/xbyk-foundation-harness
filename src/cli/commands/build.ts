@@ -71,7 +71,8 @@ export const BUILD_USAGE = `Usage:
   --template-version <v>       Kentico.Xperience.Templates version
   --primary-language <c>       Default en-US
   --languages <c,c>            Extra content languages the owner confirmed (none: the languages stage is skipped)
-  --admin-language <c>         Administration UI language; default the first extra language
+  --admin-language <c>         Administration UI language; default the first extra language.
+                               Stage 06 runs only when there is one
   --second-channel <v>         Owner-confirmed second channel: a URL, regional or none
   --stage <NN>                 Run only this stage (repeatable)
   --profile <id>               Run profile under packs/_profiles (e.g. dryrun)
