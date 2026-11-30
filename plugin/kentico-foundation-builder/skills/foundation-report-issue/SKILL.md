@@ -1,6 +1,6 @@
 ---
 name: "foundation-report-issue"
-description: "Reports a defect in the foundation harness itself (the kfb CLI, its gates, judges, packs, schemas, the staging contract, or this plugin's skills and docs) as a GitHub issue on akoukovistas/xbyk-foundation-harness, after checking it is a harness problem, searching for an existing issue, and stripping anything private. Use when kfb exits 2 with a harness error, crashes, contradicts its own --help or docs, a gate or judge fails something that is demonstrably correct, prepare refuses a staging folder that matches docs/STAGING.md, or a skill's instructions are wrong or missing a step. Not for Xperience by Kentico product bugs, the site being built, or the user's own inputs."
+description: "Reports a defect or a clear shortcoming in the foundation harness itself (the kfb CLI, its gates, judges, packs, schemas, the staging contract, or this plugin's skills and docs) as a GitHub issue on akoukovistas/xbyk-foundation-harness, after checking it is a harness problem, searching for an existing issue, and stripping anything private. Use when kfb exits 2 with a harness error, crashes, contradicts its own --help or docs, a gate or judge fails something that is demonstrably correct, prepare refuses a staging folder that matches docs/STAGING.md, or a skill's instructions are wrong or missing a step; also when something works but badly, such as a stage running that the site doesn't need, a run costing far more than its stages explain, or output that misled the user. Not for Xperience by Kentico product bugs, the site being built, or the user's own inputs."
 argument-hint: "[what went wrong]"
 compatibility: "Requires the GitHub CLI (gh), signed in, or a browser to open the prefilled issue link."
 ---
@@ -21,6 +21,11 @@ that uses it. The repository is public, so whatever you file is public too.
 | `kfb prepare --source staged:` refuses a folder that follows `docs/STAGING.md`, or accepts one it should refuse | Machine setup the doctor reports (missing licence, SQL Server, MCP not authorised): follow `kfb doctor`'s fix |
 | A skill or doc in this plugin is wrong, out of date or missing a step you needed | Usage limits, rate limits or model quality in general: those belong to Claude Code, not the harness |
 | `kfb doctor` passes but a build fails on a prerequisite it should have checked | A question about how to use the tool: answer it from the docs, and file a docs issue only if they don't cover it |
+| It works, but badly: a stage or feature built that nothing in the inputs or the owner's choices asked for, a step that costs or takes far more than the work explains, a message or report that misled the user, a skill asking a question the brief already answers | A preference about how the site should look or what it should contain: that is the owner's input, not the harness |
+
+A "works, but badly" report needs evidence like any other: the run, the stage or command, what it did, and why that
+was more than the inputs called for (the cost and time from `kfb status`, the input that shows the feature wasn't
+asked for). One observation is enough to file; don't wait for it to happen twice.
 
 If you're unsure, say so to the user and ask whether to file it. Never file to work around a decision the owner has
 to make.
@@ -63,7 +68,7 @@ to make.
    gh issue create -R akoukovistas/xbyk-foundation-harness --title "<area>: <what goes wrong>" --label bug --body-file <draft.md>
    ```
 
-   Use `--label documentation` for a docs or skill problem, `enhancement` for a missing capability. Without `gh`,
+   Use `--label documentation` for a docs or skill problem, `enhancement` for a missing capability or a "works, but badly" report. Without `gh`,
    give the user the link `https://github.com/akoukovistas/xbyk-foundation-harness/issues/new` and the draft to
    paste.
 
