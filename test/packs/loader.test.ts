@@ -36,7 +36,7 @@ test('admin localization runs only with an administration language', async () =>
   assert.equal(evaluateCondition(admin.when, { languages: [] }), false);
   assert.equal(evaluateCondition(admin.when, { languages: [], adminLanguages: [] }), false);
   assert.equal(evaluateCondition(admin.when, { languages: ['de-DE'], adminLanguages: ['de-DE'] }), true);
-  assert.match(describeCondition(admin.when), /no administration language/);
+  assert.match(describeCondition(admin.when), /^no administration language: /);
 });
 
 test('budget sums above the run cap are warnings, worded like the POC lint (stage 02 fits its ceiling since af8653b)', async () => {

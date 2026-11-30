@@ -37,7 +37,7 @@ export function describeCondition(when: Condition): string {
   if ('always' in when) return 'RunWhen=Always';
   if ('never' in when) return 'RunWhen=Never';
   if ('fact' in when && when.fact === 'run.languages.extra') return 'RunWhen=Languages';
-  if ('fact' in when && when.fact === 'run.adminLanguages') return 'no administration language (--admin-language, or an extra content language)';
+  if ('fact' in when && when.fact === 'run.adminLanguages') return 'no administration language: none was passed with --admin-language and there is no extra content language';
   return `when=${JSON.stringify(when)}`;
 }
 

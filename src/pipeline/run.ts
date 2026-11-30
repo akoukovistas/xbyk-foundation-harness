@@ -282,6 +282,14 @@ export function resolveRunScope(options: BuildOptions, previous: Partial<RunReco
 }
 
 /** build.ps1 -BuildResourcesPath / -Resume. Never throws for what the run did; a harness error is exit code 2. */
+/**
+ * The licence path: --license, else XBYK_LICENSE_FILE, else (a resume) the one the workspace was provisioned with, so a
+ * shell without the variable (a scheduled task, a new terminal) can continue the run. Only the path is ever recorded.
+ */
+export function resolveLicenseFile(option: string | undefined, environment: string | undefined, workspaceInfo: Record<string, unknown> | null | undefined): string {
+  return option || environment || (workspaceInfo?.licenseFile ? psString(workspaceInfo.licenseFile) : '');
+}
+
 export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   const log = options.log ?? consoleLogger;
   const startedAt = new Date();
@@ -349,7 +357,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
     xperienceVersion = await (options.resolveXperienceVersion ?? (() => resolveLatestXperienceVersion()))();
     log.info(`Xperience by Kentico ${xperienceVersion} (the latest stable release on NuGet)`);
   }
-  const licenseFile = options.licenseFile ?? process.env.XBYK_LICENSE_FILE ?? '';
+  const licenseFile = resolveLicenseFile(options.licenseFile, process.env.XBYK_LICENSE_FILE, workspaceInfo);
   const dryRun = scope.dryRun ?? false;
 
   const parameterSet = resume ? 'Resume' : 'FromBuildResources';
