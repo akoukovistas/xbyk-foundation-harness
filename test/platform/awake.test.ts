@@ -27,10 +27,12 @@ test('asks the OS to keep the machine and display awake, and lets go on release'
 
 test('holds the request only as long as the process it was taken for', { skip: !supported }, async () => {
   const target = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 1500)'], { stdio: 'ignore' });
+  // Listen from the start: on a busy machine the helper can take longer to accept than the target lives.
+  const exited = new Promise((resolve) => target.once('exit', resolve));
   const handle = requestSystemAwake(target.pid);
   try {
     assert.equal(await handle.accepted, true);
-    await new Promise((resolve) => target.once('exit', resolve));
+    await exited;
     assert.equal(await waitUntilGone(handle.pid!, 10_000), true);
   } finally {
     handle.release();

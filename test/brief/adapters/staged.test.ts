@@ -113,6 +113,41 @@ test('staged: schema problems and missing references refuse the whole folder and
   assert.deepEqual((await readJsonFile(path.join(brief, 'sitemap', 'routes.json'))).routes, []);
 });
 
+test('staged: a stylesheet that holds a serialised Buffer or JSON is refused', async (t) => {
+  const root = await tempDir(t);
+  const brief = path.join(root, 'brief');
+  const staged = path.join(root, 'staging');
+  await initBrief(brief, { brand: 'Northwind', prefix: 'Northwind' });
+  await stage(staged);
+  await writeJsonFile(path.join(staged, 'design', 'reference', 'css', 'main.css'), { type: 'Buffer', data: [98, 111, 100, 121] });
+  await writeJsonFile(path.join(staged, 'design', 'reference', 'css', 'other.css'), { body: 1 });
+  await writeText(path.join(staged, 'design', 'reference', 'css', 'fine.css'), 'body { color: #111; }\n');
+  await assert.rejects(prepareBrief(brief, { source: `staged:${staged}` }), (error: Error) => {
+    assert.match(error.message, /css\/main\.css: holds a serialised Node Buffer/);
+    assert.match(error.message, /css\/other\.css: is a JSON document, not a stylesheet/);
+    assert.doesNotMatch(error.message, /fine\.css/);
+    return true;
+  });
+});
+
+test('staged: a design link shared with routes the archetype does not name is dropped', async (t) => {
+  const root = await tempDir(t);
+  const brief = path.join(root, 'brief');
+  const staged = path.join(root, 'staging');
+  await initBrief(brief, { brand: 'Northwind', prefix: 'Northwind' });
+  await stage(staged);
+  const routesFile = path.join(staged, 'sitemap', 'routes.json');
+  const data = JSON.parse(await readFile(routesFile, 'utf8'));
+  data.routes[1].variants['en-US'].design = 'home.html';
+  await writeJsonFile(routesFile, data);
+  const result = await prepareBrief(brief, { source: `staged:${staged}` });
+  assert.match(result.warnings.join('\n'), /design link to home\.html dropped from 1 route\(s\) archetype "home" does not name \(about\)/);
+  const routes = await readJsonFile(path.join(brief, 'sitemap', 'routes.json')) as any;
+  assert.equal(routes.routes.find((r: any) => r.routeKey === 'home').variants['en-US'].design, 'home.html');
+  // Dropped from home's reference, then given its own archetype's.
+  assert.equal(routes.routes.find((r: any) => r.routeKey === 'about').variants['en-US'].design, 'content.html');
+});
+
 test('staged: a folder without STAGED.json is refused with the layout to use', async (t) => {
   const root = await tempDir(t);
   const brief = path.join(root, 'brief');
