@@ -2,7 +2,7 @@
 //
 // Stages are strictly sequential - they share a database and a CI repository, and each stage's output is the next
 // stage's input - and stage N+1 refuses to start unless N is green.
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { getJournalEvents } from '../core/journal.ts';
@@ -77,6 +77,19 @@ export async function getStageInputPath(runDir: string, stageNumber: string): Pr
   return candidates.length === 1 ? path.join(stagesRoot, candidates[0]) : null;
 }
 
+/** Why a stage's compiled spec turns it off (`enabled: false`), or null when it is on or there is no spec. */
+export async function specDisabledReason(stageInputPath: string | null): Promise<string | null> {
+  if (!stageInputPath) return null;
+  let spec: { enabled?: unknown; disabledReason?: unknown };
+  try {
+    spec = JSON.parse(await readFile(path.join(stageInputPath, 'stage-spec.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+  if (spec.enabled !== false && spec.enabled !== 'false') return null;
+  return typeof spec.disabledReason === 'string' && spec.disabledReason ? spec.disabledReason : 'the spec says enabled:false';
+}
+
 function selected(stage: PlannedStage, filter: readonly string[] | undefined): boolean {
   return !filter || filter.length === 0 || filter.includes(stage.id) || filter.includes(stage.stageId);
 }
@@ -107,6 +120,17 @@ export async function runStagePipeline(ctx: PipelineContext, options: PipelineOp
       records.push(earlierStageRecord(ctx.runDir, stageId, getJournalEvents(ctx.runDir)));
       previousTag = `stage-${stage.id}-green`;
       continue;
+    }
+    const refusal = !previousStageGreen ? 'the previous stage is not green'
+      : options.maxRunBudgetUsd > 0 && ctx.spent.usd >= options.maxRunBudgetUsd ? 'run budget exhausted' : null;
+    if (refusal) {
+      // A stage its compiled spec disables would never have run, so it is skipped, not blocked.
+      const disabled = await specDisabledReason(await getStageInputPath(ctx.runDir, stage.id));
+      if (disabled) {
+        ctx.log.info(`Skipping ${stageId}: ${disabled}`);
+        records.push({ id: stageId, outcome: 'skipped', reason: disabled });
+        continue;
+      }
     }
     if (!previousStageGreen) {
       ctx.log.warn(`Refusing to start ${stageId}: the previous stage is not green.`);
