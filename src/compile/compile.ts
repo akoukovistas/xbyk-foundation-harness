@@ -32,6 +32,7 @@ import { CORE_ARCHETYPES } from '../brief/types.ts';
 import { generatedArchetypes, injectDesignAcceptance, type DesignSeverityChange } from './acceptance.ts';
 import { carryRouteNaming, type RouteProposal } from './carry-routes.ts';
 import { renderFragments } from './fragments.ts';
+import { evidenceNeedles } from '../brief/readiness/stage-checks.ts';
 import { MIGRATION_STAGE_ID, migrationScope, writeMigrationStage } from './migration.ts';
 import { MAX_DOC_LINES, POC_SAMPLES, POC_STAGE_IDS, runPocScript, sortKeys } from './poc.ts';
 import { invokeIngestSession, SESSION_DEFAULTS, type AnswerKind, type IngestSessionOptions, type SessionRecord, type SessionSettings } from './session.ts';
@@ -453,8 +454,14 @@ async function checkStage(ctx: Context, stageId: string, failures: string[]): Pr
   ], { logDir, logName: `check-${stageId}`, allowExitCodes: [0, 1, 2] });
   const report = await readJson<CheckReport>(path.join(stageDir, 'CHECKS.json'));
   const enabled = spec.enabled !== false;
+  // The pinned check counts any exemplar string as copied, even one the customer's own inputs carry (a site set in
+  // Manrope names Manrope): those findings are not blocking here.
+  const own = await evidenceNeedles(path.join(stageDir, 'build_resources'), { brand: spec.brand, prefix: spec.prefix });
+  const copied = (check: CheckReport['checks'][number], f: CheckReport['checks'][number]['findings'][number]) =>
+    check.id !== 'contamination' || !own.has(/contains "([^"]+)"/.exec(f.evidence)?.[1] ?? '');
+  if (own.size > 0) ctx.warnings.push(`${stageId}: exemplar string(s) ${[...own].join(', ')} are the customer's own (in its design or copy), not counted as contamination`);
   // A disabled stage is not built: only its schema has to hold (as kfb ready judges compiled stages).
-  const blocking = report.checks.flatMap((check) => check.findings.filter((f) => f.severity === 'blocker' && (enabled || check.id === 'schema' || check.id === 'runnable')).map((f) => `[${check.id}] ${f.requirement}: ${f.evidence}`));
+  const blocking = report.checks.flatMap((check) => check.findings.filter((f) => f.severity === 'blocker' && copied(check, f) && (enabled || check.id === 'schema' || check.id === 'runnable')).map((f) => `[${check.id}] ${f.requirement}: ${f.evidence}`));
   if (result.exitCode === 2) blocking.push(`check-build-resources could not run: ${report.summary}`);
   for (const error of errors) blocking.push(`[schema/ajv] ${error}`);
   for (const line of blocking) failures.push(`${stageId}: ${line}`);
