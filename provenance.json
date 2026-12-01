@@ -203,8 +203,11 @@
     "agent-resources/settings.json.template": {
       "source": "poc",
       "from": "agent-resources/settings.json.template",
-      "sha256": "59633c42d9991efa2073ee53a72aeacad46e714b130584ce685e89d0cbecc145",
-      "pinned": true
+      "sha256": "de751e7ea69a809d224b00798dec4488b169df64cf01936fecf937a44cb06842",
+      "pinned": true,
+      "edits": [
+        "drop Write() deny rules: Claude Code matches file writes against Edit() rules only, so they were inert and warned in every session"
+      ]
     },
     "agent-resources/skills/design-conventions/SKILL.md.template": {
       "source": "poc",

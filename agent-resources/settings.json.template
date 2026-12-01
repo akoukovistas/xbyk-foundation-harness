@@ -98,9 +98,7 @@
       "Read(build_resources/html_design/assets/**/*.webp)",
       "Read(build_resources/html_design/assets/**/*.avif)",
       "Edit(build_resources/**)",
-      "Write(build_resources/**)",
-      "Edit(.harness/**)",
-      "Write(.harness/**)"
+      "Edit(.harness/**)"
     ]
   }
 }
