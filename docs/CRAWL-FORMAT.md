@@ -31,8 +31,10 @@ route. Folder names under `archive/` don't matter.
 - The reader takes the page's `<title>`, `<html lang>` and `hreflang` alternates, header and footer navigation, and
   the copy of `<main>` (without one, the body minus its header, footer and navigation, at medium confidence).
 - References to stylesheets, images and fonts must resolve, relative to the HTML file, to files in `assets/`.
-- Links to other captured pages should be relative paths to those pages' files (`../about/page.html`), so the
-  reference pages link to each other.
+- Links to other captured pages must be relative paths inside the archive, so the reference pages link to each other
+  and the reader can turn the header and footer into menus. A link may name the other page's `page.html`, its
+  `rendered.html` or its folder (`../about/page.html`, `../about/rendered.html`, `../about/`). A link left pointing at
+  the live site (`https://…/about/`) is kept as an external link and does not become a menu entry for that page.
 - Strip scripts: the page becomes a design reference and must not call the live site when opened later.
 
 **`layout.json`**: `{ "viewport": { "width": 1440 }, "regions": [ { "role": "header" | "footer", "selector": "header",

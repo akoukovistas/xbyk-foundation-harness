@@ -142,6 +142,20 @@ function localTarget(raw: string, from: string): { target: string; query: string
   return { target, query, hash };
 }
 
+/**
+ * The captured page a link inside the crawl points to. Each page folder holds page.html and rendered.html; a link may
+ * name either file or the folder itself (a crawler that rewrote links to rendered.html, or to the folder).
+ */
+function pageAt<T extends { pagePath: string }>(pages: T[], target: string): T | undefined {
+  const folder = target.replace(/\/(?:page|rendered)\.html$/i, '').replace(/\/+$/, '');
+  return pages.find((p) => p.pagePath === target) ?? pages.find((p) => path.posix.dirname(p.pagePath) === folder);
+}
+
+/** The crawl's stand-in for an uncaptured page, however the link names it. */
+function isEndPage(target: string): boolean {
+  return target === END_PAGE || target.replace(/\/(?:page|rendered)\.html$/i, '').replace(/\/+$/, '') === path.posix.dirname(END_PAGE);
+}
+
 function endPageUrl(query: string): string | undefined {
   const url = new URLSearchParams(query.replace(/^\?/, '')).get('url');
   return url && /^https?:\/\//i.test(url) ? url : undefined;
@@ -353,8 +367,8 @@ export async function crawlContribution(location: string, sourceId: string, brie
       if (isCss(file)) return `${base === 'css' ? '' : 'css/'}${file}${local.hash}`;
       return `${base === 'css' ? '../../assets/' : '../assets/'}${file}${local.hash}`;
     }
-    if (local.target === END_PAGE) return endPageUrl(local.query) ?? '#';
-    const page = pages.find((p) => p.pagePath === local.target);
+    if (isEndPage(local.target)) return endPageUrl(local.query) ?? '#';
+    const page = pageAt(pages, local.target);
     if (page) return `${base === 'css' ? '../' : ''}${page.pageKey}.html${local.hash}`;
     return undefined;
   };
@@ -450,11 +464,11 @@ export async function crawlContribution(location: string, sourceId: string, brie
   const routeOfHref = (href: string, from: CapturedPage): { routeKey?: string; href?: string } | undefined => {
     const local = localTarget(href, from.pagePath);
     if (local) {
-      if (local.target === END_PAGE) {
+      if (isEndPage(local.target)) {
         const original = endPageUrl(local.query);
         return original ? { href: original } : undefined;
       }
-      const page = pages.find((p) => p.pagePath === local.target);
+      const page = pageAt(pages, local.target);
       return page ? { routeKey: page.routeKey } : undefined;
     }
     if (/^https?:\/\//i.test(href)) return { href };
