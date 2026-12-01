@@ -404,9 +404,10 @@ const checks = [
       const findings = [];
       const where = `Full-page screenshots after scrolling, of every archetype representative and every failing page: ${relative(ctx.workspace, shots)}/<name>-design.png and -build.png`;
       if (blockers.length > 0) {
+        // A generated reference carries sample copy, so its spec marks likeness minor (src/compile/acceptance.ts).
         findings.push(finding({
-          requirement: "Every page renders its design: its content, its length, its pictures and its scroll animations",
-          severity: 'blocker',
+          requirement: requirementFor(ctx.spec, GATE, 'likeness', "Every page renders its design: its content, its length, its pictures and its scroll animations"),
+          severity: severityFor(ctx.spec, GATE, 'likeness'),
           evidence: `${shorten(blockers, 25)}\n${where}`,
           reproduce: `node gates/design.mjs --only likeness --spec <spec> --workspace ${ctx.workspace}`,
         }));

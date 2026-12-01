@@ -1135,14 +1135,15 @@
     "gates/design.mjs": {
       "source": "poc",
       "from": "verify/gates/design.mjs",
-      "sha256": "1a84c4e6bde4290ecaa6afaf81e0c6cdfc3d354a8818bbe0c3f62ed12668b3dc",
+      "sha256": "8473e6b8e1de971b396c9bd266fe4d1d01b6d9a45dce4f4db4180b92a33ba45e",
       "pinned": true,
       "edits": [
         "comparer path ../design-validation -> ../vendor/design-validation",
         "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
         "POC b5b6090 carried over: the likeness reader's h1/h2 headings reach contentDifference, so a missing main heading blocks whatever the content slack.",
         "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
-        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public",
+        "likeness severity from the spec: a generated reference's spec marks it minor (src/compile/acceptance.ts)"
       ]
     },
     "gates/e2e-lint.mjs": {

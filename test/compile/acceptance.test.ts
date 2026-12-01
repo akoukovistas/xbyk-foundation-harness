@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { COMPARE_TEXT_GENERATED, generatedArchetypes, injectDesignAcceptance, TOKEN_BAR_TEXT } from '../../src/compile/acceptance.ts';
+import { COMPARE_TEXT_GENERATED, generatedArchetypes, injectDesignAcceptance, LIKENESS_TEXT_GENERATED, TOKEN_BAR_TEXT } from '../../src/compile/acceptance.ts';
 import type { StageSpec } from '../../src/spec/validate.ts';
 
 // The design gate's own lookup (gates/ stays plain .mjs without type declarations).
@@ -28,6 +28,7 @@ test('captured references: the token bar becomes a blocker, the comparison keeps
   // What the design gate will read.
   assert.equal(severityFor(s, 'design', 'token-bar', 'minor'), 'blocker');
   assert.equal(severityFor(s, 'design', 'compare'), 'blocker');
+  assert.equal(severityFor(s, 'design', 'likeness'), 'blocker');
 });
 
 test('a generated reference this stage compares against makes the comparison minor', () => {
@@ -44,18 +45,22 @@ test('a generated reference this stage compares against makes the comparison min
   const changes = injectDesignAcceptance(s, generated);
   assert.deepEqual(changes.map((c) => [c.check, c.severity, c.action, c.ids, c.generated]), [
     ['compare', 'minor', 'added', ['A-02-02'], ['inner']],
-    ['token-bar', 'blocker', 'added', ['A-02-03'], undefined],
+    ['likeness', 'minor', 'added', ['A-02-03'], ['inner']],
+    ['token-bar', 'blocker', 'added', ['A-02-04'], undefined],
   ]);
   assert.equal(s.acceptance[1].text, COMPARE_TEXT_GENERATED);
+  assert.equal(s.acceptance[2].text, LIKENESS_TEXT_GENERATED);
   assert.equal(severityFor(s, 'design', 'compare'), 'minor');
+  // A generated reference carries sample copy: a longer real page is not a blocker.
+  assert.equal(severityFor(s, 'design', 'likeness'), 'minor');
   assert.equal(severityFor(s, 'design', 'token-bar', 'minor'), 'blocker');
 });
 
 test('existing items are re-graded, not duplicated; two items for one check are reported', () => {
   const s = spec([item(1, { gate: 'design', check: 'compare', severity: 'blocker' }), item(2, { gate: 'design', check: 'token-bar', severity: 'minor' })]);
   const changes = injectDesignAcceptance(s, new Set(['home']));
-  assert.deepEqual(changes.map((c) => [c.check, c.severity, c.action, c.ids]), [['compare', 'minor', 'set', ['A-02-01']], ['token-bar', 'blocker', 'set', ['A-02-02']]]);
-  assert.equal(s.acceptance.length, 2);
+  assert.deepEqual(changes.map((c) => [c.check, c.severity, c.action, c.ids]), [['compare', 'minor', 'set', ['A-02-01']], ['likeness', 'minor', 'added', ['A-02-03']], ['token-bar', 'blocker', 'set', ['A-02-02']]]);
+  assert.equal(s.acceptance.length, 3);
 
   const warnings: string[] = [];
   const twice = spec([item(1, { gate: 'design', check: 'token-bar' }), item(2, { gate: 'design', check: 'token-bar && compare' })]);

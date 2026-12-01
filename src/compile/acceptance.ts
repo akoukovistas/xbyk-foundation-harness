@@ -7,6 +7,8 @@
 // own fallback otherwise ('blocker' for compare; 'minor' for a token bar that measured a difference). So:
 // - design/compare: when a representative this stage compares against is `generated`, exactly one compare item says
 //   minor (added when the spec has none). A captured reference keeps the gate's default (blocker): nothing is added.
+// - design/likeness: the same rule. A generated reference carries sample copy, so a real page that is longer or worded
+//   differently is expected, not a defect.
 // - design/token-bar: exactly one item says blocker (added when the spec has none). This is stricter than the POC,
 //   whose token bar fell back to minor when its spec named no token-bar item.
 // Only stages whose pack runs the design gate and that are enabled get items.
@@ -14,6 +16,7 @@ import type { StageSpec } from '../spec/validate.ts';
 import type { ArchetypesFile } from '../brief/types.ts';
 
 export const COMPARE_TEXT_GENERATED = 'Every archetype representative matches its agent-generated design reference with no high-severity content or serving finding (`design/compare`); the reference was generated, not captured, so a difference is minor.';
+export const LIKENESS_TEXT_GENERATED = 'Every page with a design file renders its agent-generated reference: its content, length, pictures and scroll animations (`design/likeness`); the reference was generated with sample copy, not captured, so a difference is minor.';
 export const TOKEN_BAR_TEXT = 'The compiled stylesheet carries the design\'s typography, palette and container width from `DESIGN-TOKENS.json`: the body and h1 font stacks, the top colours and the container width (`design/token-bar`).';
 
 interface AcceptanceItem {
@@ -27,7 +30,7 @@ interface AcceptanceItem {
 
 export interface DesignSeverityChange {
   stageId: string;
-  check: 'compare' | 'token-bar';
+  check: 'compare' | 'likeness' | 'token-bar';
   severity: 'blocker' | 'minor';
   action: 'added' | 'set' | 'kept';
   ids: string[];
@@ -59,7 +62,7 @@ export function injectDesignAcceptance(spec: StageSpec, generated: Set<string>, 
   const changes: DesignSeverityChange[] = [];
   const matches = (check: string) => items.filter((item) => item.gate === 'design' && typeof item.check === 'string' && item.check.includes(check));
 
-  const ensure = (check: 'compare' | 'token-bar', severity: 'blocker' | 'minor', text: string, extra: Partial<DesignSeverityChange> = {}) => {
+  const ensure = (check: 'compare' | 'likeness' | 'token-bar', severity: 'blocker' | 'minor', text: string, extra: Partial<DesignSeverityChange> = {}) => {
     const found = matches(check);
     if (found.length === 0) {
       const item: AcceptanceItem = { id: nextId(items, stageNumber), text, gate: 'design', check, severity };
@@ -74,7 +77,10 @@ export function injectDesignAcceptance(spec: StageSpec, generated: Set<string>, 
   };
 
   const compared = [...new Set((spec.designFiles ?? []).map((entry) => entry.archetype))].filter((id) => generated.has(id));
-  if (compared.length > 0) ensure('compare', 'minor', COMPARE_TEXT_GENERATED, { generated: compared });
+  if (compared.length > 0) {
+    ensure('compare', 'minor', COMPARE_TEXT_GENERATED, { generated: compared });
+    ensure('likeness', 'minor', LIKENESS_TEXT_GENERATED, { generated: compared });
+  }
   ensure('token-bar', 'blocker', TOKEN_BAR_TEXT);
   spec.acceptance = items as StageSpec['acceptance'];
   return changes;
