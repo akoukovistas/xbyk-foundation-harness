@@ -13,7 +13,8 @@ namespace {{PROJECT_NAME}}.BuildSummary;
 /// <summary>
 /// What the site holds now, read when the page opens, so the links follow the live IDs (they differ between
 /// environments restored from CI). Read-only queries over the content tables; page templates, sections and widgets come
-/// from their registration attributes. The admin URL formats were taken from Xperience 31.11; the harness checks them.
+/// from their registration attributes. The admin URL formats were taken from Xperience 31.11 and are not checked
+/// automatically: if a link stops opening the right screen after an upgrade, update the formats below.
 /// </summary>
 public class BuildSummaryInventory
 {
