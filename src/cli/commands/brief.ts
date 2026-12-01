@@ -1,6 +1,6 @@
 // kfb init / prepare / ready / confirm / compile / resolve: the brief commands (plan sections 1-4 and 7).
 // Exit codes as everywhere: 0 ok, 1 the brief is not ready (or compile or resolve refuses), 2 harness or usage error.
-// prepare, compile and resolve take --json: exactly one object on stdout ({ schemaVersion, kind, exitCode, error, ...},
+// init, prepare, confirm, compile and resolve take --json: exactly one object on stdout ({ schemaVersion, kind, exitCode, error, ...},
 // shapes in BRIEF_USAGE), progress on stderr; an error is the same object with "error" set.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -15,11 +15,17 @@ import { runReadiness } from '../../brief/readiness/ready.ts';
 import { resolveConflict, ResolveRefused, type ResolveResult } from '../../brief/resolve.ts';
 
 export const BRIEF_USAGE = {
-  init: 'Usage: kfb init <dir> --brand <name> --prefix <Prefix> [--source-url <url>] [--primary-language <culture>]',
+  init: [
+    'Usage: kfb init <dir> --brand <name> --prefix <Prefix> [--source-url <url>] [--primary-language <culture>] [--json]',
+    '  --json   one object on stdout: { "schemaVersion": 1, "kind": "kfb-init", "exitCode", "error", "brief", "brand",',
+    '           "prefix", "primaryLanguage", "sourceUrl", "next" }',
+    'Exit codes: 0 created, 2 usage error (missing brand or prefix, or the folder already holds a brief).',
+  ].join('\n'),
   prepare: [
     'Usage: kfb prepare --brief <dir> --source <kind>:<path> [--source <kind>:<path> ...] [--mode passthrough|decompose]',
     '                   [--brand <name> --prefix <Prefix>] [--json]',
-    'Sources are merged in the order given; disagreements go to readiness/CONFLICTS.json (settle them with kfb resolve). Kinds:',
+    'Sources are merged in the order given; disagreements go to readiness/CONFLICTS.json (settle them with kfb resolve).',
+    'The same folder or file imported again (a re-run crawl, a fixed staged folder) replaces its earlier import. Kinds:',
     ...Object.entries(SOURCE_KINDS).map(([kind, what]) => `  ${kind.padEnd(14)} ${what}`),
     '  --json   one object on stdout: { "schemaVersion": 1, "kind": "kfb-prepare", "exitCode", "error", "brief",',
     '           "sources": [ { "source", "kind", "sourceId", "mode", "created", "stages": [ { "stageId", "enabled" } ],',
@@ -31,7 +37,11 @@ export const BRIEF_USAGE = {
   confirm: [
     'Usage: kfb confirm --brief <dir> [--languages <c,c>|none] [--second-channel none|regional|<url>|brief]',
     '                   [--second-channel-brief <file>] [--placeholders accept] [--note <text>]',
+    '                   [--json]',
     'Records the owner\'s answer. Run it only after asking the owner; never pick a language or a channel for them.',
+    '  --json   one object on stdout: { "schemaVersion": 1, "kind": "kfb-confirm", "exitCode", "error", "brief",',
+    '           "recorded": [ { "topic", "value" } ], "next" }',
+    'Exit codes: 0 recorded, 2 usage error.',
   ].join('\n'),
   compile: [
     'Usage: kfb compile --brief <dir> [--preview] [--fresh] [--dry-run] [--responses <dir>] [--json]',
@@ -68,7 +78,7 @@ export const BRIEF_USAGE = {
 type Handler = (args: string[]) => Promise<number>;
 
 /** Commands whose errors are printed as their JSON object under --json (ready --json prints only the readiness report). */
-const JSON_COMMANDS = new Set<keyof typeof BRIEF_USAGE>(['prepare', 'compile', 'resolve']);
+const JSON_COMMANDS = new Set<keyof typeof BRIEF_USAGE>(['init', 'prepare', 'confirm', 'compile', 'resolve']);
 
 /** An error carrying what a --json command had done before it failed. */
 class PartialFailure extends Error {
@@ -118,7 +128,7 @@ function requireBrief(value: string | undefined): string {
 export const initCommand = guard('init', async (args) => {
   const { values, positionals } = parseArgs({
     args, allowPositionals: true, strict: true,
-    options: { brand: { type: 'string' }, prefix: { type: 'string' }, 'source-url': { type: 'string' }, 'primary-language': { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+    options: { brand: { type: 'string' }, prefix: { type: 'string' }, 'source-url': { type: 'string' }, 'primary-language': { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
   });
   if (values.help) {
     console.log(BRIEF_USAGE.init);
@@ -126,6 +136,14 @@ export const initCommand = guard('init', async (args) => {
   }
   if (positionals.length !== 1) throw new BriefError('kfb init takes exactly one folder');
   const manifest = await initBrief(positionals[0], { brand: values.brand ?? '', prefix: values.prefix ?? '', sourceUrl: values['source-url'], primaryLanguage: values['primary-language'] });
+  const next = `kfb prepare --brief ${positionals[0]} --source <kind>:<path>`;
+  if (values.json) {
+    console.log(JSON.stringify({
+      schemaVersion: 1, kind: 'kfb-init', exitCode: 0, error: null, brief: positionals[0], brand: manifest.project.brand, prefix: manifest.project.prefix,
+      primaryLanguage: manifest.project.primaryLanguage, sourceUrl: manifest.project.sourceUrl ?? null, next,
+    }, null, 2));
+    return 0;
+  }
   console.log(`Brief ${manifest.project.prefix} (${manifest.project.brand}) created in ${positionals[0]}. Next: kfb prepare --brief ${positionals[0]} --source <kind>:<path>`);
   return 0;
 });
@@ -195,7 +213,7 @@ export const confirmCommand = guard('confirm', async (args) => {
     args, strict: true,
     options: {
       brief: { type: 'string' }, languages: { type: 'string', multiple: true }, 'second-channel': { type: 'string' },
-      'second-channel-brief': { type: 'string' }, placeholders: { type: 'string' }, note: { type: 'string' }, help: { type: 'boolean', short: 'h' },
+      'second-channel-brief': { type: 'string' }, placeholders: { type: 'string' }, note: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) {
@@ -205,6 +223,13 @@ export const confirmCommand = guard('confirm', async (args) => {
   const added = await confirmScope(requireBrief(values.brief), {
     languages: values.languages, secondChannel: values['second-channel'], secondChannelBrief: values['second-channel-brief'] ? await readFile(values['second-channel-brief'], 'utf8') : undefined, placeholders: values.placeholders, note: values.note,
   });
+  if (values.json) {
+    console.log(JSON.stringify({
+      schemaVersion: 1, kind: 'kfb-confirm', exitCode: 0, error: null, brief: values.brief,
+      recorded: added.map((entry) => ({ topic: entry.topic, value: entry.value })), next: `kfb ready --brief ${values.brief}`,
+    }, null, 2));
+    return 0;
+  }
   for (const entry of added) console.log(`Recorded: ${entry.topic} = ${entry.value}`);
   console.log(`The readiness verdict is now stale. Next: kfb ready --brief ${values.brief}`);
   return 0;
