@@ -1,0 +1,57 @@
+using System.IO;
+using System.Reflection;
+using System.Threading.Tasks;
+
+using Kentico.Xperience.Admin.Base;
+using Kentico.Xperience.Admin.Base.UIPages;
+
+using {{PROJECT_NAME}}.BuildSummary;
+
+// An application of its own under Development. No role is given access, so only administrators see it.
+[assembly: UIApplication(
+    identifier: BuildSummaryPage.IDENTIFIER,
+    type: typeof(BuildSummaryPage),
+    slug: "build-summary",
+    name: "Build summary",
+    category: BaseApplicationCategories.DEVELOPMENT,
+    icon: Icons.ListBullets,
+    templateName: "@kfb/build-summary/BuildSummary")]
+
+namespace {{PROJECT_NAME}}.BuildSummary;
+
+/// <summary>
+/// What the foundation harness built: the run (stages, checks, cost, decisions) from build-summary.json, which the
+/// harness rewrites after every build, and the live inventory of what the site now holds, with links to it.
+/// </summary>
+[UIPermission(CMS.Membership.SystemPermissions.VIEW)]
+public class BuildSummaryPage : Page<BuildSummaryClientProperties>
+{
+    public const string IDENTIFIER = "{{PROJECT_NAME}}.BuildSummary";
+
+    public override async Task<BuildSummaryClientProperties> ConfigureTemplateProperties(BuildSummaryClientProperties properties)
+    {
+        properties.Summary = ReadSummary();
+        properties.Inventory = await BuildSummaryInventory.Load("{{PROJECT_NAME}}");
+        return properties;
+    }
+
+    private static string ReadSummary()
+    {
+        using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("BuildSummary.build-summary.json");
+        if (stream is null)
+        {
+            return "null";
+        }
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+}
+
+/// <summary>The client template's properties: the summary as the harness wrote it, and the live inventory.</summary>
+public class BuildSummaryClientProperties : TemplateClientProperties
+{
+    /// <summary>build-summary.json, as JSON text.</summary>
+    public string Summary { get; set; } = "null";
+
+    public BuildSummaryInventory Inventory { get; set; } = new();
+}

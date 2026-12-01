@@ -1,7 +1,7 @@
 // What earlier invocations of a run did, for a resume: the stages they took green and the money they spent. A resume
 // skips a stage its journal records green, and before this the result and the report then left that stage out and
 // counted only the resume's own spend, so the run cap ignored everything spent before it.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { JournalRecord } from '../core/journal.ts';
@@ -49,6 +49,18 @@ export function earlierStageRecord(runDir: string, stageId: string, records: rea
   }
   const seconds = (from?: JournalRecord, to?: JournalRecord) =>
     (from && to ? Math.max(0, (Date.parse(String(to.at)) - Date.parse(String(from.at))) / 1000) : 0);
+  // The gate files hold every gate the stage ran last, including the runtime ones (design, e2e) the journal may not.
+  const gatesDir = path.join(evidencePath, 'gates');
+  if (existsSync(gatesDir)) {
+    for (const name of readdirSync(gatesDir).filter((file) => /^gate-.+\.json$/.test(file)).sort()) {
+      try {
+        const gate = JSON.parse(readFileSync(path.join(gatesDir, name), 'utf8').replace(/^﻿/, '')) as { gate?: unknown; passed?: unknown };
+        if (typeof gate.gate === 'string') gates.set(gate.gate, gate.passed === true);
+      } catch {
+        // An unreadable gate file leaves what the journal said.
+      }
+    }
+  }
   return {
     id: stageId,
     outcome: 'green',

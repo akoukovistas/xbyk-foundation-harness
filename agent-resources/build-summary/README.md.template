@@ -1,0 +1,31 @@
+# {{PROJECT_NAME}}.BuildSummary
+
+The **Build summary** application in the Xperience administration (Development > Build summary, `/admin/build-summary`).
+The foundation harness that built this project adds it and rewrites `build-summary.json` after every build or resume.
+
+The page shows:
+
+- the run: its outcome, each stage with its checks, fix passes, cost and commit, and the full build report;
+- the pages brought over from the source, with their source URL, new URL and page type;
+- what the site holds now, read when the page opens, with links into the administration: pages, content types, page
+  templates, sections and widgets (with how many pages use each), reusable content items and forms.
+
+No role is given access to the application, so only administrators see it.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `build-summary.json` | The run, written by the harness. Embedded in the assembly |
+| `BuildSummaryPage.cs` | The application and its page |
+| `BuildSummaryInventory.cs` | The live inventory: read-only queries and the registered Page Builder components |
+| `Client/src/` | The React page (`@kfb/build-summary/BuildSummary`) |
+| `Client/dist/` | The built page, committed so the project builds without npm |
+
+The harness owns these files and replaces them on its next build, so change them only once you no longer run it. To
+rebuild the page after a change: `npm install` and `npm run build` in `Client/`.
+
+## Removing it
+
+Delete this folder, remove its `<Project>` line from the solution and its `<ProjectReference>` from
+`{{PROJECT_NAME}}.Web`, and build. Nothing else depends on it.

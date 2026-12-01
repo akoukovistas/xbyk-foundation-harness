@@ -7,6 +7,7 @@ import type { Effort, PackSet } from '../packs/types.ts';
 import { REPO_ROOT } from '../packs/loader.ts';
 import type {
   GateContext, GateResult, LinkBuildResources, ProvisionWorkspace, RunBuiltinGate, SaveStageCheckpoint, SiteControl, UpdateXperienceVersion,
+  WriteBuildSummary,
 } from './contracts.ts';
 
 /** The half of the harness src/workspace/** and src/gates/builtin/** implement (see contracts.ts). */
@@ -22,6 +23,8 @@ export interface WorkspaceSide {
    * false when it already is. Absent: stages never update the workspace (a faked side in tests).
    */
   updateXperienceVersion?: UpdateXperienceVersion;
+  /** Adds or refreshes the build summary admin app after a run. Absent: no summary (a faked side in tests). */
+  writeBuildSummary?: WriteBuildSummary;
 }
 
 export interface Logger {
@@ -57,6 +60,7 @@ export async function loadWorkspaceSide(): Promise<WorkspaceSide> {
   const site = await importWorkspaceModule('workspace/site.ts');
   const buildResources = await importWorkspaceModule('workspace/build-resources.ts');
   const xperience = await importWorkspaceModule('workspace/xperience.ts');
+  const buildSummary = await importWorkspaceModule('workspace/build-summary.ts');
   const siteControl: SiteControl = {
     startSite: required(site, 'startSite', 'src/workspace/site.ts'),
     stopSite: required(site, 'stopSite', 'src/workspace/site.ts'),
@@ -69,6 +73,7 @@ export async function loadWorkspaceSide(): Promise<WorkspaceSide> {
     site: siteControl,
     linkBuildResources: required(buildResources, 'linkBuildResources', 'src/workspace/build-resources.ts'),
     updateXperienceVersion: required(xperience, 'updateXperienceVersion', 'src/workspace/xperience.ts'),
+    writeBuildSummary: required(buildSummary, 'writeBuildSummary', 'src/workspace/build-summary.ts'),
     runBuiltinGate: async (builtin, context) => {
       const gates = required<Record<string, RunBuiltinGate>>(await importWorkspaceModule('gates/builtin/index.ts'), 'BUILTIN_GATES', 'src/gates/builtin/index.ts');
       const run = Object.hasOwn(gates, builtin) ? gates[builtin] : undefined;

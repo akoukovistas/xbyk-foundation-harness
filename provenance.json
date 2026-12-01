@@ -11,10 +11,11 @@
     "agent-resources/CLAUDE.md.template": {
       "source": "poc",
       "from": "agent-resources/CLAUDE.md.template",
-      "sha256": "5d9109c0232da2349e7c59312cbbd616997a46582bb558f6a9088c91c5a077f7",
+      "sha256": "28eccfe375a7ac24610c560aa4bcbd34c6a09e007440da532c04a250a4d1211d",
       "pinned": true,
       "edits": [
-        "POC 51bd6f3 carried over and changed on purpose: an item whose media is missing never borrows another item's picture or a stock image; unlike the POC (leave it empty), the view renders an unmistakable labelled placeholder (data-placeholder=\"media\", no <img>) so an editor sees what still has to be supplied."
+        "POC 51bd6f3 carried over and changed on purpose: an item whose media is missing never borrows another item's picture or a stock image; unlike the POC (leave it empty), the view renders an unmistakable labelled placeholder (data-placeholder=\"media\", no <img>) so an editor sees what still has to be supplied.",
+        "Layout table: the harness-owned BuildSummary project builders must leave alone"
       ]
     },
     "agent-resources/CLAUDE.pitfalls.fallback.md": {

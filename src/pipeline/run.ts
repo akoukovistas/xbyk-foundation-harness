@@ -570,6 +570,20 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
   };
   const resultPath = await writeJsonFile(path.join(runDir, 'build-result.json'), result);
   const reportPath = await buildReport(resultPath, path.join(runDir, 'BUILD-REPORT.md'));
+  // The build summary admin app: after any real run that took a stage green. It never changes the run's outcome.
+  if (workspacePath && !dryRun && workspaceSide?.writeBuildSummary && result.stages.some((stage) => stage.outcome === 'green')) {
+    try {
+      const summary = await workspaceSide.writeBuildSummary({
+        workspacePath, runDir, result: result as unknown as Record<string, unknown>,
+        scope: { primaryLanguage, languages, secondChannel: scope.secondChannel ?? null, adminLanguage: adminLanguage ?? null },
+        logDirectory: path.join(runDir, 'build-summary'), log: (line) => log.info(line),
+      });
+      if (summary.installed) log.info(`Build summary: in the admin under Development > Build summary${summary.commit ? ` (commit ${summary.commit.slice(0, 7)})` : ''}.`);
+      else log.warn(`Build summary not added: ${summary.skipped}`);
+    } catch (error) {
+      log.warn(`Build summary not added: ${(error as Error).message}`);
+    }
+  }
   writeJournalEvent(runDir, 'run-end', { data: { outcome: finalOutcome, spentUsd, buildResult: resultPath } });
 
   log.info(`\nRun ${runId} finished: ${finalOutcome}`);
