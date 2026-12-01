@@ -34,3 +34,6 @@ playwright-report/
 Thumbs.db
 .DS_Store
 .claude/settings.local.json
+
+## Build summary client bundles, built once per Xperience version
+.cache/

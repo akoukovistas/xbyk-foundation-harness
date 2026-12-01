@@ -23,6 +23,7 @@
 | `{{PROJECT_NAME}}.Web/wwwroot/` | Served static files, including the Tailwind output `wwwroot/css/{{PROJECT_SLUG}}.css` |
 | `{{PROJECT_NAME}}.Web/Components/` | Page Builder page templates, sections and widgets (view components + views) |
 | `{{PROJECT_NAME}}.Web/Models/` | Generated model classes - never hand-edited |
+| `{{PROJECT_NAME}}.BuildSummary/` | The harness's build summary admin app, added after a build. Harness-owned: never edit it, and don't count its content types or pages as yours |
 | `{{PROJECT_NAME}}.Web/App_Data/CIRepository/` | Serialized content. The next stage starts from this, so it must be committed |
 | `{{PROJECT_NAME}}.Web/App_Data/UploadedAssets/` | Server-local folder the Management API uploads assets from |
 | `build_resources/` | **Read-only stage inputs**: the content model, the static design, the page copy. You may read them; you may never write them |

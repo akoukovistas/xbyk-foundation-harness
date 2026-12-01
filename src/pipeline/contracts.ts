@@ -171,5 +171,21 @@ export type UpdateXperienceVersion = (options: {
   log?: (line: string) => void;
 }) => Promise<{ updated: boolean; from: string; to: string; commit?: string }>;
 
+// -------------------------------------------------------------- build summary ---
+
+/**
+ * Implemented by src/workspace/build-summary.ts as `writeBuildSummary`: the build summary admin app in the workspace,
+ * refreshed from the run's result, stage specs and report, and committed. Never throws for the build's sake: when it
+ * can't be added, `skipped` says why and the workspace is as it was.
+ */
+export type WriteBuildSummary = (options: {
+  workspacePath: string;
+  runDir: string;
+  result: Record<string, unknown>;
+  scope: { primaryLanguage: string; languages: string[]; secondChannel: string | null; adminLanguage: string | null };
+  logDirectory: string;
+  log?: (line: string) => void;
+}) => Promise<{ installed: boolean; projectPath: string; commit: string | null; skipped?: string }>;
+
 /** Implemented by src/workspace/build-resources.ts: link <workspace>/build_resources to a stage's inputs (POC Set-WorkspaceBuildResource). */
 export type LinkBuildResources = (options: { workspacePath: string; buildResourcesPath: string; projectPath?: string }) => Promise<boolean>;

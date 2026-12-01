@@ -24,6 +24,9 @@ Then `kfb build` runs on its own for hours:
 3. It verifies each stage with deterministic gates and independent judges.
 4. It runs up to two fix passes.
 5. It commits and tags every green stage (`stage-NN-green`).
+6. It adds a **Build summary** app to the project's admin (Development > Build summary): the run's stages, checks and
+   cost, the pages brought over from the source, and links to every page, content type, template, widget, reusable item
+   and form it built. Delete the `<Project>.BuildSummary` project to remove it.
 
 Inputs come in two ways:
 

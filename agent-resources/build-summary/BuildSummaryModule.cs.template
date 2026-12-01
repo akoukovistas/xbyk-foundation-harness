@@ -1,0 +1,25 @@
+using CMS;
+
+using Kentico.Xperience.Admin.Base;
+
+using {{PROJECT_NAME}}.BuildSummary;
+
+[assembly: AssemblyDiscoverable]
+[assembly: RegisterModule(typeof(BuildSummaryModule))]
+
+namespace {{PROJECT_NAME}}.BuildSummary;
+
+/// <summary>Registers the build summary's client module (Client/dist) with the administration.</summary>
+internal class BuildSummaryModule : AdminModule
+{
+    public BuildSummaryModule()
+        : base("{{PROJECT_NAME}}.BuildSummary")
+    {
+    }
+
+    protected override void OnInit()
+    {
+        base.OnInit();
+        RegisterClientModule("kfb", "build-summary");
+    }
+}

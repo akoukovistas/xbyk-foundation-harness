@@ -1,0 +1,194 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Threading.Tasks;
+
+using CMS.DataEngine;
+
+namespace {{PROJECT_NAME}}.BuildSummary;
+
+/// <summary>
+/// What the site holds now, read when the page opens, so the links follow the live IDs (they differ between
+/// environments restored from CI). Read-only queries over the content tables; page templates, sections and widgets come
+/// from their registration attributes. The admin URL formats were taken from Xperience 31.11; the harness checks them.
+/// </summary>
+public class BuildSummaryInventory
+{
+    public List<ContentTypeEntry> ContentTypes { get; set; } = new();
+    public List<PageEntry> Pages { get; set; } = new();
+    public List<ItemEntry> ContentItems { get; set; } = new();
+    public List<ItemEntry> Forms { get; set; } = new();
+    public List<ComponentEntry> PageTemplates { get; set; } = new();
+    public List<ComponentEntry> Sections { get; set; } = new();
+    public List<ComponentEntry> Widgets { get; set; } = new();
+    public string? Error { get; set; }
+
+    public record ContentTypeEntry(string Name, string DisplayName, string Kind, int Items, string Url);
+    public record PageEntry(string Name, string Path, string Language, string ContentType, string? Template, string Url);
+    public record ItemEntry(string Name, string Kind, string Url);
+    public record ComponentEntry(string Identifier, string Name, int Pages);
+
+    public static Task<BuildSummaryInventory> Load(string prefix) => Task.Run(() =>
+    {
+        var inventory = new BuildSummaryInventory();
+        try
+        {
+            inventory.LoadContent(prefix);
+        }
+        catch (Exception error)
+        {
+            // The summary still shows the run; the inventory says why it is missing.
+            inventory.Error = error.Message;
+        }
+        return inventory;
+    });
+
+    private static DataRowCollection Query(string sql, QueryDataParameters? parameters = null) =>
+        ConnectionHelper.ExecuteQuery(sql, parameters ?? new QueryDataParameters(), QueryTypeEnum.SQLQuery).Tables[0].Rows;
+
+    private static QueryDataParameters Prefix(string prefix) => new() { { "@prefix", prefix + ".%" } };
+
+    private void LoadContent(string prefix)
+    {
+        foreach (DataRow row in Query(@"
+            SELECT c.ClassID, c.ClassName, c.ClassDisplayName, c.ClassContentTypeType,
+                   (SELECT COUNT(*) FROM CMS_ContentItem i WHERE i.ContentItemContentTypeID = c.ClassID) AS Items
+            FROM CMS_Class c WHERE c.ClassType = 'Content' AND c.ClassName LIKE @prefix
+            ORDER BY c.ClassContentTypeType, c.ClassDisplayName", Prefix(prefix)))
+        {
+            ContentTypes.Add(new ContentTypeEntry((string)row["ClassName"], (string)row["ClassDisplayName"],
+                row["ClassContentTypeType"] as string ?? "", Convert.ToInt32(row["Items"]),
+                $"/admin/content-types/list/{row["ClassID"]}/fields"));
+        }
+
+        var templateUse = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var sectionUse = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var widgetUse = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (DataRow row in Query(@"
+            SELECT w.WebPageItemID, w.WebPageItemTreePath, wc.WebsiteChannelChannelID, l.ContentLanguageName, c.ClassDisplayName,
+                   m.ContentItemLanguageMetadataDisplayName AS DisplayName, u.WebPageUrlPath,
+                   d.ContentItemCommonDataVisualBuilderTemplateConfiguration AS Template,
+                   d.ContentItemCommonDataVisualBuilderWidgets AS Widgets
+            FROM CMS_WebPageItem w
+            JOIN CMS_WebsiteChannel wc ON wc.WebsiteChannelID = w.WebPageItemWebsiteChannelID
+            JOIN CMS_ContentItem i ON i.ContentItemID = w.WebPageItemContentItemID
+            JOIN CMS_Class c ON c.ClassID = i.ContentItemContentTypeID
+            JOIN CMS_ContentItemCommonData d ON d.ContentItemCommonDataContentItemID = i.ContentItemID AND d.ContentItemCommonDataIsLatest = 1
+            JOIN CMS_ContentLanguage l ON l.ContentLanguageID = d.ContentItemCommonDataContentLanguageID
+            LEFT JOIN CMS_ContentItemLanguageMetadata m ON m.ContentItemLanguageMetadataContentItemID = i.ContentItemID
+                AND m.ContentItemLanguageMetadataContentLanguageID = l.ContentLanguageID
+            OUTER APPLY (SELECT TOP 1 p.WebPageUrlPath FROM CMS_WebPageUrlPath p
+                WHERE p.WebPageUrlPathWebPageItemID = w.WebPageItemID AND p.WebPageUrlPathContentLanguageID = l.ContentLanguageID
+                    AND p.WebPageUrlPathIsLatest = 1
+                ORDER BY p.WebPageUrlPathType DESC) u
+            ORDER BY w.WebPageItemTreePath, l.ContentLanguageName"))
+        {
+            string? template = TemplateIdentifier(row["Template"] as string);
+            if (template is not null) Count(templateUse, template);
+            CountBuilderComponents(row["Widgets"] as string, sectionUse, widgetUse);
+            string language = (string)row["ContentLanguageName"];
+            Pages.Add(new PageEntry(row["DisplayName"] as string ?? (string)row["WebPageItemTreePath"],
+                "/" + (row["WebPageUrlPath"] as string ?? ""), language, (string)row["ClassDisplayName"], template,
+                $"/admin/webpages-{row["WebsiteChannelChannelID"]}/{language}_{row["WebPageItemID"]}/content"));
+        }
+
+        foreach (DataRow row in Query(@"
+            SELECT i.ContentItemID, i.ContentItemWorkspaceID, c.ClassDisplayName, l.ContentLanguageName,
+                   COALESCE(m.ContentItemLanguageMetadataDisplayName, i.ContentItemName) AS DisplayName
+            FROM CMS_ContentItem i
+            JOIN CMS_Class c ON c.ClassID = i.ContentItemContentTypeID
+            JOIN CMS_ContentItemLanguageMetadata m ON m.ContentItemLanguageMetadataContentItemID = i.ContentItemID
+            JOIN CMS_ContentLanguage l ON l.ContentLanguageID = m.ContentItemLanguageMetadataContentLanguageID
+            WHERE i.ContentItemIsReusable = 1 AND c.ClassName LIKE @prefix
+            ORDER BY c.ClassDisplayName, DisplayName", Prefix(prefix)))
+        {
+            ContentItems.Add(new ItemEntry((string)row["DisplayName"], (string)row["ClassDisplayName"],
+                $"/admin/content-hub/{row["ContentItemWorkspaceID"]}/{row["ContentLanguageName"]}/all/list/{row["ContentItemID"]}/content"));
+        }
+
+        foreach (DataRow row in Query("SELECT FormID, FormDisplayName, FormWorkspaceID FROM CMS_Form ORDER BY FormDisplayName"))
+        {
+            Forms.Add(new ItemEntry((string)row["FormDisplayName"], "Form",
+                $"/admin/forms/{row["FormWorkspaceID"]}/list/{row["FormID"]}/builder"));
+        }
+
+        PageTemplates = Registered("RegisterPageTemplateAttribute", templateUse);
+        Sections = Registered("RegisterSectionAttribute", sectionUse);
+        Widgets = Registered("RegisterWidgetAttribute", widgetUse);
+    }
+
+    private static void Count(Dictionary<string, int> counts, string identifier) =>
+        counts[identifier] = counts.TryGetValue(identifier, out int n) ? n + 1 : 1;
+
+    private static string? TemplateIdentifier(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("identifier", out var id)
+            ? id.GetString() : null;
+    }
+
+    /// <summary>Counts each section and widget type once per page that uses it.</summary>
+    private static void CountBuilderComponents(string? json, Dictionary<string, int> sections, Dictionary<string, int> widgets)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return;
+        var pageSections = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var pageWidgets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using var document = JsonDocument.Parse(json);
+        Walk(document.RootElement, null, pageSections, pageWidgets);
+        foreach (string id in pageSections) Count(sections, id);
+        foreach (string id in pageWidgets) Count(widgets, id);
+    }
+
+    private static void Walk(JsonElement element, string? arrayName, HashSet<string> sections, HashSet<string> widgets)
+    {
+        if (element.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var child in element.EnumerateArray()) Walk(child, arrayName, sections, widgets);
+            return;
+        }
+        if (element.ValueKind != JsonValueKind.Object) return;
+        if (element.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.String)
+        {
+            if (string.Equals(arrayName, "sections", StringComparison.OrdinalIgnoreCase)) sections.Add(type.GetString()!);
+            else if (string.Equals(arrayName, "widgets", StringComparison.OrdinalIgnoreCase)) widgets.Add(type.GetString()!);
+        }
+        foreach (var property in element.EnumerateObject())
+        {
+            if (property.Value.ValueKind is JsonValueKind.Array or JsonValueKind.Object)
+            {
+                Walk(property.Value, property.Name, sections, widgets);
+            }
+        }
+    }
+
+    /// <summary>Components registered with an assembly attribute of this name, with how many pages use each.</summary>
+    private static List<ComponentEntry> Registered(string attributeName, Dictionary<string, int> use)
+    {
+        var entries = new Dictionary<string, ComponentEntry>(StringComparer.OrdinalIgnoreCase);
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (assembly.IsDynamic) continue;
+            IEnumerable<Attribute> attributes;
+            try
+            {
+                attributes = assembly.GetCustomAttributes();
+            }
+            catch
+            {
+                continue;
+            }
+            foreach (var attribute in attributes.Where((a) => a.GetType().Name == attributeName))
+            {
+                string? identifier = attribute.GetType().GetProperty("Identifier")?.GetValue(attribute) as string;
+                if (identifier is null || identifier.StartsWith("Kentico.", StringComparison.Ordinal)) continue;
+                string name = attribute.GetType().GetProperty("Name")?.GetValue(attribute) as string ?? identifier;
+                entries[identifier] = new ComponentEntry(identifier, name, use.TryGetValue(identifier, out int n) ? n : 0);
+            }
+        }
+        return entries.Values.OrderBy((e) => e.Name).ToList();
+    }
+}
