@@ -329,6 +329,49 @@ const checks = [
     },
   },
   {
+    id: 'languageFlags',
+    requirement: 'Every content language has a flag icon',
+    async run(ctx) {
+      // Without a flag the admin's language dropdowns show the first two letters of the name, which reads as a
+      // broken image. Cosmetic, so minor unless the spec says otherwise.
+      const repo = await repository(ctx);
+      const missing = repo.languages.filter((language) => !String(language.flagIcon ?? '').trim()).map((language) => language.culture ?? language.name);
+      if (missing.length === 0) return [];
+      return [
+        report(ctx, 'languageFlags', 'Every content language has a flag icon', `No ContentLanguageFlagIconName on: ${missing.join(', ')}. Set it (e.g. xp-flag-united-kingdom) through the Management API's language update.`,
+          { severity: severityFor(ctx.spec, GATE, 'languageFlags', 'minor') }),
+      ];
+    },
+  },
+  {
+    id: 'homePageType',
+    requirement: 'The home page has a page content type of its own, with the xp-home icon',
+    async run(ctx) {
+      // A home page type of its own gets its own tree icon, can carry its own workflow and its own set of templates.
+      const repo = await repository(ctx);
+      const typeOf = new Map(repo.contentItems().map((item) => [item.codeName, item.contentType]));
+      const problems = [];
+      for (const channel of ctx.spec.channels ?? []) {
+        const scope = scopeOf(repo, channel.codeName);
+        const home = homePageItemOf(repo, scope, channel.codeName);
+        if (!home) continue;
+        const items = repo.pageItems(scope);
+        const homeItem = items.find((item) => item.name === home);
+        const homeType = typeOf.get(homeItem?.contentItem) ?? null;
+        if (!homeType) continue;
+        const sharing = items.filter((item) => item !== homeItem && typeOf.get(item.contentItem) === homeType).map((item) => item.treePath);
+        if (sharing.length > 0) problems.push(`${channel.codeName}: the home page's type ${homeType} is also used by ${sharing.slice(0, 5).join(', ')}${sharing.length > 5 ? ', ...' : ''}`);
+        const icon = repo.contentTypes.find((type) => type.codeName === homeType)?.icon ?? '';
+        if (icon !== 'xp-home') problems.push(`${channel.codeName}: ${homeType} has icon '${icon || '(none)'}', not xp-home`);
+      }
+      if (problems.length === 0) return [];
+      return [
+        report(ctx, 'homePageType', 'The home page has a page content type of its own, with the xp-home icon', shorten(problems),
+          { severity: severityFor(ctx.spec, GATE, 'homePageType', 'minor') }),
+      ];
+    },
+  },
+  {
     id: 'templates',
     requirement: 'Every routable page has a page template, and every widget and section it uses is declared',
     async run(ctx) {

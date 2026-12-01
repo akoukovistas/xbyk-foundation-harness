@@ -48,7 +48,8 @@ already exists and this stage adds an axis to it. You are one of several session
 Plumbing, before any translation exists. The per-language packages start when you finish.
 
 1. **Content languages.** Create every language in {{LANGUAGES}} with its exact culture, mark exactly
-   one as default, and give every non-primary language its fallback. Add each language the channel
+   one as default, give every non-primary language its fallback, and give every language its flag icon
+   (`xp-flag-<country>`, e.g. `xp-flag-germany` for de-DE). Add each language the channel
    serves to the channel.
 2. **URL shape.** The channel's primary language carries no path prefix; every other language is served
    under its language code. Decide nothing here that `{{spec:localization.slugPolicy}}` already decides.

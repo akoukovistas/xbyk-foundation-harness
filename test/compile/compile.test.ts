@@ -101,7 +101,7 @@ test('golden: a decomposed demo brief compiles in a dry run into stage folders t
   for (const stageId of ['02-brochure_site', '05-integrations']) assert.deepEqual(tokenBar(await stageSpec(brief, stageId)).map((a) => a.severity), ['blocker']);
   assert.deepEqual(tokenBar(await stageSpec(brief, '06-admin_localization')), []);
 
-  assert.match(formatStagePlan(result), /02-brochure_site\s+build\s+3 route\(s\), 2 design file\(s\), 12 acceptance check\(s\); 9 check\(s\) passed/);
+  assert.match(formatStagePlan(result), /02-brochure_site\s+build\s+3 route\(s\), 2 design file\(s\), 14 acceptance check\(s\); 9 check\(s\) passed/);
   assert.match(formatStagePlan(result), /03-localization\s+skip\s+no additional language/);
 });
 
@@ -114,6 +114,8 @@ test('POC comparison: the same brief through the POC ingest at 2e335ae differs o
   //   3. stages 03-06 keep stage 02's page types and titles (the POC re-read its pre-P4 route skeleton there, so its
   //      later stages named page types stage 02 never created and went back to titles stage 02 had replaced:
   //      internal POC issue #15, src/compile/carry-routes.ts).
+  //   4. the home page has a page type of its own, Northwind.HomePage, in every stage, and stage 02 carries two minor
+  //      ci-xml acceptance items for it and for language flags (src/compile/home-type.ts).
   const brief = await makeDemoBrief(t);
   await compileBrief(brief, { dryRun: true, responsesDir: DEMO_SAMPLES });
   const stage02 = await readJsonFile<StageSpec>(path.join(POC_DEMO_GOLDEN, '02-brochure_site.stage-spec.json'));
@@ -124,13 +126,24 @@ test('POC comparison: the same brief through the POC ingest at 2e335ae differs o
       const added = node.acceptance.pop()!;
       assert.equal(added.check, 'token-bar', stageId);
     }
+    if (stageId === '02-brochure_site') {
+      const admin = node.acceptance.filter((a) => a.gate === 'ci-xml' && ['homePageType', 'languageFlags'].includes(String(a.check)));
+      assert.deepEqual(admin.map((a) => [a.check, a.severity]), [['homePageType', 'minor'], ['languageFlags', 'minor']]);
+      node.acceptance = node.acceptance.filter((a) => !admin.includes(a));
+    }
     poc.routes[0].variants['en-US'].slug = '';
     poc.routes[1].parentRouteKey = 'home';
     poc.routes[2].parentRouteKey = 'home';
-    if (stageId !== '02-brochure_site') {
+    if (stageId === '02-brochure_site') {
+      const page = poc.contentTypes!.find((type) => type.codeName === 'Northwind.Page') as { expectedItemCount?: number };
+      page.expectedItemCount = 2;
+      poc.contentTypes!.push({ codeName: 'Northwind.HomePage', displayName: 'Home page', kind: 'page', archetype: 'home', expectedItemCount: 1, pageBuilder: true } as never);
+      poc.expected!.contentTypeCodeNames!.push('Northwind.HomePage');
+    } else {
       for (const route of poc.routes) route.pageType = 'Northwind.Page';
       poc.routes.forEach((route, index) => { route.variants['en-US'].title = stage02.routes[index].variants['en-US'].title; });
     }
+    poc.routes[0].pageType = 'Northwind.HomePage';
     assert.deepEqual(node, poc, stageId);
   }
 });

@@ -42,6 +42,7 @@ import { addAssetPublishItem, addManagementApiReference } from './csproj.ts';
 import { restErrorText, restRequest, HttpStatusError } from './http.ts';
 import { saveWorkspaceInfo } from './info.ts';
 import { scanStagedDiff } from './git.ts';
+import { flagIconFor } from './language-flags.ts';
 import { newWorkspaceSecret, saveWorkspaceSecret } from './secrets.ts';
 import { siteHealthUrl, startSite, stopSite, hasSiteRecord } from './site.ts';
 import { securityPinsFor } from './xperience.ts';
@@ -599,6 +600,7 @@ async function setUpWebsiteChannel(context: StepContext, options: ChannelOptions
       if (!language) language = languages.find((item) => psTruthy(getPropertyValue(item, 'isDefault')));
       if (!language) throw new Error('the instance reports no languages, so no primary language can be assigned');
       const cultureFormat = text(getPropertyValue(language, 'cultureFormat'));
+      await setLanguageFlag(context, apiBase, headers, language);
       if (!psEquals(cultureFormat, options.primaryLanguage)) {
         addDowngrade(context, `primary language ${options.primaryLanguage}`, `the instance only has ${cultureFormat}`,
           `The channel was created with ${cultureFormat}; stage 02 must add ${options.primaryLanguage} and repoint the channel.`);
@@ -661,6 +663,31 @@ async function setUpWebsiteChannel(context: StepContext, options: ChannelOptions
     }
   }
   return capability;
+}
+
+/**
+ * Gives a content language its flag icon when it has none: without one the admin's language
+ * dropdowns show two letters where a flag belongs. Best effort: a failure is a downgrade the builder prompts repair.
+ */
+async function setLanguageFlag(context: StepContext, apiBase: string, headers: Record<string, string>, language: unknown): Promise<void> {
+  const culture = text(getPropertyValue(language, 'cultureFormat'));
+  const flag = flagIconFor(culture);
+  if (!flag || psTruthy(getPropertyValue(language, 'flagIconName'))) return;
+  const id = text(getPropertyValue(language, 'id'));
+  try {
+    await restRequest(`${apiBase}/v1/languages/${id}`, {
+      method: 'PATCH',
+      headers: { ...headers, 'Content-Type': 'application/merge-patch+json' },
+      body: toPsJson({ flagIconName: flag }),
+      timeoutMs: 30_000,
+    });
+    const after = await restRequest(`${apiBase}/v1/languages/${id}`, { headers, timeoutMs: 30_000 });
+    if (!psEquals(text(getPropertyValue(after, 'flagIconName')), flag)) throw new Error('the language still reports no flag');
+    context.progress(`  Content language ${culture} flag set to ${flag}.`);
+  } catch (error) {
+    addDowngrade(context, `flag icon for ${culture}`, `PATCH /v1/languages/${id} failed: ${restErrorText(error)}`,
+      `Stage 02 must set the language's flag to ${flag}.`);
+  }
 }
 
 /**

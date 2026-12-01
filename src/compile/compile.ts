@@ -31,6 +31,7 @@ import { BRIEF_PATHS, briefPath, hashFile, isDirectory, isFile, listFilesRecursi
 import { CORE_ARCHETYPES } from '../brief/types.ts';
 import { generatedArchetypes, injectDesignAcceptance, type DesignSeverityChange } from './acceptance.ts';
 import { carryRouteNaming, type RouteProposal } from './carry-routes.ts';
+import { injectAdminAcceptance, ownHomePageType } from './home-type.ts';
 import { renderFragments } from './fragments.ts';
 import { evidenceNeedles } from '../brief/readiness/stage-checks.ts';
 import { MIGRATION_STAGE_ID, migrationScope, writeMigrationStage } from './migration.ts';
@@ -324,6 +325,17 @@ async function assemble(ctx: Context, stage: string, response: string | undefine
   if (previous) await carryPreviousRouteNaming(ctx, stage, previous, response);
 }
 
+/** home-type.ts: stage 02's home route gets a page type of its own; later stages carry it forward. */
+async function giveHomeItsOwnType(ctx: Context): Promise<void> {
+  const specPath = path.join(ctx.shim.runDir, 'stages', POC_STAGE_IDS['02'], 'stage-spec.json');
+  if (!isFile(specPath)) return;
+  const spec = await readJson<StageSpec>(specPath);
+  const changed = ownHomePageType(spec);
+  if (changed.length === 0) return;
+  await writeJson(specPath, sortKeys(spec));
+  ctx.log(`    stage 02: ${changed.join('; ')}`);
+}
+
 /** carry-routes.ts: the assembled stage keeps the previous stage's page types, templates and titles (POC #15). */
 async function carryPreviousRouteNaming(ctx: Context, stage: string, previous: string, response: string | undefined): Promise<void> {
   const stagesDir = path.join(ctx.shim.runDir, 'stages');
@@ -526,6 +538,7 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
 
     log('  assemble-02');
     await assemble(ctx, '02', p4.response);
+    await giveHomeItsOwnType(ctx);
     let previous = '02';
     for (const stage of ['03', '04', '05', '06']) {
       await deltaPhase(ctx, stage, previous);
@@ -551,6 +564,10 @@ export async function compileDecomposed(brief: LoadedBrief, briefHash: string, o
         changed = true;
       }
       if (repairDesignFiles(spec, path.join(runDir, 'stages', stageId, 'build_resources', 'html_design'), brief, stageId, ctx.warnings)) changed = true;
+      if (spec.enabled !== false && stageId === POC_STAGE_IDS['02']) {
+        const added = injectAdminAcceptance(spec);
+        if (added.length > 0) changed = true;
+      }
       if (spec.enabled !== false && designStages.has(stageId)) {
         designSeverities.push(...injectDesignAcceptance(spec, generated, ctx.warnings));
         changed = true;
