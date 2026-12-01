@@ -196,22 +196,61 @@ const rel = (from: string, to: string) => path.relative(from, to).split(path.sep
 /** An import's notes go into the modeler's prompt whole up to this many characters; the rest stays in the file. */
 const NOTES_LIMIT = 40_000;
 
-/** discovery/pages/<pageId>/content.md for every page of the shim's SITE-MAP that has copy (PAGE_EXEMPLARS). */
-async function writePageEvidence(ctx: Context): Promise<number> {
-  const siteMap = await readJson<{ pages: { pageId: string; locale: string; routeKeyCandidate: string }[] }>(path.join(ctx.runDir, 'discovery', 'SITE-MAP.json'));
+/**
+ * How the pinned renderer picks PAGE_EXEMPLARS (compile/poc/scripts/render-prompt.mjs readExemplars): the first selected
+ * page of each family, at most ten, each cut at 6000 characters. Mirrored here so what it leaves out can be passed on.
+ */
+export const EXEMPLAR_PAGES = 10;
+export const EXEMPLAR_CHARS = 6000;
+/** The copy the exemplars leave out goes into the model evidence whole, up to this many characters in all. */
+export const PAGE_COPY_LIMIT = 150_000;
+
+interface SiteMapPage { pageId: string; locale: string; routeKeyCandidate: string; path?: string; family?: string; selected?: boolean }
+/** One page's copy; ile is its name in the compiled content_source. */
+export interface PageCopy { pageId: string; path: string; file: string; characters: number; text: string }
+
+/** The pages readExemplars shows, in its order. */
+export function exemplarPages<T extends { family?: string; selected?: boolean }>(pages: T[]): T[] {
+  const families = new Map<string | undefined, T>();
+  for (const page of pages.filter((entry) => entry.selected)) if (!families.has(page.family)) families.set(page.family, page);
+  return [...families.values()].slice(0, EXEMPLAR_PAGES);
+}
+
+/**
+ * discovery/pages/<pageId>/content.md for every page of the shim's SITE-MAP that has copy (PAGE_EXEMPLARS). The
+ * renderer shows one page per family, cut at 6000 characters, so a modeler and a verifier that saw only that once
+ * concluded an FAQ and the end of the articles were never captured. Now an exemplar longer than the cut says so in its
+ * first line, the first exemplar lists the pages whose copy is in the brief but not shown, and `omitted` returns that
+ * copy for the model evidence (writeSourceModelEvidence).
+ */
+async function writePageEvidence(ctx: Context): Promise<{ written: number; omitted: PageCopy[] }> {
+  const siteMap = await readJson<{ pages: SiteMapPage[] }>(path.join(ctx.runDir, 'discovery', 'SITE-MAP.json'));
   const contentDir = path.join(ctx.runDir, 'out', 'build_resources', 'content_source');
-  let written = 0;
+  const copies = new Map<string, PageCopy>();
   for (const page of siteMap.pages) {
     const name = ctx.shim.contentFiles.get(`${page.routeKeyCandidate}\u0000${page.locale}`);
     if (!name) continue;
     const file = path.join(contentDir, ...name.split('/'));
     if (!isFile(file)) continue;
-    const target = path.join(ctx.runDir, 'discovery', 'pages', page.pageId, 'content.md');
-    await mkdir(path.dirname(target), { recursive: true });
-    await cp(file, target);
-    written++;
+    const text = await readFile(file, 'utf8');
+    copies.set(page.pageId, { pageId: page.pageId, path: page.path ?? page.routeKeyCandidate, file: name, characters: text.length, text });
   }
-  return written;
+  const shown = exemplarPages(siteMap.pages).filter((page) => copies.has(page.pageId));
+  const omitted = [...copies.values()].filter((copy) => {
+    const exemplar = shown.some((page) => page.pageId === copy.pageId);
+    return !exemplar || copy.characters > EXEMPLAR_CHARS;
+  });
+  for (const copy of copies.values()) {
+    const notes: string[] = [];
+    if (copy.characters > EXEMPLAR_CHARS) notes.push(`> Copy note: this page's copy is ${copy.characters} characters and complete in the brief; only its first ${EXEMPLAR_CHARS} are shown here.`);
+    if (copy.pageId === shown[0]?.pageId && omitted.length > 0) {
+      notes.push(`> Copy note: one page per family is shown here. Every captured page has its full copy in the brief; not shown in full here: ${omitted.map((o) => `${o.path} (${o.characters} characters)`).join(', ')}. Do not treat their copy as missing.`);
+    }
+    const target = path.join(ctx.runDir, 'discovery', 'pages', copy.pageId, 'content.md');
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, notes.length > 0 ? `${notes.join('\n>\n')}\n\n${copy.text}` : copy.text, 'utf8');
+  }
+  return { written: copies.size, omitted };
 }
 
 /**
@@ -220,7 +259,7 @@ async function writePageEvidence(ctx: Context): Promise<number> {
  * model documents (content-model/docs/*.md and .md refs), the notes a staged import kept (sources/<id>/PROVENANCE.md)
  * and the menus. Not written when the brief carries none of these.
  */
-async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
+async function writeSourceModelEvidence(ctx: Context, omitted: PageCopy[] = []): Promise<string[]> {
   const dir = ctx.brief.dir;
   const drafts: { file: string; source: string; reason: string; data: unknown }[] = [];
   const documents = new Map<string, string>();
@@ -256,7 +295,8 @@ async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
     notes.set(ref, text.length > NOTES_LIMIT ? `${text.slice(0, NOTES_LIMIT)}\n\n[... cut at ${NOTES_LIMIT} characters; the rest is in ${ref}]` : text);
   }
   const menus = (ctx.brief.navigation?.menus ?? []).map(({ _prov, ...menu }) => menu);
-  if (drafts.length === 0 && documents.size === 0 && notes.size === 0 && menus.length === 0) return [];
+  const pageCopy = pageCopyEvidence(omitted);
+  if (drafts.length === 0 && documents.size === 0 && notes.size === 0 && menus.length === 0 && pageCopy.length === 0) return [];
   await writeJson(path.join(ctx.runDir, 'ingest', 'SOURCE-MODEL.json'), {
     schemaVersion: 1,
     kind: 'foundation-brief-model-evidence',
@@ -265,8 +305,22 @@ async function writeSourceModelEvidence(ctx: Context): Promise<string[]> {
     documents: [...documents].map(([file, text]) => ({ file, text })),
     ...(notes.size > 0 ? { importNotes: [...notes].map(([file, text]) => ({ file, text })) } : {}),
     ...(menus.length > 0 ? { menus } : {}),
+    ...(pageCopy.length > 0 ? {
+      pageCopyNote: 'The full copy of the captured pages the representative page content above leaves out or cuts short. It is complete: model what it holds.',
+      pageCopy,
+    } : {}),
   });
-  return [...drafts.map((d) => d.file), ...documents.keys(), ...notes.keys(), ...(menus.length > 0 ? [BRIEF_PATHS.navigation] : [])];
+  return [...drafts.map((d) => d.file), ...documents.keys(), ...notes.keys(), ...(menus.length > 0 ? [BRIEF_PATHS.navigation] : []), ...(pageCopy.length > 0 ? [`${pageCopy.length} page(s) of copy the exemplars leave out`] : [])];
+}
+
+/** The omitted pages' copy, whole, up to PAGE_COPY_LIMIT characters in all; a page beyond it is listed without text. */
+export function pageCopyEvidence(omitted: PageCopy[], limit = PAGE_COPY_LIMIT): { path: string; characters: number; text?: string; note?: string }[] {
+  let left = limit;
+  return omitted.map((copy) => {
+    if (copy.characters > left) return { path: copy.path, characters: copy.characters, note: `left out: the page copy budget of ${limit} characters is spent` };
+    left -= copy.characters;
+    return { path: copy.path, characters: copy.characters, text: copy.text };
+  });
 }
 
 // -------------------------------------------------------------------------------------------- sessions ---
@@ -487,8 +541,8 @@ export async function runModel(dir: string, options: ModelOptions = {}): Promise
     await mkdir(ctx.responsesDir, { recursive: true });
     await mkdir(ctx.artifactsDir, { recursive: true });
     const exemplars = await writePageEvidence(ctx);
-    const evidence = await writeSourceModelEvidence(ctx);
-    log(`  evidence: ${exemplars} page(s) of copy${evidence.length > 0 ? `; model evidence ${evidence.join(', ')}` : ''}`);
+    const evidence = await writeSourceModelEvidence(ctx, exemplars.omitted);
+    log(`  evidence: ${exemplars.written} page(s) of copy${evidence.length > 0 ? `; model evidence ${evidence.join(', ')}` : ''}`);
 
     // ---- the loop ---------------------------------------------------------------------------------------------
     let pass = 0;

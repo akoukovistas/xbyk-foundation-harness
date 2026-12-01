@@ -234,6 +234,22 @@ test('the modeler sees a staged import\'s notes (PROVENANCE.md) and the menus', 
   assert.match(modeler1.prompt, /"menus": \[/);
 });
 
+test('copy the exemplars leave out or cut short reaches the modeler whole, and both sessions are told it exists', async (t) => {
+  const { brief } = await crawlBriefNeedingModel(t);
+  // A long page: the pinned renderer shows at most 6000 characters of an exemplar, and one page per family.
+  const pages = path.join(brief, 'content', 'pages');
+  const long = path.join(pages, 'about', 'en-US.md');
+  await writeFile(long, `${await readFile(long, 'utf8')}\n\n${'A long answer about the studio. '.repeat(250)}\n\nTAIL-MARKER-OF-THE-ABOUT-PAGE\n`, 'utf8');
+  const sessions = fakeSessions({ 'P2-modeler-01': () => ({}), 'P2-verifier-01': () => REVIEW_OK });
+  await runModel(brief, { runSession: sessions.runSession, maxVerifierPass: 1 }).catch(() => undefined);
+  const modeler1 = sessions.calls.find((c) => c.options.label === 'P2-modeler-01')!;
+  const verifier1 = sessions.calls.find((c) => c.options.label === 'P2-verifier-01');
+  assert.match(modeler1.prompt, /"pageCopy": \[/);
+  assert.match(modeler1.prompt, /TAIL-MARKER-OF-THE-ABOUT-PAGE/, 'the cut-off end of the page is in the model evidence');
+  assert.match(modeler1.prompt, /Do not treat their copy as missing/);
+  if (verifier1) assert.match(verifier1.prompt, /Do not treat their copy as missing/);
+});
+
 test('a family no type mentions fails the gate (exit 1) and readiness R-04 blocks on it', async (t) => {
   const { brief, draft } = await crawlBriefNeedingModel(t);
   const siteMap = async () => readJsonFile(path.join(brief, MODEL_RUN_DIR, 'discovery', 'SITE-MAP.json'));
