@@ -42,9 +42,14 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
   const stages = psArray(get(result, 'stages', []));
   const workspacePath = text(result, 'workspacePath');
   const green = stages.filter((s) => get(s, 'outcome') === 'green');
+  const attempted = stages.filter((s) => get(s, 'outcome') !== 'skipped');
+  const earlier = stages.filter((s) => psTruthy(get(s, 'earlier', false)));
   const totalSeconds = stages.reduce<number>((sum, s) => sum + Number(get(s, 'stageSeconds', 0)), 0);
   const downgrades = getJournalEvents(runPath, { event: 'downgrade' });
-  const interruptions = getJournalEvents(runPath, { event: 'interrupted' });
+  // Only this invocation's: an interruption an earlier invocation hit was dealt with when the run was resumed.
+  const journal = getJournalEvents(runPath);
+  const lastStart = journal.map((e) => e.event).lastIndexOf('run-start');
+  const interruptions = journal.slice(Math.max(0, lastStart)).filter((e) => e.event === 'interrupted');
   const lines: string[] = [];
   const add = (line = '') => lines.push(line);
 
@@ -63,10 +68,10 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
   add('| | |');
   add('| --- | --- |');
   add(`| Outcome | **${text(result, 'finalOutcome')}** |`);
-  add(`| Stages attempted / green | ${stages.length} / ${green.length} |`);
+  add(`| Stages attempted / green | ${attempted.length} / ${green.length}${earlier.length > 0 ? ` (${earlier.length} green before the last resume)` : ''} |`);
   add('| Human touches | 0 (the run is hands-off by construction; anything a human did is a downgrade below) |');
   add(`| Wall clock | ${psString(roundHalfEven(totalSeconds / 60, 1))} min across the stages |`);
-  add(`| Cost | ${text(result, 'budget.spentUsd')} USD of a ${text(result, 'budget.capUsd')} USD cap |`);
+  add(`| Cost | ${text(result, 'budget.spentUsd')} USD of a ${text(result, 'budget.capUsd')} USD cap${earlier.length > 0 || lastStart > 0 ? ', across every invocation of the run' : ''} |`);
   add(`| Workspace | \`${workspacePath}\` |`);
   add(`| Evidence | \`${runPath}\` |`);
   add(`| Harness commit | ${text(result, 'harnessCommit')} |`);
@@ -93,7 +98,9 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
     const judges = psArray(get(stage, 'judges', [])).filter(Boolean);
     const judgeSummary = judges.length === 0 ? '-' : judges.map((j) => `${text(j, 'kind')}: ${text(j, 'verdict')} (${text(j, 'blockerCount')})`).join(', ');
     const minutes = roundHalfEven(Number(get(stage, 'stageSeconds', 0)) / 60, 1);
-    add(`| ${text(stage, 'id')} | ${text(stage, 'outcome')} | ${gateSummary} | ${judgeSummary} | ${text(stage, 'fixAttempts', 0)} `
+    const outcome = psTruthy(get(stage, 'earlier', false)) ? `${text(stage, 'outcome')} (before the last resume)`
+      : get(stage, 'outcome') === 'skipped' && get(stage, 'reason') ? `skipped: ${text(stage, 'reason')}` : text(stage, 'outcome');
+    add(`| ${text(stage, 'id')} | ${outcome} | ${gateSummary} | ${judgeSummary} | ${text(stage, 'fixAttempts', 0)} `
       + `| ${text(stage, 'costUsd', 0)} | ${psString(minutes)} | ${text(stage, 'commit', '-')} | \`${text(stage, 'evidencePath', '-')}\` |`);
   }
   add();
@@ -223,7 +230,8 @@ export async function buildReport(buildResultPath: string, outPath: string): Pro
   add();
   const humanItems: string[] = downgrades.map((d) => `${text(d, 'capability')}: ${text(d, 'consequence')}`);
   for (const stage of stages) {
-    if (get(stage, 'outcome') === 'green') continue;
+    // A skipped stage is a scope decision (no extra languages, no second channel), not something to review.
+    if (get(stage, 'outcome') === 'green' || get(stage, 'outcome') === 'skipped') continue;
     humanItems.push(`Stage ${text(stage, 'id')} is ${text(stage, 'outcome')}; read its evidence under \`${text(stage, 'evidencePath')}\`.`);
   }
   for (const interruption of interruptions) humanItems.push(`The run was interrupted: ${text(interruption, 'reason')}`);

@@ -5,9 +5,11 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { getJournalEvents } from '../core/journal.ts';
 import { getResumePoint } from '../core/resume.ts';
 import type { Condition, PlannedStage } from '../packs/types.ts';
 import type { PipelineContext } from './context.ts';
+import { earlierStageRecord } from './earlier.ts';
 import { roundHalfEven } from './numbers.ts';
 import { runStage, type StageRecord } from './stage.ts';
 
@@ -102,6 +104,7 @@ export async function runStagePipeline(ctx: PipelineContext, options: PipelineOp
     }
     if (options.resume && resumePoint.completedStageIds.includes(stageId) && !options.force && !options.reviseBriefPath) {
       ctx.log.info(`Skipping ${stageId} (already green in this run's journal).`);
+      records.push(earlierStageRecord(ctx.runDir, stageId, getJournalEvents(ctx.runDir)));
       previousTag = `stage-${stage.id}-green`;
       continue;
     }

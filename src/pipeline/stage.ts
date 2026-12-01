@@ -17,6 +17,7 @@ import { formatPageShard } from '../template/shards.ts';
 import { testPromptSymmetry } from '../template/symmetry.ts';
 import { newPromptValueMap, setPromptValue } from '../template/values.ts';
 import { runBuilder, type BuilderRecord } from './builder.ts';
+import { STAGE_RECORD_FILE } from './earlier.ts';
 import type { PipelineContext } from './context.ts';
 import type { GateResult } from './contracts.ts';
 import { copyGateLogToWorkspace, getBlockerFindings, getFixPrompt, getRevisionPrompt, hasStartedFix } from './fix.ts';
@@ -52,6 +53,8 @@ export interface StageRecord {
   tag?: string | null;
   evidencePath?: string;
   resultText?: string;
+  /** Taken green by an earlier invocation of this run; a resume skipped it. */
+  earlier?: boolean;
 }
 
 export interface StageRunOptions {
@@ -467,6 +470,7 @@ export async function runStage(ctx: PipelineContext, options: StageRunOptions): 
     evidencePath,
     resultText: getTruncatedText(workPackageRecords.map((r) => `[${psString(r.workPackageId)}] ${psString(r.resultText ?? '')}`).join('\n\n'), 2000),
   };
+  await writeJsonFile(path.join(evidencePath, STAGE_RECORD_FILE), stageRecord);
   writeJournalEvent(ctx.runDir, 'stage-end', {
     stageId,
     data: { outcome: stageOutcome, fixAttempts, costUsd: stageRecord.costUsd, commit, tag },

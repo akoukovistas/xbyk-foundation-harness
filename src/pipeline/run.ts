@@ -27,6 +27,7 @@ import { readWorkspaceInfo, saveWorkspaceInfo } from '../workspace/info.ts';
 import { resolveLatestXperienceVersion } from '../workspace/xperience.ts';
 import { readWorkspaceSecret } from '../workspace/secrets.ts';
 import { consoleLogger, loadWorkspaceSide, type Logger, type PipelineContext, type WorkspaceSide } from './context.ts';
+import { journalSpentUsd } from './earlier.ts';
 import { testEnvironment, type EnvironmentRecord, type Preflight } from './environment.ts';
 import { runStagePipeline, type PipelineResult } from './pipeline.ts';
 import type { StageRecord } from './stage.ts';
@@ -383,6 +384,7 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
     createdAt: typeof previous?.createdAt === 'string' ? previous.createdAt : roundTripTimestamp(startedAt),
     ...(resume ? { resumedAt: [...(Array.isArray(previous?.resumedAt) ? previous.resumedAt : []), roundTripTimestamp(startedAt)] } : {}),
   } satisfies RunRecord);
+  const spentBefore = resume ? journalSpentUsd(getJournalEvents(runDir)) : 0;
   writeJournalEvent(runDir, 'run-start', { data: { runId, projectName, dryRun, parameterSet } });
   if (options.heartbeat !== false) startHeartbeat(runDir, { label: runId });
 
@@ -503,7 +505,8 @@ export async function runBuild(options: BuildOptions): Promise<BuildOutcome> {
       workspaceSide,
       log,
       sleep: options.sleep ?? ((ms) => delay(ms)),
-      spent: { usd: 0 },
+      // A resume carries what earlier invocations spent, so the run cap and the result cover the whole run.
+      spent: { usd: spentBefore },
       claudeCommand: options.claudeCommand,
     };
     pipelineResult = await runStagePipeline(ctx, {
