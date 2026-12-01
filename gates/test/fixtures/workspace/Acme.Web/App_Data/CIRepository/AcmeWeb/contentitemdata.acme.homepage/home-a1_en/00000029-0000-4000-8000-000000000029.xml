@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<contentitemdata.acme.standardcontentpage>
+<contentitemdata.acme.homepage>
   <Lede>
     <![CDATA[Acme Ltd — engineered simply]]>
   </Lede>
@@ -13,4 +13,4 @@
     </Parent>
   </ContentItemDataCommonDataID>
   <ContentItemDataGUID>0000002a-0000-4000-8000-00000000002a</ContentItemDataGUID>
-</contentitemdata.acme.standardcontentpage>
+</contentitemdata.acme.homepage>

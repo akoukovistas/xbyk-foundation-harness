@@ -270,3 +270,31 @@ test('after a green stage, only near-duplicates that involve an added item are g
   assert.deepEqual(pairsTouching(pairs, undefined), pairs, 'without a green tag every pair is graded');
   assert.equal(addedSinceLastGreen(path.join(tmpdir(), 'no-such-workspace'), root), undefined);
 });
+
+test('a content language without a flag icon is a minor finding', async () => {
+  const dir = await workspace();
+  await edit(path.join(dir, 'Acme.Web', 'App_Data', 'CIRepository', '@global', 'cms.contentlanguage', 'cs.xml'), (text) =>
+    text.replace(/\s*<ContentLanguageFlagIconName>[^<]*<\/ContentLanguageFlagIconName>/, ''),
+  );
+  const { result, exitCode } = await run(dir, await spec(), ['--only', 'languageFlags']);
+  assert.equal(exitCode, 0);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].severity, 'minor');
+  assert.match(result.findings[0].evidence, /No ContentLanguageFlagIconName on: cs-CZ/);
+});
+
+test('a home page that shares its page type, or lacks the xp-home icon, is a minor finding', async () => {
+  const dir = await workspace();
+  const repo = path.join(dir, 'Acme.Web', 'App_Data', 'CIRepository');
+  await edit(path.join(repo, 'AcmeWeb', 'cms.contentitem', 'about-b2.xml'), (text) =>
+    text.replace('<CodeName>Acme.StandardContentPage</CodeName>', '<CodeName>Acme.HomePage</CodeName>'),
+  );
+  await edit(path.join(repo, '@global', 'cms.contenttype', 'acme.homepage.xml'), (text) =>
+    text.replace('<ClassIconClass>xp-home</ClassIconClass>', '<ClassIconClass>xp-doc</ClassIconClass>'),
+  );
+  const { result, exitCode } = await run(dir, await spec(), ['--only', 'homePageType']);
+  assert.equal(exitCode, 0);
+  assert.equal(result.findings[0].severity, 'minor');
+  assert.match(result.findings[0].evidence, /Acme\.HomePage is also used by \/Home\/About/);
+  assert.match(result.findings[0].evidence, /has icon 'xp-doc', not xp-home/);
+});

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cms.contenttype>
+  <ClassContentTypeType>Website</ClassContentTypeType>
+  <ClassDisplayName>Home page</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="Body" columnsize="800" columntype="longtext" enabled="true" guid="00000001-0000-4000-8000-000000000001" visible="true">
+        <properties>
+          <fieldcaption>Body</fieldcaption>
+        </properties>
+      </field>
+      <field column="Lede" columnsize="800" columntype="longtext" enabled="true" guid="00000002-0000-4000-8000-000000000002" visible="true">
+        <properties>
+          <fieldcaption>Lede</fieldcaption>
+        </properties>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>000000f1-0000-4000-8000-0000000000f1</ClassGUID>
+  <ClassIconClass>xp-home</ClassIconClass>
+  <ClassName>Acme.HomePage</ClassName>
+  <ClassTableName>Acme_HomePage</ClassTableName>
+  <ClassType>Content</ClassType>
+</cms.contenttype>

@@ -2,6 +2,7 @@
 <cms.contentlanguage>
   <ContentLanguageCultureFormat>en-US</ContentLanguageCultureFormat>
   <ContentLanguageDisplayName>English</ContentLanguageDisplayName>
+  <ContentLanguageFlagIconName>xp-flag-united-states</ContentLanguageFlagIconName>
   <ContentLanguageGUID>000003e9-0000-4000-8000-0000000003e9</ContentLanguageGUID>
   <ContentLanguageIsDefault>True</ContentLanguageIsDefault>
   <ContentLanguageName>en</ContentLanguageName>

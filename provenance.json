@@ -1118,12 +1118,13 @@
     "gates/ci-repo.mjs": {
       "source": "poc",
       "from": "verify/gates/ci-repo.mjs",
-      "sha256": "3e21423625886ff0f7fb887286128c2609a465edda304a54ffc2a6140fd39a26",
+      "sha256": "9160e664e094bea09b44f64172878a00fbbff5a8a705475f1080325a93a09499",
       "pinned": true,
       "edits": [
         "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
         "POC af8653b carried over (#7): expected.routesPerChannelLanguage is read as Channel:culture, the contract's key, falling back to a bare channel key; before, the per-language route count never ran on a compiled or revised spec.",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "ci-xml: languageFlags and homePageType checks (minor unless the spec says otherwise): demo feedback that the admin showed no language flag and a home page on a shared generic type"
       ]
     },
     "gates/codegen.mjs": {
@@ -1170,8 +1171,11 @@
     "gates/lib/ci-repo.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/ci-repo.mjs",
-      "sha256": "514397aa9050a3321b6f7f195c37ba102e1bca657084219bf0c52823998f7f6b",
-      "pinned": true
+      "sha256": "b5971a899b7ed32bb8a1021cadff65aca31764221cddceeeca123d46d357eb3d",
+      "pinned": true,
+      "edits": [
+        "ci-xml: languageFlags and homePageType checks (minor unless the spec says otherwise): demo feedback that the admin showed no language flag and a home page on a shared generic type"
+      ]
     },
     "gates/lib/color.mjs": {
       "source": "poc",
@@ -1327,12 +1331,13 @@
     "gates/test/ci-repo.test.mjs": {
       "source": "poc",
       "from": "verify/gates/test/ci-repo.test.mjs",
-      "sha256": "d92911b0b436913a993b7a040263c21222e83a5a204c53608750a48e27c1f2ab",
+      "sha256": "50297502a3105e59c82b9766759311594866bdf337d675283d805d0a3a6eae1f",
       "pinned": true,
       "edits": [
         "POC af8653b carried over: test for the Channel:culture route count key.",
         "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
-        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public",
+        "Tests for the languageFlags and homePageType checks"
       ]
     },
     "gates/test/codegen.test.mjs": {
@@ -1432,20 +1437,29 @@
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/cs.xml": {
       "source": "poc",
       "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/cs.xml",
-      "sha256": "d8119fe308f3576b1ad3c9079aef00fb4ba34135c302fd4bee97f6e3e3d28e70",
-      "pinned": true
+      "sha256": "7aaef9a9231502fc9857898524c6c4aab9c3ef66a144df31e60e458e3f0d4c2b",
+      "pinned": true,
+      "edits": [
+        "Fixture: a clean build has language flags and a home page type of its own"
+      ]
     },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/de.xml": {
       "source": "poc",
       "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/de.xml",
-      "sha256": "3b342edf3304f05318450766c0f42ca86374f7a75981e88e5235f8acf2cf2a5d",
-      "pinned": true
+      "sha256": "903c3204b8018a69551d104503b6cec4ea546801815e6f9287ea486d1c7c672d",
+      "pinned": true,
+      "edits": [
+        "Fixture: a clean build has language flags and a home page type of its own"
+      ]
     },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/en.xml": {
       "source": "poc",
       "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contentlanguage/en.xml",
-      "sha256": "cbb2c5757f91cb314c3cb1b02d06fea9c163c15eabfd8ee6dc06c735f06361c1",
-      "pinned": true
+      "sha256": "ea400b0ee545fd1f9818d97389da86bfa9080dfd7abcf66545f376b9aa38df0b",
+      "pinned": true,
+      "edits": [
+        "Fixture: a clean build has language flags and a home page type of its own"
+      ]
     },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.contenttype/acme.article.xml": {
       "source": "poc",
@@ -1504,8 +1518,11 @@
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/home-a1.xml": {
       "source": "poc",
       "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/home-a1.xml",
-      "sha256": "28faa742b5c1456a9484c67329370e3b64d60066ea8957262272be4410e50d07",
-      "pinned": true
+      "sha256": "65d465d88145ad0042fb56e03bcac493c1f6141da886c6ca88c47068750e355a",
+      "pinned": true,
+      "edits": [
+        "Fixture: a clean build has language flags and a home page type of its own"
+      ]
     },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/cms.contentitem/news-c3.xml": {
       "source": "poc",
@@ -1837,6 +1854,15 @@
       "sha256": "f55708d4bd63b30771773f90c49ece9fa71e4ca9454577590e0852cefc034775",
       "pinned": true
     },
+    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.homepage/home-a1_en/00000029-0000-4000-8000-000000000029.xml": {
+      "source": "poc",
+      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/home-a1_en/00000029-0000-4000-8000-000000000029.xml",
+      "sha256": "8eb1ff8da3e969fac5ec862667be13b5e6d0bdea4e19205674e7ea93a424c9dc",
+      "pinned": true,
+      "edits": [
+        "Fixture: the home page's data moved to its own type, Acme.HomePage"
+      ]
+    },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/about-b2_en/00000042-0000-4000-8000-000000000042.xml": {
       "source": "poc",
       "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/about-b2_en/00000042-0000-4000-8000-000000000042.xml",
@@ -1847,12 +1873,6 @@
       "source": "poc",
       "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/contact-e5_en/0000008d-0000-4000-8000-00000000008d.xml",
       "sha256": "07d03544b47dac52b7abb94e9a9fd6bb2fd480fc9efe9ac7cc2af4b8d0a41c04",
-      "pinned": true
-    },
-    "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/home-a1_en/00000029-0000-4000-8000-000000000029.xml": {
-      "source": "poc",
-      "from": "verify/gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/home-a1_en/00000029-0000-4000-8000-000000000029.xml",
-      "sha256": "c3207599fdce8ab94d5d09960f5aa756b4e925e73962e7e4d8a3b78cb7b967c7",
       "pinned": true
     },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/AcmeWeb/contentitemdata.acme.standardcontentpage/news-c3_en/0000005b-0000-4000-8000-00000000005b.xml": {
@@ -2136,8 +2156,11 @@
     "packs/kentico.brochure-site/package-model.md.tmpl": {
       "source": "poc",
       "from": "stages/02-brochure_site/package-model.md.tmpl",
-      "sha256": "4ca6175a912b4245fa5202c7e15e9b505d9cfd8c4b9ddf8b3b4b94251303273b",
-      "pinned": true
+      "sha256": "0ab7a651f0dd0acc5e7b90c13df97a98b0953d43030fadbb900669fdbd5f4220",
+      "pinned": true,
+      "edits": [
+        "Admin-polish step: the home page's own type with xp-home, content type icons, language flags (D-36)"
+      ]
     },
     "packs/kentico.brochure-site/requirements.md.tmpl": {
       "source": "poc",
@@ -2176,8 +2199,11 @@
     "packs/kentico.localization/package-plumbing.md.tmpl": {
       "source": "poc",
       "from": "stages/03-localization/package-plumbing.md.tmpl",
-      "sha256": "bce39b1b4a50cf28e959a857c280652f787a5d1aa58a01bc52045c1c689102ff",
-      "pinned": true
+      "sha256": "09db0ebb8253e134e51d4188c9c9c64ab9fd801ee1f93b988aafdcdf2284b466",
+      "pinned": true,
+      "edits": [
+        "Every content language gets its flag icon"
+      ]
     },
     "packs/kentico.localization/package-translate.md.tmpl": {
       "source": "poc",

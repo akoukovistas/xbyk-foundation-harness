@@ -7,6 +7,7 @@
     <GUID>000003e9-0000-4000-8000-0000000003e9</GUID>
     <ObjectType>cms.contentlanguage</ObjectType>
   </ContentLanguageFallbackContentLanguageID>
+  <ContentLanguageFlagIconName>xp-flag-germany</ContentLanguageFlagIconName>
   <ContentLanguageGUID>000003eb-0000-4000-8000-0000000003eb</ContentLanguageGUID>
   <ContentLanguageIsDefault>False</ContentLanguageIsDefault>
   <ContentLanguageName>de</ContentLanguageName>

@@ -6,8 +6,8 @@
     <ObjectType>cms.channel</ObjectType>
   </ContentItemChannelID>
   <ContentItemContentTypeID>
-    <CodeName>Acme.StandardContentPage</CodeName>
-    <GUID>00000021-0000-4000-8000-000000000021</GUID>
+    <CodeName>Acme.HomePage</CodeName>
+    <GUID>000000f1-0000-4000-8000-0000000000f1</GUID>
     <ObjectType>cms.contenttype</ObjectType>
   </ContentItemContentTypeID>
   <ContentItemGUID>0000001b-0000-4000-8000-00000000001b</ContentItemGUID>

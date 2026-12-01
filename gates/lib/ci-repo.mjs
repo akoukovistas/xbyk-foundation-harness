@@ -110,6 +110,7 @@ export class CiRepository {
       displayName: childText(node, 'ContentLanguageDisplayName'),
       isDefault: (childText(node, 'ContentLanguageIsDefault') ?? 'False').toLowerCase() === 'true',
       fallback: reference(node, 'ContentLanguageFallbackContentLanguageID')?.codeName ?? null,
+      flagIcon: childText(node, 'ContentLanguageFlagIconName'),
     }));
   }
 
@@ -119,6 +120,7 @@ export class CiRepository {
       codeName: childText(node, 'ClassName'),
       displayName: childText(node, 'ClassDisplayName'),
       kind: childText(node, 'ClassContentTypeType'),
+      icon: childText(node, 'ClassIconClass'),
     }));
   }
 

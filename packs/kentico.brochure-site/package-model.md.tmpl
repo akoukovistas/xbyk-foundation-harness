@@ -69,7 +69,14 @@ finish, and they assume everything below exists.
    error and still exits 0 — read the output, not the exit code. Never hand-edit `*.generated.cs`.
 6. **`Program.cs` after codegen, never before**: name every Page Builder-capable page type in
    `PageBuilderOptions.ContentTypeNames` (a type missing there has no Page Builder and no error).
-7. **Write `docs/content-bootstrapping.md`**: the schemas, the types, the taxonomies, the order they
+7. **Admin polish an editor sees first.**
+   - The home page has a page content type of its own: the one the spec's home route names, used by no other
+     page, with the `xp-home` icon. If the content model documents put the home page on a shared type, the spec
+     wins: create the home type with the fields the home design needs, and record it in `docs/design-deviations.md`.
+   - Every content type gets an `xp-*` icon that fits what it holds, never the default.
+   - Every content language has a flag icon (`xp-flag-united-kingdom` for en-GB, `xp-flag-united-states` for
+     en-US). Step 01 sets the primary language's; set any that is still empty through the language update.
+8. **Write `docs/content-bootstrapping.md`**: the schemas, the types, the taxonomies, the order they
    must be created in, and the exact codegen commands.
 
 Finish with `pwsh -File tools/Restart-Site.ps1` and `dotnet build` green, the CI repository stored, and

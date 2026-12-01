@@ -17,6 +17,8 @@
 // - D-29: a stage's cost counts every attempt of a work package; the POC counted only the last. The Node record's
 //   stage-end costUsd drops the attempts a later attempt of the same package superseded. Fix passes are left alone:
 //   both harnesses count each of their sessions.
+// - D-36: stage 02's model package (prompt-02.1.md) has an admin-polish step before docs/content-bootstrapping.md: the
+//   home page's own page type, content type icons and language flags. The golden's prompt gains that step.
 import type { ParityRecord } from './normalise.ts';
 
 type Json = Record<string, unknown>;
@@ -79,11 +81,26 @@ function carriedFixBudget(value: number, attempt: number): number {
   return pair ? cents(pair[1] * fraction) : value;
 }
 
+// D-36: the admin-polish step packs/kentico.brochure-site/package-model.md.tmpl adds as item 7.
+const MODEL_PROMPT = /(^|\/)prompt-02\.1(-retry\d+)?\.md$/;
+const ADMIN_POLISH_BEFORE = '7. **Write `docs/content-bootstrapping.md`**';
+const ADMIN_POLISH_AFTER = [
+  '7. **Admin polish an editor sees first.**',
+  "   - The home page has a page content type of its own: the one the spec's home route names, used by no other",
+  '     page, with the `xp-home` icon. If the content model documents put the home page on a shared type, the spec',
+  '     wins: create the home type with the fields the home design needs, and record it in `docs/design-deviations.md`.',
+  '   - Every content type gets an `xp-*` icon that fits what it holds, never the default.',
+  '   - Every content language has a flag icon (`xp-flag-united-kingdom` for en-GB, `xp-flag-united-states` for',
+  "     en-US). Step 01 sets the primary language's; set any that is still empty through the language update.",
+  '8. **Write `docs/content-bootstrapping.md`**',
+].join('\n');
+
 /** D-24: the golden as the POC records it since af8653b and c7ae6ad. Apply to the golden only. */
 export function withCarriedPocChanges(record: ParityRecord): ParityRecord {
   const texts = Object.fromEntries(Object.entries(record.texts).map(([name, body]) => {
     let text = body;
     if (COMPOSE_PROMPT.test(name)) for (const [from, to] of CARRIED_TEXT) text = text.split(from).join(to);
+    if (MODEL_PROMPT.test(name)) text = text.split(ADMIN_POLISH_BEFORE).join(ADMIN_POLISH_AFTER);
     if (RESOLVED_SPEC.test(name)) text = text.replace(/"NorthwindWeb\|en-US"/g, '"NorthwindWeb:en-US"');
     return [name, text];
   }));
