@@ -5,7 +5,7 @@
 // findings, but the rules, thresholds and wording are the POC's, so a run its preflight passed passes here. Left
 // out: the prompt symmetry lint (the harness renders prompts later and checks them itself) and the POC's own
 // schema validator (validateStageSpec uses Ajv against the same schema file).
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { validateStageSpec, type StageSpec } from '../../spec/validate.ts';
@@ -333,17 +333,43 @@ export async function checkContamination(spec: StageSpec, resourcesDir: string):
     check.notes.push(`this specification IS the exemplar (prefix ${spec.prefix}), so its own strings are not contamination`);
     return check;
   }
+  // A string the customer's own inputs carry is theirs, not the exemplar's: a site set in Manrope may name Manrope.
+  const own = await evidenceNeedles(resourcesDir, context);
+  if (own.size > 0) check.notes.push(`not counted, since the stage's own design or copy has them: ${[...own].join(', ')}`);
   const targets = [{ label: 'stage-spec.json', text: JSON.stringify(spec, undefined, 1) }];
   for (const doc of spec.contentModelDocs ?? []) {
     const file = path.join(resourcesDir, 'content_model', doc);
     if (isFile(file)) targets.push({ label: `content_model/${doc}`, text: await readFile(file, 'utf8') });
   }
   for (const target of targets) {
-    for (const hit of findContamination(target.text, context)) {
+    for (const hit of findContamination(target.text, context).filter((h) => !own.has(h.needle))) {
       fail(check, 'the specification describes the customer, not the example', `${target.label} contains "${hit.needle}" ${hit.count} time(s); a spec carrying the exemplar's strings copied it.`);
     }
   }
   return check;
+}
+
+/** The exemplar strings the stage's own inputs (its captured design and its page copy) contain. */
+export async function evidenceNeedles(resourcesDir: string, context: { brand?: string; prefix?: string }): Promise<Set<string>> {
+  const found = new Set<string>();
+  if (isExemplarItself(context)) return found;
+  for (const folder of ['html_design', 'content_source']) {
+    const root = path.join(resourcesDir, folder);
+    let files: string[];
+    try {
+      files = (await readdir(root, { recursive: true })).map(String).filter((f) => /\.(html?|css|md|json)$/i.test(f));
+    } catch {
+      continue;
+    }
+    for (const file of files) {
+      const text = await readFile(path.join(root, file), 'utf8').catch(() => '');
+      // Generated names wrap the string in _ or - (Next.js: __Manrope_d2dc74, font-manrope): those count as separators.
+      for (const needle of EXEMPLAR_STRINGS) {
+        if (!found.has(needle) && new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(needle)}(?![A-Za-z0-9])`, 'i').test(text)) found.add(needle);
+      }
+    }
+  }
+  return found;
 }
 
 /** Every ported check over one stage folder (stage-spec.json + build_resources/), in the POC's order. */
