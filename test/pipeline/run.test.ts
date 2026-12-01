@@ -155,6 +155,32 @@ describe('buildReport (New-BuildReport.ps1)', () => {
     assert.match(report, /## Needs a human\n\nNothing\./);
   });
 
+  it('after a resume: skipped stages show their reason, not a review item, and only the last invocation\'s interruptions count', async () => {
+    const runDir = path.join(root, 'report-resumed');
+    await mkdir(runDir, { recursive: true });
+    const journal = [
+      { event: 'run-start' }, { event: 'interrupted', reason: 'Preflight failed: 1 blocking problem(s) - Xperience license.' }, { event: 'run-end' },
+      { event: 'run-start' }, { event: 'run-end' },
+    ].map((e, i) => JSON.stringify({ at: `2026-11-30T10:0${i}:00Z`, stageId: '', workPackageId: '', processId: 1, ...e }));
+    await writeFile(path.join(runDir, 'run-journal.jsonl'), `${journal.join('\n')}\n`);
+    const resultPath = path.join(runDir, 'build-result.json');
+    await writeFile(resultPath, JSON.stringify({
+      runId: 'r', projectName: 'Demo', runPath: runDir, workspacePath: 'C:\\ws', dryRun: false, finalOutcome: 'pass', finishedAtUtc: '2026-11-30T11:54:45Z',
+      budget: { spentUsd: 133.34, capUsd: 1200 }, harnessCommit: 'abc', claudeVersion: '2', failureReason: null,
+      stages: [
+        { id: '02-brochure_site', outcome: 'green', earlier: true, costUsd: 75.14, stageSeconds: 600, commit: 'a', gateResults: [{ gate: 'design', passed: true }] },
+        { id: '06-admin_localization', outcome: 'skipped', reason: 'no administration language' },
+        { id: '07-forms', outcome: 'green', costUsd: 30.25, stageSeconds: 600, commit: 'b' },
+      ],
+    }));
+    const report = await readFile(await buildReport(resultPath, path.join(runDir, 'BUILD-REPORT.md')), 'utf8');
+    assert.match(report, /\| Stages attempted \/ green \| 2 \/ 2 \(1 green before the last resume\) \|/);
+    assert.match(report, /\| Cost \| 133\.34 USD of a 1200 USD cap, across every invocation of the run \|/);
+    assert.match(report, /\| 02-brochure_site \| green \(before the last resume\) \| design \|/);
+    assert.match(report, /\| 06-admin_localization \| skipped: no administration language \|/);
+    assert.match(report, /## Needs a human\n\nNothing\./);
+  });
+
   it('reports a gate skipped because a gate it needs failed as skipped, not failed or met (D-14)', async () => {
     const runDir = path.join(root, 'report-skipped');
     const evidence = path.join(runDir, 'evidence', '02-brochure_site');

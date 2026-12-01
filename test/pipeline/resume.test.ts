@@ -60,6 +60,10 @@ const greenRun = await runScenario(scenario('success'));
 runs.push(greenRun);
 const greenResumed = await greenRun.resume();
 const greenEvents = lastRunEvents(greenResumed.runDir);
+// Read now: the revision below rewrites both.
+const greenResumedResult = await readJsonFile(path.join(greenResumed.runDir, 'build-result.json')) as { stages: Record<string, unknown>[]; budget: { spentUsd: number } };
+const greenResumedReport = await readFile(path.join(greenResumed.runDir, 'BUILD-REPORT.md'), 'utf8');
+const greenFirstSpent = getJournalEvents(greenRun.runDir).filter((e) => e.event === 'wp-end' || e.event === 'judge').reduce((sum, e) => sum + (Number(e.costUsd) || 0), 0);
 const brief = path.join(path.dirname(greenRun.runDir), 'brief.md');
 // A revise-routes block on a resume without --inputs (POC #9 item 7: the POC read it only when inputs came along).
 const reviseRoutes = [{ channel: 'NorthwindWeb', routeKey: 'offers', path: '/offers', title: 'Offers', archetype: 'landing', pageType: 'Demo.LandingPage', template: 'Demo.Landing' }];
@@ -143,6 +147,18 @@ describe('resume of a green run', () => {
     assert.equal(first.exitCode, 0);
     assert.deepEqual(events.map((e) => e.event), ['run-start', 'run-end']);
     assert.equal(resumed.exitCode, 0);
+  });
+
+  it('still reports the stage an earlier invocation took green, and what the whole run spent', () => {
+    const stage = greenResumedResult.stages.find((s) => s.id === STAGE)!;
+    assert.equal(stage.outcome, 'green');
+    assert.equal(stage.earlier, true);
+    assert.ok(Array.isArray(stage.gateResults) && stage.gateResults.length > 0, 'its gates come from the stage record it wrote');
+    assert.ok(greenFirstSpent > 0, 'the stub reports a cost, so the carry-over is visible');
+    assert.equal(greenResumedResult.budget.spentUsd, Math.round(greenFirstSpent * 10_000) / 10_000);
+    assert.match(greenResumedReport, new RegExp(`\\| ${STAGE} \\| green \\(before the last resume\\) \\|`));
+    assert.match(greenResumedReport, /\| Stages attempted \/ green \| 1 \/ 1 \(1 green before the last resume\) \|/);
+    assert.match(greenResumedReport, /across every invocation of the run/);
   });
 
   it('revises a green stage on the owner brief: one builder pass, then gates, judge and a new checkpoint', async () => {
