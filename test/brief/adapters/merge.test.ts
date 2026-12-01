@@ -76,14 +76,34 @@ test('a supplied model JSON (high) replaces the model parsed from a crawl Markdo
   assert.match(conflict.resolution!, /kept the content-model model from content-model \(deterministic, high\)/);
 });
 
+test('a crawl re-run into the same folder replaces the earlier import: no conflicts with itself, the new copy wins', async (t) => {
+  const { root, project } = await crawlProject(t);
+  const brief = path.join(root, 'brief');
+  await prepareCrawl(brief, project);
+  const old = 'Northwind Studio was founded in 2019';
+  for (const name of ['page.html', 'rendered.html']) {
+    const file = path.join(project, 'crawl', 'archive', 'pages', 'about~slash', name);
+    await writeText(file, (await readFile(file, 'utf8')).replace(old, 'Northwind Studio was founded in 2018'));
+  }
+  const again = await prepareCrawl(brief, project);
+  assert.equal(again.sourceId, 'crawl');
+  assert.deepEqual(again.conflicts, { added: 0, unresolved: 0 });
+  const { pages } = await loadBrief(brief);
+  const about = JSON.stringify(pages);
+  assert.match(about, /founded in 2018/);
+  assert.doesNotMatch(about, /founded in 2019/);
+});
+
 test('the same source twice adds nothing to decide; markdown first then the crawl upgrades missing archetypes', async (t) => {
   const { root, project } = await crawlProject(t);
   const brief = path.join(root, 'brief');
   await prepareCrawl(brief, project);
   const again = await prepareCrawl(brief, project);
-  assert.equal(again.sourceId, 'crawl-2');
+  // The same folder again replaces its earlier import under the same id.
+  assert.equal(again.sourceId, 'crawl');
   assert.deepEqual(again.conflicts, { added: 0, unresolved: 0 });
   assert.equal(isFile(path.join(brief, 'readiness', 'CONFLICTS.json')), false);
+  assert.deepEqual((await readJsonFile(path.join(brief, 'sources', 'SOURCES.json'))).sources.map((s: { id: string }) => s.id), ['crawl']);
 
   const other = path.join(root, 'other');
   const notes = path.join(root, 'pages');

@@ -24,6 +24,23 @@ test('a folder holding crawl/, the crawl folder itself, or neither', async (t) =
   await assert.rejects(prepareBrief(path.join(root, 'b'), { source: `crawl:${path.join(root, 'nope')}` }), /crawl folder not found/);
 });
 
+test('links between captured pages may name rendered.html or the page folder, not only page.html', async (t) => {
+  const { root, project } = await crawlProject(t);
+  const archive = path.join(project, 'crawl', 'archive');
+  for (const relative of (await listFilesRecursive(archive)).filter((f) => f.endsWith('.html'))) {
+    const file = path.join(archive, ...relative.split('/'));
+    const html = await readFile(file, 'utf8');
+    // About through its folder, everything else through rendered.html.
+    await writeFile(file, html.replace(/href="([^"]*about~slash\/)page\.html/g, 'href="$1').replace(/href="([^"]*)page\.html/g, 'href="$1rendered.html'), 'utf8');
+  }
+  const brief = path.join(root, 'brief');
+  await prepareCrawl(brief, project);
+  const [main] = (await loadBrief(brief)).navigation!.menus;
+  assert.deepEqual(main.items.map((i) => [i.label, i.routeKey ?? i.href]), [
+    ['About', 'about'], ['Services', 'services'], ['Journal', 'https://www.northwind-studio.example/journal/'], ['Contact', 'contact'],
+  ]);
+});
+
 test('a crawl and its Markdown model map into a schema-valid brief and never copies a secret', async (t) => {
   const { root, project } = await crawlProject(t);
   const brief = path.join(root, 'brief');

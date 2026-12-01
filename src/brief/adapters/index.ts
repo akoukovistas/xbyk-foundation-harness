@@ -76,23 +76,23 @@ export async function prepareBrief(dir: string, options: PrepareOptions): Promis
     const result = await prepareFromPocRun(root, location, options.mode);
     return { kind, ...result, conflicts: { added: 0, unresolved: 0 }, followUps: [], created: !existed };
   }
-  // A staged folder imported again (the agent fixed it) replaces its earlier import instead of disagreeing with it.
-  if (kind === 'staged') {
-    const file = briefPath(root, BRIEF_PATHS.sources);
-    const sources = isFile(file) ? (await readJson<SourcesFile>(file)).sources : [];
-    const previous = sources.find((s) => s.kind === 'staged' && path.resolve(s.ref) === path.resolve(location));
-    if (previous) {
-      await retractSource(root, previous.id);
-      return importContribution(root, kind, options, (sourceId) => stagedContribution(location, sourceId), previous.id);
-    }
-  }
-  return importContribution(root, kind, options, (sourceId) => {
+  const read = (sourceId: string) => {
     if (kind === 'content-model') return contentModelContribution(location, sourceId);
     if (kind === 'crawl') return crawlContribution(location, sourceId, root);
     if (kind === 'ingest') return ingestContribution(location, sourceId, root);
     if (kind === 'staged') return stagedContribution(location, sourceId);
     return markdownContribution(location, sourceId, root);
-  });
+  };
+  // The same folder or file imported again (a crawl re-run, a staged folder the agent fixed) replaces its earlier
+  // import instead of disagreeing with it: the earlier one is taken back out first and its source id is reused.
+  const file = briefPath(root, BRIEF_PATHS.sources);
+  const sources = isFile(file) ? (await readJson<SourcesFile>(file)).sources : [];
+  const previous = sources.find((s) => s.kind === kind && path.resolve(s.ref) === path.resolve(location));
+  if (previous) {
+    await retractSource(root, previous.id);
+    return importContribution(root, kind, options, read, previous.id);
+  }
+  return importContribution(root, kind, options, read);
 }
 
 /**
