@@ -27,6 +27,8 @@ interface Inventory {
 interface BuildSummaryProps { readonly summary: string; readonly inventory: Inventory }
 
 const ui = {
+  // The admin canvas has a fixed height and overflow: hidden, so the page scrolls itself.
+  scroller: { height: "100%", overflowY: "auto", boxSizing: "border-box" } as React.CSSProperties,
   // Explicit colours: the admin's surrounding styles otherwise bleed into the page.
   page: { padding: "24px 32px", maxWidth: 1200, fontSize: 14, lineHeight: 1.5, color: "#1f1f1f" } as React.CSSProperties,
   link: { color: "#1f5fbf" } as React.CSSProperties,
@@ -76,15 +78,16 @@ export const BuildSummaryTemplate = ({ summary, inventory }: BuildSummaryProps) 
   const inv = inventory ?? ({} as Inventory);
 
   if (!run) {
-    return <div style={ui.page}><h1 style={ui.h1}>Build summary</h1><p>No build summary was found in this project.</p></div>;
+    return <div style={ui.scroller}><div style={ui.page}><h1 style={ui.h1}>Build summary</h1><p>No build summary was found in this project.</p></div></div>;
   }
   const green = run.stages.filter((s) => s.outcome === "green").length;
   const attempted = run.stages.filter((s) => s.outcome !== "skipped").length;
   const scope = run.scope ?? {};
 
   return (
+    <div style={ui.scroller}>
     <div style={ui.page}>
-      <h1 style={ui.h1}>Build summary: {run.brand || run.project}</h1>
+      <h1 style={ui.h1}>Build summary:{run.brand || run.project}</h1>
       <div style={ui.muted}>
         Built by the foundation harness. Run <code>{run.runId}</code>, finished {new Date(run.finishedAt).toLocaleString()}
         {run.xperienceVersion ? `, Xperience ${run.xperienceVersion}` : ""}{run.harnessCommit ? `, harness ${run.harnessCommit.slice(0, 7)}` : ""}.
@@ -150,6 +153,7 @@ export const BuildSummaryTemplate = ({ summary, inventory }: BuildSummaryProps) 
           {showReport ? <pre style={ui.pre}>{run.report}</pre> : null}
         </>
       ) : null}
+    </div>
     </div>
   );
 };
