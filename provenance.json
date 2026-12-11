@@ -1002,8 +1002,11 @@
     "fixtures/amc-02/README.md": {
       "source": "poc",
       "from": "ingest/test/golden/amc-02/README.md",
-      "sha256": "024052e0b2a4f900c13bf1c2a9d0d146c2713b732d9555921688eadb04b6f415",
-      "pinned": true
+      "sha256": "b469383506157c78f68e73cb7c9b4437331b386067cc7e6d7fa6af83d6e30d1e",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal repository names replaced with neutral wording"
+      ]
     },
     "fixtures/amc-02/requirements.md": {
       "source": "poc",
@@ -1201,11 +1204,12 @@
     "gates/lib/fs.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/fs.mjs",
-      "sha256": "593ce43291923b6106a494b44ff7377a5def33d163e7c178eb8f2526b7d9bb16",
+      "sha256": "02b55960639e39cdf14e7924e98294009d9aa2f6e5316f3bd97b671d24d3c504",
       "pinned": true,
       "edits": [
         "DEFAULT_SKIP also skips claude-local-artifacts/ (a session's scratch notes, scripts and verify logs are not workspace source; POC #11). Port follow-up after M5 parity.",
-        "walkFiles leaves out gitignored files (git check-ignore; tracked files and non-repositories unaffected), POC #11, D-31"
+        "walkFiles leaves out gitignored files (git check-ignore; tracked files and non-repositories unaffected), POC #11, D-31",
+        "Public repo: internal repository names replaced with neutral wording"
       ]
     },
     "gates/lib/gate.mjs": {

@@ -7,7 +7,7 @@ compatibility: "Requires a Figma MCP server connected and authorised before the 
 
 # Figma input
 
-> **Untested.** This route hasn't been proven on a real build. First recommend that the owner builds the design as HTML or React (by hand, with a design-to-code tool, or with an agent) and brings it in with `foundation-codebase-input`, which captures real rendered pages. Use this skill only when the owner wants Figma directly, and tell them it is untested.
+> **Not the preferred route.** First recommend that the owner builds the design as HTML or React (by hand, with a design-to-code tool, or with an agent) and brings it in with `foundation-codebase-input`, which captures real rendered pages. Use this skill only when the owner wants Figma directly.
 
 Read `../_shared/references/kfb.md`, `../_shared/references/agentic-inputs.md` and `{KFB_HOME}/docs/STAGING.md` first.
 

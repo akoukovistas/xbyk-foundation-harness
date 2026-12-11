@@ -5,7 +5,7 @@ must exit 0 here, and a schema change that breaks this directory is a change to 
 
 | Path | Provenance |
 | --- | --- |
-| `content_model/*.md` | Verbatim from `an internal Kentico benchmark@0dbc746` `02-brochure_site/build_resources/content_model/` (6 docs, 460 lines) |
+| `content_model/*.md` | Verbatim from an internal Kentico benchmark @ `0dbc746` `02-brochure_site/build_resources/content_model/` (6 docs, 460 lines) |
 | `prompt.md`, `requirements.md` | Verbatim from the same folder. Ingest does NOT write these - the harness renders them from `stage-spec.json` - they are here so the symmetry lint has a real prompt to check against |
 | `html_design/design/{home,about,model-aurora,person-anna-kovac}.html` | Verbatim; four archetype representatives out of the benchmark's fifteen pages |
 | `html_design/design/css/amc.css`, `js/amc.js` | Verbatim |

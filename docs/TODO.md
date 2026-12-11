@@ -63,12 +63,12 @@ Exit for each vertical: a brief from that source alone reaches `ready` and a gre
 ## M8: macOS
 - [ ] SQL Server container target (`src/platform/sql/`, stub today); generated `sa` secret in user config.
 - [ ] PowerShell-free workspace tools (`node` tool profile: `node tools/site.mjs ...`), default after parity.
-- [ ] macOS CI job (the GitHub remote now exists: https://github.com/akoukovistas/xbyk-foundation-harness).
+- [ ] macOS CI job (the GitHub remote now exists: https://github.com/akoukovistas/xperience-community-foundation-harness).
 - [ ] A real green stage 02 on a Mac.
 
 ## M9: distribution
 - [x] Publish the `kentico-foundation-builder` plugin: in this repository (`plugin/`, marketplace `.claude-plugin/marketplace.json`),
-      not the supported KentiCopilot marketplace for now.
+      not Kentico's official KentiCopilot marketplace (this is a community project).
 - [ ] npm package / `npx github:` pinned install; skills call the pinned version.
 - [ ] Clean-machine walkthrough: doctor -> fix -> restart -> import -> brief review -> build -> status.
 

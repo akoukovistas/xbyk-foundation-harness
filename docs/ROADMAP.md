@@ -2,11 +2,12 @@
 
 ## Decisions
 - The harness is ported from PowerShell to Node (TypeScript, erasable syntax, Node >= 22.18), Windows and macOS.
-- Partner-facing skills ship as the `kentico-foundation-builder` plugin in the official KentiCopilot marketplace;
-  the harness lives here and the skills call the `kfb` CLI.
+- The agent skills ship as the `kentico-foundation-builder` plugin from this repository's own marketplace
+  (`.claude-plugin/marketplace.json`); the skills call the `kfb` CLI. This is a community project, not part of, or
+  supported through, Kentico's official KentiCopilot tooling.
 - Inputs without HTML design pages get an agent-generated HTML reference; the design comparison then runs at minor
   severity and the design-token check stays a blocker.
-- The POC (the internal POC) is left untouched. Its ingest output is an input source and the
+- The internal POC this harness was ported from is left untouched. Its ingest output is an input source and the
   like-for-like baseline; parity runs use a separate clone at `2e335ae`.
 
 ## Phases of the product
@@ -33,7 +34,7 @@ later without changing the core.
 | M6 | Brief, deterministic adapters, compile, readiness, confirmations, content-model loop | A POC run imported as a brief compiles to identical stage specs | done 2026-10-21 (part 1 brief/readiness, part 2 compile + content-model/markdown adapters); `kfb model` (P2 loop, D-22/D-23) done 2026-10-21; left: R-10 |
 | M7 | Figma, codebase and notes inputs; reference generator | A Figma-only brief reaches a green stage 02 | |
 | M8 | PowerShell-free workspace tools; real macOS run | Green stage 02 on a Mac | |
-| M9 | KentiCopilot plugin, distribution, `kfb doctor` | Marketplace PR; clean-machine walkthrough | |
+| M9 | Agent plugin, distribution, `kfb doctor` | Plugin installable from this repository; clean-machine walkthrough | |
 | M10 | `kfb adopt` and add-a-channel; partner pilot | One partner, one site, green on their machine | |
 
 Forms are next (released 2026-10-22; see `docs/TODO.md`). Deferred: automation and commerce packs (shape reserved), remote builds, a UI, URL crawling in this tool,
@@ -45,11 +46,11 @@ real-run parity for stages 04-06.
   capture` writes too; the harness keeps no adapter for any particular crawler.
 
 ## Owner decisions (2026-10-20, second round)
-- Open source under MIT, matching the KentiCopilot repository conventions. CODEOWNERS: the team.
-- Local git only for now; the GitHub remote comes later (2026-10-22: pushed to https://github.com/akoukovistas/xbyk-foundation-harness). Until then the macOS half of M0's exit criterion is checked
+- Open source under MIT. (Ownership superseded on 2026-11-29: a community project owned by its author, below.)
+- Local git only for now; the GitHub remote comes later (2026-10-22: pushed to https://github.com/akoukovistas/xperience-community-foundation-harness). Until then the macOS half of M0's exit criterion is checked
   on a Mac by hand or waits for the remote.
 - 2026-11-29: a community project owned by its author (MIT, not supported by Kentico), public at
-  https://github.com/akoukovistas/xbyk-foundation-harness; package `xbyk-foundation-harness`, CLI `kfb`, plugin
+  https://github.com/akoukovistas/xperience-community-foundation-harness; package `xperience-community-foundation-harness`, CLI `kfb`, plugin
   `kentico-foundation-builder`.
 - `sourceUrl` becomes optional in stage-spec v2 (Figma or codebase-only briefs have none).
 - The first real build uses a fresh POC URL ingest run as its input.
@@ -85,7 +86,7 @@ POC's missing `scripts/Invoke-StageGate.ps1`, so builders could not self-verify)
 dry run.
 
 ## Agent-interface gaps found while drafting the plugin (2026-10-21)
-The `kentico-foundation-builder` plugin draft (KentiCopilot repo, local branch `feature/kentico-foundation-builder`)
+The `kentico-foundation-builder` plugin draft (a local draft, before the plugin moved into this repository)
 worked around these; closed 2026-10-22 except the last (contracts in each command's `--help`; every new or changed
 command has `--json` with `schemaVersion` and documented exit codes; the plugin's `kfb.md` and `detached-runs.md` use them):
 - ~~`kfb build --detach` and `kfb status [--json]`~~ Done: `kfb build|resume --detach [--json]` re-launches the same

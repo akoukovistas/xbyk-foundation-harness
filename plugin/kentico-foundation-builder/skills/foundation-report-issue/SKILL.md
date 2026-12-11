@@ -1,6 +1,6 @@
 ---
 name: "foundation-report-issue"
-description: "Reports a defect or a clear shortcoming in the foundation harness itself (the kfb CLI, its gates, judges, packs, schemas, the staging contract, or this plugin's skills and docs) as a GitHub issue on akoukovistas/xbyk-foundation-harness, after checking it is a harness problem, searching for an existing issue, and stripping anything private. Use when kfb exits 2 with a harness error, crashes, contradicts its own --help or docs, a gate or judge fails something that is demonstrably correct, prepare refuses a staging folder that matches docs/STAGING.md, or a skill's instructions are wrong or missing a step; also when something works but badly, such as a stage running that the site doesn't need, a run costing far more than its stages explain, or output that misled the user. Not for Xperience by Kentico product bugs, the site being built, or the user's own inputs."
+description: "Reports a defect or a clear shortcoming in the foundation harness itself (the kfb CLI, its gates, judges, packs, schemas, the staging contract, or this plugin's skills and docs) as a GitHub issue on akoukovistas/xperience-community-foundation-harness, after checking it is a harness problem, searching for an existing issue, and stripping anything private. Use when kfb exits 2 with a harness error, crashes, contradicts its own --help or docs, a gate or judge fails something that is demonstrably correct, prepare refuses a staging folder that matches docs/STAGING.md, or a skill's instructions are wrong or missing a step; also when something works but badly, such as a stage running that the site doesn't need, a run costing far more than its stages explain, or output that misled the user. Not for Xperience by Kentico product bugs, the site being built, or the user's own inputs."
 argument-hint: "[what went wrong]"
 compatibility: "Requires the GitHub CLI (gh), signed in, or a browser to open the prefilled issue link."
 ---
@@ -8,7 +8,7 @@ compatibility: "Requires the GitHub CLI (gh), signed in, or a browser to open th
 # Report a harness issue
 
 The foundation harness is a community project maintained by its author. Problems with the harness itself go to
-**https://github.com/akoukovistas/xbyk-foundation-harness/issues**. A good report there gets it fixed for every team
+**https://github.com/akoukovistas/xperience-community-foundation-harness/issues**. A good report there gets it fixed for every team
 that uses it. The repository is public, so whatever you file is public too.
 
 ## Is it a harness issue?
@@ -54,7 +54,7 @@ to make.
 3. **Look for an existing issue:**
 
    ```text
-   gh issue list -R akoukovistas/xbyk-foundation-harness --state all --search "<key words from the error>"
+   gh issue list -R akoukovistas/xperience-community-foundation-harness --state all --search "<key words from the error>"
    ```
 
    If one matches, add only what is new as a comment, with the user's agreement, instead of a new issue.
@@ -65,11 +65,11 @@ to make.
 5. **File it:**
 
    ```text
-   gh issue create -R akoukovistas/xbyk-foundation-harness --title "<area>: <what goes wrong>" --label bug --body-file <draft.md>
+   gh issue create -R akoukovistas/xperience-community-foundation-harness --title "<area>: <what goes wrong>" --label bug --body-file <draft.md>
    ```
 
    Use `--label documentation` for a docs or skill problem, `enhancement` for a missing capability or a "works, but badly" report. Without `gh`,
-   give the user the link `https://github.com/akoukovistas/xbyk-foundation-harness/issues/new` and the draft to
+   give the user the link `https://github.com/akoukovistas/xperience-community-foundation-harness/issues/new` and the draft to
    paste.
 
 ## Issue body

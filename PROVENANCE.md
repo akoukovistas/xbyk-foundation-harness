@@ -10,7 +10,7 @@ CRLF normalised to LF.
 |---|---|---|
 | the internal POC | `2e335aefa53e7f4981413cda0c46fc12b4e4aef4` (2026-10-19) | Gates, stage prompt templates, judge templates, agent resources, stage-spec schema, build-resources contract, fixtures, docs. The Node harness in `src/` is a port of its PowerShell `build.ps1` and `scripts/`. |
 | An internal Kentico tool (via the POC) | `9836f1f` | `vendor/design-validation/**` (the POC's pinned copy of its design comparer) |
-| an internal Kentico benchmark (via the POC) | `0dbc746` | Origin of `packs/_shared/judges/judge-prompt-template.md` and `fixtures/amc-02` |
+| An internal Kentico benchmark (via the POC) | `0dbc746` | Origin of `packs/_shared/judges/judge-prompt-template.md` and `fixtures/amc-02` |
 
 ## Where POC files landed
 
