@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // G0 — static hygiene. The cheapest gate and the first one: it reads files and never starts anything.
 //
-// Every check here is a defect that has actually happened, in the experiment or the benchmark,
+// Every check here is a defect that has actually happened, in an earlier experiment or the benchmark,
 // and every one of them fails silently at run time if it gets through. See docs/PITFALLS.md.
 //
 //   node gates/static.mjs --spec <stage-spec.resolved.json> --workspace <path> --out <gate.json>

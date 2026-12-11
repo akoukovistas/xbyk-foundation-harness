@@ -12,7 +12,7 @@ Resolve the command once per session and reuse it:
    node "{KFB_HOME}/bin/kfb.mjs" <command> [options]
    ```
 
-2. **`KFB_HOME` is not set**: stop and tell the user to clone https://github.com/akoukovistas/xbyk-foundation-harness, run `npm install` and `npm --prefix vendor/design-validation ci` in it, set `KFB_HOME` to the clone, and restart the assistant so the variable is visible.
+2. **`KFB_HOME` is not set**: stop and tell the user to clone https://github.com/akoukovistas/xperience-community-foundation-harness, run `npm install` and `npm --prefix vendor/design-validation ci` in it, set `KFB_HOME` to the clone, and restart the assistant so the variable is visible.
 
 Check it resolves with `kfb version` (prints the version, exit 0). In every skill, `kfb` below means the resolved command.
 

@@ -1,6 +1,6 @@
 # POC output for the demo-3page compile comparison
 
-Written by the POC itself (the internal POC @ `2e335ae`), not by this repository, on 2026-10-21:
+Written by the internal POC itself (at `2e335ae`), not by this repository, on 2026-10-21:
 
 1. `makeDemoBrief` (test/compile/helpers.ts): `fixtures/demo-3page` as a POC-run-shaped folder, `kfb prepare --mode
    decompose`, placeholder copy accepted.

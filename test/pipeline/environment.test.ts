@@ -67,7 +67,7 @@ describe('feedbackMcpCheck (preflight)', () => {
     const check = feedbackMcpCheck(undefined);
     assert.equal(check.status, 'warning');
     assert.match(check.detail, /not registered \(no key set up\).*expected of Kentico partners/);
-    assert.match(check.remedy ?? '', /claude mcp add --scope user --transport http kentico-feedback https:\/\/feedback-mcp\.kentico\.ai\/mcp --header "Authorization: Bearer <key>"/);
+    assert.match(check.remedy ?? '', /claude mcp add --scope user --transport http kentico-feedback <url> --header "Authorization: Bearer <key>"/);
   });
 
   it('tells a registered server that fails apart from a missing one', () => {

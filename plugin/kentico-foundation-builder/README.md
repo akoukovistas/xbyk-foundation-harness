@@ -19,7 +19,7 @@ keep extending it. The skills drive the foundation harness (`kfb`) in this repos
 | `foundation-doctor` | Check this machine and session can run a build |
 | `foundation-start` | Create a brief and plan which inputs fill it |
 | `foundation-codebase-input` | Bring in a codebase: an HTML or React build of the design (recommended for new designs), or an existing site. KX13/KX12 go through `kfb ingest`; anything else the agent discovers and stages |
-| `foundation-figma-input` | Untested: bring in a Figma file directly through the Figma MCP |
+| `foundation-figma-input` | Bring in a Figma file directly through the Figma MCP (a static HTML build of the design is still preferred) |
 | `foundation-notes-input` | Bring in free-form notes, sitemaps and documents |
 | `foundation-import` | Import a crawl of an existing site (any tool, documented format), a content-model JSON file, Markdown pages with page front matter, or a run of the original foundation POC |
 | `foundation-design-reference` | Write a reference page for each page type that has no design yet |
@@ -66,8 +66,8 @@ The contract is [`docs/STAGING.md`](../../docs/STAGING.md).
 ## Install
 
 ```text
-claude plugin marketplace add akoukovistas/xbyk-foundation-harness
-claude plugin install kentico-foundation-builder@xbyk-foundation-harness
+claude plugin marketplace add akoukovistas/xperience-community-foundation-harness
+claude plugin install kentico-foundation-builder@xperience-community-foundation-harness
 ```
 
 Then restart Claude Code.
@@ -140,7 +140,8 @@ references.
 
 - **Design from Figma:** build an HTML or React version of the design first (by hand, with a design-to-code tool, or
   with an agent) and bring it in as a codebase. Partners have had good results this way: the build gets real
-  rendered pages to match. Reading Figma directly through the Figma MCP (`foundation-figma-input`) is untested.
+  rendered pages to match. Reading Figma directly through the Figma MCP (`foundation-figma-input`) works, but a static HTML build gives the
+  judges real pages to compare against.
 
 - Stages and their maturity:
   - Brochure site (02): proven on real sites.

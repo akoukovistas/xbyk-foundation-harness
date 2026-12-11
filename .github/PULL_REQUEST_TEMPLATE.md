@@ -1,5 +1,5 @@
 <!--
-Thanks for contributing to the KentiCopilot foundation tool! Before opening this PR, read AGENTS.md
+Thanks for contributing to the Xperience by Kentico foundation harness! Before opening this PR, read AGENTS.md
 at the repository root for the layout and conventions. Fill in the sections that apply and delete the ones that don't.
 -->
 

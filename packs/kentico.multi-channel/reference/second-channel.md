@@ -4,7 +4,7 @@ Reference for stage 04. The harness copies this file to
 `<workspace>/.harness/reference/04-multi_channel/second-channel.md`; the prompts point at that path.
 
 Provenance: the benchmark's `04-multi_channel` stage (AMC web + AMC Japan over one Content hub),
-its `content_model/localization-and-channels.md`, and the friction log F-12 and F-27. Brand names
+its `content_model/localization-and-channels.md`, and the friction log entries F-12 and F-27. Brand names
 below are quoted as evidence, not as anything to reproduce.
 
 ## A channel is not a language

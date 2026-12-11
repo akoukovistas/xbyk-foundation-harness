@@ -1,4 +1,4 @@
-# Working on the KentiCopilot foundation tool
+# Working on the Xperience by Kentico foundation harness
 
 This repository is the **harness**, not an Xperience site. It builds an Xperience by Kentico (XbyK) foundation project
 from three inputs - a design, a content model and custom instructions - by running headless Claude Code builders

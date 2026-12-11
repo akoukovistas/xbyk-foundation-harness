@@ -13,7 +13,7 @@ Claude Code if it says so, and run it again until it reports no blocker.
 |---|---|---|---|
 | 1 | **Kentico Docs MCP**, registered at user scope **and authorised** | `claude mcp add --scope user --transport http kentico.docs.mcp https://docs.kentico.com/mcp`, then `/mcp` in a new session to authorise it (or connect it as a claude.ai connector) | Registration alone isn't enough: the server reports "Connected" while every tool call fails, and builders then fall back to remembered, often wrong, API shapes. The build's headless sessions load user-scope servers, so a project-scope registration is invisible to them. `kfb doctor --probe` makes a real call |
 | 2 | **KentiCopilot `kentico-web-development` plugin** | `claude plugin marketplace add Kentico/xperience-by-kentico-kenticopilot`, then `claude plugin install kentico-web-development@xperience-by-kentico-kenticopilot` | The builders use its skills. Plugins installed mid-session don't load |
-| 3 | **`kentico-foundation-builder` plugin** (to drive `kfb` from an agent) | `claude plugin marketplace add akoukovistas/xbyk-foundation-harness`, then `claude plugin install kentico-foundation-builder@xbyk-foundation-harness` | Same loading rule |
+| 3 | **`kentico-foundation-builder` plugin** (to drive `kfb` from an agent) | `claude plugin marketplace add akoukovistas/xperience-community-foundation-harness`, then `claude plugin install kentico-foundation-builder@xperience-community-foundation-harness` | Same loading rule |
 | 4 | **Playwright MCP** | `claude mcp add --scope user playwright -- npx @playwright/mcp@latest` | Builders and the design skills use it to look at pages |
 | 5 | **Figma MCP** (Figma input only) | See the Figma documentation for the remote server, then authorise it | The agent reads frames, variables and text through it |
 | 6 | **`KFB_HOME` and `XBYK_LICENSE_FILE`** | User environment variables: the harness clone, and the licence file's path | The plugin finds `kfb` through `KFB_HOME`; the build passes the licence by path only |
@@ -25,15 +25,15 @@ Claude Code if it says so, and run it again until it reports no blocker.
 
 Optional, and nothing blocks without it, but **expected of Kentico partners**. With it, every builder session tells
 Kentico what got in its way (a wrong Docs answer, a failing Management API call, an unclear platform error), anonymised,
-and the build report lists what was sent. Get a key from Kentico, then register it at user scope under this exact
-name:
+and the build report lists what was sent. Kentico gives partners the server's URL and a key; register it at user
+scope under this exact name:
 
 ```text
 claude mcp add --scope user --transport http kentico-feedback <url> --header "Authorization: Bearer <key>"
 ```
 
 A registration made earlier against another host fails to connect: remove it (`claude mcp remove kentico-feedback -s user`)
-and add it again with the URL above.
+and add it again with the URL Kentico gave you.
 
 Start a new session afterwards. `kfb doctor` and the build's preflight warn when it isn't registered (no key set up),
 and separately when it is registered but can't connect. The key is a secret: keep it in the user-scope Claude config

@@ -1,5 +1,5 @@
 {
-  "name": "xbyk-foundation-harness",
+  "name": "xperience-community-foundation-harness",
   "owner": {
     "name": "Alexandros Koukovistas"
   },
@@ -17,8 +17,8 @@
       "author": {
         "name": "Alexandros Koukovistas"
       },
-      "homepage": "https://github.com/akoukovistas/xbyk-foundation-harness/tree/main/plugin/kentico-foundation-builder",
-      "repository": "https://github.com/akoukovistas/xbyk-foundation-harness",
+      "homepage": "https://github.com/akoukovistas/xperience-community-foundation-harness/tree/main/plugin/kentico-foundation-builder",
+      "repository": "https://github.com/akoukovistas/xperience-community-foundation-harness",
       "license": "MIT",
       "keywords": ["kentico", "xperience", "foundation", "figma", "design-to-site", "harness", "cms"],
       "strict": false
