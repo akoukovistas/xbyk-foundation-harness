@@ -87,7 +87,7 @@ export const BuildSummaryTemplate = ({ summary, inventory }: BuildSummaryProps) 
   return (
     <div style={ui.scroller}>
     <div style={ui.page}>
-      <h1 style={ui.h1}>Build summary:{run.brand || run.project}</h1>
+      <h1 style={ui.h1}>Build summary: {run.brand || run.project}</h1>
       <div style={ui.muted}>
         Built by the foundation harness. Run <code>{run.runId}</code>, finished {new Date(run.finishedAt).toLocaleString()}
         {run.xperienceVersion ? `, Xperience ${run.xperienceVersion}` : ""}{run.harnessCommit ? `, harness ${run.harnessCommit.slice(0, 7)}` : ""}.
