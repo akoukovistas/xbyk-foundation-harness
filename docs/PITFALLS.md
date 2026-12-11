@@ -7,8 +7,7 @@ the script, gate or instruction that now catches it.
 
 Sources, cited by their own identifiers:
 
-- **F-xx / FN-xx** — the experiment's friction log (`docs/experiment/FEEDBACK-LOG.md` in that repository)
-  (F-01 to F-30, two sessions, 30 findings).
+- **F-xx / FN-xx** — the friction log of an earlier experiment (F-01 to F-30, two sessions, 30 findings).
 - **G-x** — the demo-build guardrails of an internal Kentico tool, carried over as `ingest/references/guardrails.md`.
 - **B-x** — defects in an internal Kentico benchmark itself, found while
   reading it as source material.

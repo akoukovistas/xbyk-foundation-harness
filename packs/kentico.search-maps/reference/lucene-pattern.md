@@ -5,7 +5,7 @@ Reference for stage 05, work package `search`. The harness copies this file to
 
 Provenance: the benchmark's reference implementation
 (`06-admin_site_localization/AMC.Web/Infrastructure/Startup/LuceneStartupExtensions.cs`,
-`AMC.Web/Search/**`), the experiment's `src/Starbound.Web/Features/Search/*.cs`, and the friction
+`AMC.Web/Search/**`), the earlier experiment's `src/Starbound.Web/Features/Search/*.cs`, and the friction
 log entries F-18, F-22, F-29 and FN-02. Excerpts are quoted as evidence; the `AMC` prefix in them is the
 benchmark's, and yours is the project prefix.
 

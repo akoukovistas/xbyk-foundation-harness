@@ -3,7 +3,7 @@
 //
 // Not as pointers. A headless session started with `--allowedTools ""` cannot read a file, and one
 // that can read files will still read the wrong ones, out of order, and stop early. Both failure
-// modes are recorded in the log (F-09/F-16). So every slot is filled with the real text, the
+// modes are recorded in the experiment's friction log (F-09/F-16). So every slot is filled with the real text, the
 // result is written to disk, and its size is asserted before anything is spent on it.
 //
 // Rendering is also what makes the whole pipeline runnable offline: `-DryRun` renders exactly these

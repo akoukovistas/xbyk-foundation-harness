@@ -440,13 +440,14 @@
     "compile/poc/scripts/assemble-stage.mjs": {
       "source": "poc",
       "from": "ingest/scripts/assemble-stage.mjs",
-      "sha256": "cedd362cbc687f58a03b703744044e31adf12d93f1cd648d623aa0dd03ae6381",
+      "sha256": "e56f0c7988e93cac4dd2bf8b662c8af2ee029c97f44acbd2bbecb31cb1596a20",
       "pinned": true,
       "edits": [
         "POC 32ac9af carried over: translate-mode variants use the language's recorded pathPrefix, else the lower-cased language code.",
         "POC e30db6e carried over: stage 07 (forms) - STAGE_IDS '07': '07-forms', and mergeStageSpec takes the delta's forms block and disables the stage when it has no form",
         "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
-        "third-party site names and contact details replaced with neutral stand-ins before the repository went public"
+        "third-party site names and contact details replaced with neutral stand-ins before the repository went public",
+        "Public repo: internal team and process wording removed"
       ]
     },
     "compile/poc/scripts/check-acceptance.mjs": {
@@ -562,11 +563,12 @@
     "compile/poc/scripts/render-prompt.mjs": {
       "source": "poc",
       "from": "ingest/scripts/render-prompt.mjs",
-      "sha256": "e4eeef6f954cb599904ec4221656ad9487f6414640202010545e068449e29c2f",
+      "sha256": "6ecb90f0eebc734aeb17683302c340c6952b686aeaf7e4ac679915357b776253",
       "pinned": true,
       "edits": [
         "POC af8653b carried over (#3): STRUCTURE_REPORT is filled from content-model/responses/structure-latest.json, which kfb model writes after every modeler pass.",
-        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public"
+        "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
+        "Public repo: internal team and process wording removed"
       ]
     },
     "compile/poc/scripts/render-webpage-items.mjs": {
@@ -1002,10 +1004,11 @@
     "fixtures/amc-02/README.md": {
       "source": "poc",
       "from": "ingest/test/golden/amc-02/README.md",
-      "sha256": "b469383506157c78f68e73cb7c9b4437331b386067cc7e6d7fa6af83d6e30d1e",
+      "sha256": "0ab6f012a4791dcf5adbbdd72e3c91fad287ab967c46d30606ea3937e0b74825",
       "pinned": true,
       "edits": [
-        "Public repo: internal repository names replaced with neutral wording"
+        "Public repo: internal repository names replaced with neutral wording",
+        "Public repo: internal team and process wording removed"
       ]
     },
     "fixtures/amc-02/requirements.md": {
@@ -1017,8 +1020,11 @@
     "fixtures/amc-02/stage-spec.json": {
       "source": "poc",
       "from": "ingest/test/golden/amc-02/stage-spec.json",
-      "sha256": "2189457a327735d77693b7f4c735183be7ea08ba3732e941d87542599091aa22",
-      "pinned": true
+      "sha256": "1533232d38a5113245eb158c5b7ff3a95955c838476ec8ab8dbfa3416c6c927a",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal team and process wording removed"
+      ]
     },
     "fixtures/demo-3page/build_resources/content_model/content-model.md": {
       "source": "poc",
@@ -1174,10 +1180,11 @@
     "gates/lib/ci-repo.mjs": {
       "source": "poc",
       "from": "verify/gates/lib/ci-repo.mjs",
-      "sha256": "b5971a899b7ed32bb8a1021cadff65aca31764221cddceeeca123d46d357eb3d",
+      "sha256": "fe3ca72b38c42607262baf5545a16ebc12240fe32323ff456b4b2119200f3b7b",
       "pinned": true,
       "edits": [
-        "ci-xml: languageFlags and homePageType checks (minor unless the spec says otherwise): demo feedback that the admin showed no language flag and a home page on a shared generic type"
+        "ci-xml: languageFlags and homePageType checks (minor unless the spec says otherwise): demo feedback that the admin showed no language flag and a home page on a shared generic type",
+        "Public repo: internal team and process wording removed"
       ]
     },
     "gates/lib/color.mjs": {
@@ -1316,10 +1323,11 @@
     "gates/static.mjs": {
       "source": "poc",
       "from": "verify/gates/static.mjs",
-      "sha256": "843f42bda5b3cebcffabf57d721e2979e3df26d2816fac25d6cb82270f8d4ae0",
+      "sha256": "b7e333419ee4b3313239f3a46d91f40b862b427ba7ae91fd4bcff2502a12cb0b",
       "pinned": true,
       "edits": [
-        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only)."
+        "Reproduce commands, the result's command and the usage comment name node gates/<gate>.mjs (this repository's layout, run from the harness root) instead of the POC's node verify/gates/<gate>.mjs. Not part of the T1 parity record (gate findings keep requirement and severity only).",
+        "Public repo: internal team and process wording removed"
       ]
     },
     "gates/test/chrome.test.mjs": {
@@ -1387,8 +1395,11 @@
     "gates/test/fixtures/stage-spec.resolved.json": {
       "source": "poc",
       "from": "verify/gates/test/fixtures/stage-spec.resolved.json",
-      "sha256": "1d6ea44ff351e10835e0f0961de7304e4d890fa228f578ed4eaa8f516f817bcc",
-      "pinned": true
+      "sha256": "ae9ae59b2d0110b83a0948da5d455bf0b731d23c2c360a9c0c3960ad7b9e855e",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal team and process wording removed"
+      ]
     },
     "gates/test/fixtures/workspace/Acme.Web/App_Data/CIRepository/@global/cms.channel/acmeweb.xml": {
       "source": "poc",
@@ -2115,14 +2126,20 @@
     "packs/kentico.admin-localization/reference/tier-a.md": {
       "source": "poc",
       "from": "stages/06-admin_localization/reference/tier-a.md",
-      "sha256": "032c8cf8efa7c1c60b9e70fe49556c49f513cf45c1c3301a1d32d11c2d248a6f",
-      "pinned": true
+      "sha256": "44fb7186fdc1465f37d48a784afade3dee0f22b1938e8611b8264e790e6b58a4",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal team and process wording removed"
+      ]
     },
     "packs/kentico.admin-localization/reference/tier-b.md": {
       "source": "poc",
       "from": "stages/06-admin_localization/reference/tier-b.md",
-      "sha256": "f6a8e725f45ebb2d0af9d0ae3566b344e2d01c3f797a82d8ebf76c3b34f5e635",
-      "pinned": true
+      "sha256": "1a31cf593906177dd9b33d3aa6a13ba96e3e5c62bcc9f982df9c79a9c2d05e86",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal team and process wording removed"
+      ]
     },
     "packs/kentico.admin-localization/requirements.md.tmpl": {
       "source": "poc",
@@ -2254,8 +2271,11 @@
     "packs/kentico.multi-channel/reference/second-channel.md": {
       "source": "poc",
       "from": "stages/04-multi_channel/reference/second-channel.md",
-      "sha256": "8ed1b5abcdeb3b36c34b993103b118c549752db5aceaf4ccc2acfab754ee1bb4",
-      "pinned": true
+      "sha256": "d040a15cd4943b0f638903c5ef501c9e37b904d194cfb23fe72154f1ca89408b",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal team and process wording removed"
+      ]
     },
     "packs/kentico.multi-channel/requirements.md.tmpl": {
       "source": "poc",
@@ -2284,18 +2304,22 @@
     "packs/kentico.search-maps/reference/lucene-pattern.md": {
       "source": "poc",
       "from": "stages/05-integrations/reference/lucene-pattern.md",
-      "sha256": "45392bebb11474c04c41f1d23d791b01a8846695c1beabf1b5f5d14a23a6a72e",
+      "sha256": "9ffbbd9ae22a1d458e86699a29d7eb021397283e6780b133a560d5e4dd6c5afe",
       "pinned": true,
       "edits": [
         "third-party site names in comments and test data replaced with neutral stand-ins before the repository went public",
-        "third-party brand and site names replaced with neutral stand-ins before the repository went public"
+        "third-party brand and site names replaced with neutral stand-ins before the repository went public",
+        "Public repo: internal team and process wording removed"
       ]
     },
     "packs/kentico.search-maps/reference/map-pattern.md": {
       "source": "poc",
       "from": "stages/05-integrations/reference/map-pattern.md",
-      "sha256": "e80c43639f7e44865818f9895fb2df33f11b9a4e9cf611474ac4e0542edc32d7",
-      "pinned": true
+      "sha256": "eb7ed0852c711ad61acdd81a8afd11a79e1c4a06de8f780bab949642b754f24a",
+      "pinned": true,
+      "edits": [
+        "Public repo: internal team and process wording removed"
+      ]
     },
     "packs/kentico.search-maps/requirements.md.tmpl": {
       "source": "poc",

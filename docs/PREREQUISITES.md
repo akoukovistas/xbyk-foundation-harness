@@ -25,15 +25,15 @@ Claude Code if it says so, and run it again until it reports no blocker.
 
 Optional, and nothing blocks without it, but **expected of Kentico partners**. With it, every builder session tells
 Kentico what got in its way (a wrong Docs answer, a failing Management API call, an unclear platform error), anonymised,
-and the build report lists what was sent. Get a key from Kentico, then register it at user scope under this exact
-name:
+and the build report lists what was sent. Kentico gives partners the server's URL and a key; register it at user
+scope under this exact name:
 
 ```text
 claude mcp add --scope user --transport http kentico-feedback <url> --header "Authorization: Bearer <key>"
 ```
 
 A registration made earlier against another host fails to connect: remove it (`claude mcp remove kentico-feedback -s user`)
-and add it again with the URL above.
+and add it again with the URL Kentico gave you.
 
 Start a new session afterwards. `kfb doctor` and the build's preflight warn when it isn't registered (no key set up),
 and separately when it is registered but can't connect. The key is a secret: keep it in the user-scope Claude config

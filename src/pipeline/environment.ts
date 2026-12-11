@@ -134,9 +134,6 @@ export async function checkDesignValidation(harnessRoot: string): Promise<Enviro
 }
 
 /** Test-Environment.ps1. */
-/** Where the Kentico feedback MCP is served; partners get a key from Kentico. */
-export const FEEDBACK_MCP_URL = '<url>';
-
 /**
  * The Kentico feedback MCP, from its `claude mcp list` state (undefined: not registered). Optional, so never a blocker,
  * but it is how partners' builds tell Kentico what got in the way, so a missing key is named with how to add one.
@@ -148,13 +145,13 @@ export function feedbackMcpCheck(state: string | undefined): EnvironmentCheck {
     return {
       name, status: 'warning',
       detail: 'kentico-feedback is not registered (no key set up): builds will send Kentico no feedback. Optional, but expected of Kentico partners.',
-      remedy: `Get a key from Kentico, then: claude mcp add --scope user --transport http kentico-feedback ${FEEDBACK_MCP_URL} --header "Authorization: Bearer <key>"`,
+      remedy: `Get the URL and a key from Kentico, then: claude mcp add --scope user --transport http kentico-feedback <url> --header "Authorization: Bearer <key>"`,
     };
   }
   return {
     name, status: 'warning',
     detail: `kentico-feedback is registered but ${state === 'needs-authentication' ? 'needs authentication' : 'not connected'}: builds will send Kentico no feedback.`,
-    remedy: `Check it is registered at ${FEEDBACK_MCP_URL} with a current key (claude mcp list shows its state); an older registration may point at a host that no longer exists. Re-add it with claude mcp remove kentico-feedback -s user, then the add command.`,
+    remedy: `Check it is registered at the URL Kentico gave you, with a current key (claude mcp list shows its state); an older registration may point at a host that no longer exists. Re-add it with claude mcp remove kentico-feedback -s user, then the add command.`,
   };
 }
 
